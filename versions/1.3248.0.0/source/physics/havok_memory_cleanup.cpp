@@ -97,7 +97,7 @@ public:
 	virtual hkBool isCollisionEnabled(hkCollidable const &collidable_a, hkCollidable const &collidable_b) const = 0;
 };
 
-class hkCollisionFilter : public hkCountedObject, public hkCollidableCollidableFilter
+class hkCollisionFilter : public hkReferencedObject, public hkCollidableCollidableFilter
 {
 };
 

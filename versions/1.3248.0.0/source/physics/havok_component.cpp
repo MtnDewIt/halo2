@@ -370,6 +370,58 @@ __declspec(noinline) void c_havok_component::calculate_object_transform(real_mat
 	calculate_object_transform(object_transform, &object_space_rigid_body_transform);
 }
 
+/* NOT BYTE-IDENTICAL: the checks of lines 4018 and 4053 differ in registers and in the order of operands. See "The two
+   functions that are not identical" in docs/mcc_2023.md. The small function for the offset, and its name, are ours. */
+static void real_point3d_offset_z(real_point3d *point, real z)
+{
+	point->z += z;
+}
+
+void c_havok_component::calculate_object_transform(real_matrix4x3 *object_transform, real_matrix4x3 const *object_space_rigid_body_transform)
+{
+	match_assert(THIS_FILE, 4010, object_transform!=NULL);
+	match_assert(THIS_FILE, 4011, object_space_rigid_body_transform!=NULL);
+	match_assert(THIS_FILE, 4012, havok_can_modify_state());
+
+	if (is_one_body_object_space_component())
+	{
+		match_assert(THIS_FILE, 4016, get_rigid_body_count()==1);
+
+		*object_transform = *object_space_rigid_body_transform;
+		match_assert_valid_real_matrix4x3(THIS_FILE, 4018, object_transform);
+		if (FLAG(object_get_type(get_object_index())) & _object_mask_biped)
+		{
+			real z_offset;
+			if (biped_calculate_invisible_crouched_uber_melee_z_offset(get_object_index(), &z_offset))
+			{
+				real_point3d_offset_z(&object_transform->position, z_offset);
+			}
+		}
+	}
+	else if (get_object_postion_controlling_rigid_body_index() != NONE)
+	{
+		*object_transform = *object_space_rigid_body_transform;
+		if (get_object_postion_controlling_node_index() != NONE)
+		{
+			object_datum *object = object_get(get_object_index());
+			struct object_definition *object_definition = (struct object_definition *)tag_get(OBJECT_DEFINITION_TAG, object->definition_index);
+			match_assert(THIS_FILE, 4039, object_definition);
+			s_model_definition *model_definition = (s_model_definition *)tag_get(MODEL_DEFINITION_TAG, object_definition->object.model.index);
+			match_assert(THIS_FILE, 4041, model_definition);
+			render_model_definition *render_model_definition = (::render_model_definition *)tag_get(RENDER_MODEL_DEFINITION_TAG, model_definition->render_model.index);
+			render_model_node *render_model_node = TAG_BLOCK_GET_ELEMENT(&render_model_definition->nodes, get_object_postion_controlling_node_index(), ::render_model_node);
+			match_assert_valid_real_matrix4x3(THIS_FILE, 4045, &render_model_node->default_inverse_matrix);
+			matrix4x3_multiply(object_transform, &render_model_node->default_inverse_matrix, object_transform);
+			match_assert_valid_real_matrix4x3(THIS_FILE, 4047, object_transform);
+		}
+	}
+	else
+	{
+		*object_transform = *object_space_rigid_body_transform;
+		match_assert_valid_real_matrix4x3(THIS_FILE, 4053, object_transform);
+	}
+}
+
 void c_havok_component::build_biped_component()
 {
 	biped_datum *biped = biped_get(get_object_index());
@@ -3738,7 +3790,7 @@ void c_havok_component::clear_rigid_bodies()
 	for (long constraint_index = 0; constraint_index < get_constraint_count(); constraint_index++)
 	{
 		c_constraint *constraint = get_constraint(constraint_index);
-		reinterpret_cast<hkReferencedObject *>(constraint->get_constraint())->removeReference();
+		reinterpret_cast<hkSerializable *>(constraint->get_constraint())->removeReference();
 		constraint->~c_constraint();
 	}
 
@@ -3763,15 +3815,15 @@ void c_havok_component::clear_rigid_bodies()
 
 	if (m_simple_shape_phantom != NULL)
 	{
-		match_vassert(THIS_FILE, 1585, reinterpret_cast<hkReferencedObject *>(m_simple_shape_phantom)->getReferenceCount() == 1, "m_simple_shape_phantom->getReferenceCount()==1");
-		reinterpret_cast<hkReferencedObject *>(m_simple_shape_phantom)->removeReference();
+		match_vassert(THIS_FILE, 1585, reinterpret_cast<hkSerializable *>(m_simple_shape_phantom)->getReferenceCount() == 1, "m_simple_shape_phantom->getReferenceCount()==1");
+		reinterpret_cast<hkSerializable *>(m_simple_shape_phantom)->removeReference();
 		m_simple_shape_phantom = NULL;
 	}
 
 	if (m_aabb_phantom != NULL)
 	{
-		match_vassert(THIS_FILE, 1593, reinterpret_cast<hkReferencedObject *>(m_aabb_phantom)->getReferenceCount() == 1, "m_aabb_phantom->getReferenceCount()==1");
-		reinterpret_cast<hkReferencedObject *>(m_aabb_phantom)->removeReference();
+		match_vassert(THIS_FILE, 1593, reinterpret_cast<hkSerializable *>(m_aabb_phantom)->getReferenceCount() == 1, "m_aabb_phantom->getReferenceCount()==1");
+		reinterpret_cast<hkSerializable *>(m_aabb_phantom)->removeReference();
 		m_aabb_phantom = NULL;
 	}
 }

@@ -28,12 +28,12 @@ public:
 	}
 };
 
-class hkReferencedObject : public hkBaseObject
+class hkSerializable : public hkBaseObject
 {
 public:
 	void setName(char const *name);
 
-	virtual ~hkReferencedObject()
+	virtual ~hkSerializable()
 	{
 		if (m_memSizeAndFlags & 0x8000)
 		{
@@ -53,7 +53,7 @@ enum hkShapeType
 	HK_SHAPE_TRANSFORM = 21
 };
 
-class hkShape : public hkReferencedObject
+class hkShape : public hkSerializable
 {
 public:
 	virtual void unknown_slot_08() const;

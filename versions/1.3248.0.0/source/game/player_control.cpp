@@ -422,7 +422,8 @@ static bool control_is_active(long game_control, byte const *button_frames, game
 	return false;
 }
 
-/* NOT MATCHED YET: right size, two operands and one pair of registers differ (notes: 0x36b and the loop at 0x819). It stands here because the functions that expand or call it only match with it. */
+/* NOT BYTE-IDENTICAL: the size is right, but one test has its operands exchanged and one loop uses two registers the
+   other way round. See "The two functions that are not identical" in docs/mcc_2023.md. */
 void player_control_get_controller_input(long input_user_index, e_controller_index input_controller_index, real world_seconds_elapsed, real game_seconds_elapsed, gamepad_state const **out_input_state, input_blob *input)
 {
 	s_game_globals_player_control const *constants = TAG_BLOCK_GET_ELEMENT(&scenario_get_game_globals()->player_control, 0, s_game_globals_player_control);

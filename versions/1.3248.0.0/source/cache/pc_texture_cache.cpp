@@ -117,29 +117,6 @@ static_assert(offsetof(s_pc_texture_cache_globals, never_block) == 0x1A, "never_
 static_assert(offsetof(s_pc_texture_cache_globals, created_textures) == 0x50, "created_textures");
 static_assert(offsetof(s_pc_texture_cache_globals, created_texture_count) == 0x50 + k_maximum_created_texture_count * 8, "created_texture_count");
 
-/* mcc_vista.py currently places explicit_pixel_data_size/unknown2c[20] before cache_block_index
- * instead of tag_index (0x1C) + unknown_20[0x18] before cache_pixels_offset (0x38).
- * Use a file-local overlay for the 5 shifted fields until tools/mcc_vista.py is fixed. */
-struct s_bitmap_data_mcc
-{
-	unsigned char pad_00[0x1C];
-	long tag_index;
-	unsigned char pad_20[0x18];
-	long cache_pixels_offset[k_texture_size_count];
-	long cache_block_index[k_texture_size_count];
-	long pixels_size[k_texture_size_count];
-	long pad_5c;
-	void *cache_base_address[k_texture_size_count];
-};
-
-static_assert(offsetof(s_bitmap_data_mcc, tag_index) == 0x1C, "tag_index");
-static_assert(offsetof(s_bitmap_data_mcc, cache_pixels_offset) == 0x38, "cache_pixels_offset");
-static_assert(offsetof(s_bitmap_data_mcc, cache_block_index) == 0x44, "cache_block_index");
-static_assert(offsetof(s_bitmap_data_mcc, pixels_size) == 0x50, "pixels_size");
-static_assert(offsetof(s_bitmap_data_mcc, cache_base_address) == 0x60, "cache_base_address");
-
-#define BITMAP_MCC(bitmap) ((s_bitmap_data_mcc *)(bitmap))
-
 /* ---------- external references */
 
 extern c_normal_allocation *g_normal_allocation;
@@ -188,9 +165,9 @@ static int __cdecl compare_bitmap_tag_indices(void const *a, void const *b)
 		bitmap_data *bitmap_a = TAG_BLOCK_GET_ELEMENT(&group_a->bitmaps, 0, bitmap_data);
 		bitmap_data *bitmap_b = TAG_BLOCK_GET_ELEMENT(&group_b->bitmaps, 0, bitmap_data);
 
-		if (BITMAP_MCC(bitmap_a)->cache_pixels_offset[0] != BITMAP_MCC(bitmap_b)->cache_pixels_offset[0])
+		if (bitmap_a->cache_pixels_offset[0] != bitmap_b->cache_pixels_offset[0])
 		{
-			return BITMAP_MCC(bitmap_a)->cache_pixels_offset[0] < BITMAP_MCC(bitmap_b)->cache_pixels_offset[0] ? -1 : 1;
+			return bitmap_a->cache_pixels_offset[0] < bitmap_b->cache_pixels_offset[0] ? -1 : 1;
 		}
 	}
 	else if (group_a->bitmaps.count == 0)
@@ -316,7 +293,7 @@ void *_texture_cache_bitmap_get_hardware_format(bitmap_data *bitmap, long flags,
 				return (void *)(size_t)0xdeadbabe;
 			}
 
-			bitmap->base_address = (byte *)match_malloc(THIS_FILE, 291, cache_file_round_up_read_size(BITMAP_MCC(bitmap)->pixels_size[0]));
+			bitmap->base_address = (byte *)match_malloc(THIS_FILE, 291, cache_file_round_up_read_size(bitmap->pixels_size[0]));
 
 			if (!TEST_BIT(bitmap->more_flags, _bitmap_data_created_bit))
 			{
@@ -341,9 +318,9 @@ void *_texture_cache_bitmap_get_hardware_format(bitmap_data *bitmap, long flags,
 			if (load_state->task_id == 0)
 			{
 				bitmap->load_state->task_id = cache_file_read(
-					BITMAP_MCC(bitmap)->tag_index,
-					BITMAP_MCC(bitmap)->cache_pixels_offset[0],
-					cache_file_round_up_read_size(BITMAP_MCC(bitmap)->pixels_size[0]),
+					bitmap->tag_index,
+					bitmap->cache_pixels_offset[0],
+					cache_file_round_up_read_size(bitmap->pixels_size[0]),
 					bitmap->base_address,
 					&load_state->done,
 					_async_category_cache_file_texture,
@@ -353,9 +330,9 @@ void *_texture_cache_bitmap_get_hardware_format(bitmap_data *bitmap, long flags,
 		else if (bitmap->load_state->task_id == 0)
 		{
 			bool bSuccess = cache_file_blocking_read(
-				BITMAP_MCC(bitmap)->tag_index,
-				BITMAP_MCC(bitmap)->cache_pixels_offset[0],
-				cache_file_round_up_read_size(BITMAP_MCC(bitmap)->pixels_size[0]),
+				bitmap->tag_index,
+				bitmap->cache_pixels_offset[0],
+				cache_file_round_up_read_size(bitmap->pixels_size[0]),
 				bitmap->base_address);
 
 			match_assert(THIS_FILE, 329, bSuccess);
@@ -728,7 +705,7 @@ void texture_cache_reload(void)
 			bitmap->hardware_format = NULL;
 
 			SET_BIT(bitmap->more_flags, _bitmap_data_reload_bit, true);
-			BITMAP_MCC(bitmap)->pixels_size[0] = BITMAP_MCC(bitmap)->pixels_size[1];
+			bitmap->pixels_size[0] = bitmap->pixels_size[1];
 			texture_cache_bitmap_load(bitmap, 0.0f);
 		}
 	}
@@ -780,11 +757,11 @@ void texture_cache_bitmap_reset(long tag_index, bitmap_data *bitmap)
 #ifndef TAG_BUILD
 	for (long texture_size = k_texture_size_first; texture_size < k_texture_size_count; texture_size++)
 	{
-		BITMAP_MCC(bitmap)->cache_block_index[texture_size] = NONE;
-		BITMAP_MCC(bitmap)->cache_base_address[texture_size] = NULL;
+		bitmap->cache_block_index[texture_size] = NONE;
+		bitmap->cache_base_address[texture_size] = NULL;
 	}
 
-	BITMAP_MCC(bitmap)->tag_index = tag_index;
+	bitmap->tag_index = tag_index;
 #endif
 }
 

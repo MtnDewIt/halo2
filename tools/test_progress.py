@@ -132,12 +132,12 @@ class ReadmeTest(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as work:
             path = Path(work) / "README.md"
-            path.write_text(f"badge/Programs_matched-2%20of%203-green\n{progress.START}\nold\n{progress.END}\n",
+            path.write_text(f"badge/Programs_complete-2%20of%203-green\n{progress.START}\nold\n{progress.END}\n",
                             encoding="utf-8")
             with patch("sys.stdout", new_callable=io.StringIO):
                 progress.update_readme(path, text, f"{complete}%20of%20{len(results)}")
             self.assertEqual(path.read_text(encoding="utf-8"),
-                             f"badge/Programs_matched-3%20of%204-green\n{progress.START}\n{text}\n{progress.END}\n")
+                             f"badge/Programs_complete-3%20of%204-green\n{progress.START}\n{text}\n{progress.END}\n")
 
 
 if __name__ == "__main__":

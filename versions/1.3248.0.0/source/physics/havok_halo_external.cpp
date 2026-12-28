@@ -126,7 +126,7 @@ public:
 	static void createConvexGeometry(hkStridedVertices const &stridedVertsIn, hkGeometry &geometryOut, hkArray<hkVector4> &planeEquationsOut);
 };
 
-class hkClassRegistry : public hkCountedObject
+class hkClassRegistry : public hkReferencedObject
 {
 public:
 	virtual void registerClass(hkClass const *klass, char const *name) = 0;
@@ -209,7 +209,7 @@ private:
 	char *m_string;
 };
 
-class hkPacket : public hkCountedObject
+class hkPacket : public hkReferencedObject
 {
 public:
 	HAVOK_REFERENCED_OBJECT_ALLOCATOR(k_havok_memory_class_base_class)
@@ -301,13 +301,13 @@ void havok_notify_rigid_bodies_backstepped(hkRigidBody const *rigid_body_a, hkRi
 
 enum { k_minimum_physics_model_shape_reference_count = 128 };
 
-bool __cdecl halo_managed_memory_address(hkReferencedObject const *object)
+bool __cdecl halo_managed_memory_address(hkSerializable const *object)
 {
 	byte *base = (byte *)tag_address_from_offset(0);
 	return _tmpl_IN_RANGE<byte const *>((byte const *)object, base, base + g_tags_working_set.size);
 }
 
-void halo_verify_reference_count(hkReferencedObject const *object, long new_reference_count)
+void halo_verify_reference_count(hkSerializable const *object, long new_reference_count)
 {
 	if (!halo_managed_memory_address(object))
 	{

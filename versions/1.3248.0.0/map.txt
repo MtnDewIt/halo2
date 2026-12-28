@@ -551,7 +551,7 @@
 # 180d56370 ?_GhkCdBodyPairCollector by hkCdBodyPairCollector
 # 180d563d0 ?_GhkConvexWelderShape by slot 0 of the virtual table of hkConvexWelderShape
 # 180d56450 ?_GhkRayShapeCollectionFilter by hkRayShapeCollectionFilter virtual table slot 1
-# 180d56480 ?_GhkCountedObject by slot 0 of the virtual table of hkReferencedObject
+# 180d56480 ?_GhkReferencedObject by slot 0 of the virtual table of hkSerializable
 # 180d56580 ?_GhkShape by hkShape
 # 180d56620 ?_GhkShapeCollection by hkShapeCollection
 # 180d566c0 ?_GhkShapeCollectionFilter by hkShapeCollectionFilter virtual table slot 1
@@ -1020,7 +1020,7 @@
 # 180e7fca0 ?havok_debug_force_malloc by havok_memory_garbage_collect at 180dbd5b0
 # 180e822c0 ?1c_world_pairwise_backstep_filter by the cleanup code of the constructor of c_entity_listener, which calls it for the member at 0x28
 # 180e822d0 ?1hkEntityActivationListener by the cleanup code of the constructor of c_entity_listener, which calls it
-# 180e822e0 ?1hkCountedObject by the cleanup code of the constructor of c_broad_phase_border_listener, which calls it for the base at 0
+# 180e822e0 ?1hkReferencedObject by the cleanup code of the constructor of c_broad_phase_border_listener, which calls it for the base at 0
 # 180e822f0 ?1hkWorldDeletionListener by the cleanup code of the constructor of c_broad_phase_border_listener, which calls it for the base at 0x10
 # 180e824c0 ?_GhkWorldPairwiseBackstepFilter by slot 0 of the virtual table of hkWorldPairwiseBackstepFilter
 # 180e835c0 ?contactPointRemovedCallback by vtable 181857ff0 slot 1 installed by 180e83c10
@@ -8935,7 +8935,7 @@
 180d55ba0  607 physics/havok.cpp ??1hkMeshShapeCinfo@@QEAA@XZ
 180d55e00   11 physics/havok.cpp ??1hkRayShapeCollectionFilter@@UEAA@XZ
 180d55e10   67 physics/havok_component.cpp ??1hkRigidBodyCinfo@@QEAA@XZ
-180d55e60   92 physics/physics_model_definitions.cpp ??1hkReferencedObject@@UEAA@XZ
+180d55e60   92 physics/physics_model_definitions.cpp ??1hkSerializable@@UEAA@XZ
 180d55ec0   11 physics/havok.cpp ??1hkShapeCollectionFilter@@UEAA@XZ
 180d55ed0   67 physics/havok.cpp ??1hkSimpleShapePhantomCinfo@@QEAA@XZ
 180d55f20   37 physics/havok.cpp ??1hkString@@QEAA@XZ
@@ -8962,8 +8962,8 @@
 180d56370   94 physics/havok.cpp ??_GhkCdBodyPairCollector@@UEAAPEAXI@Z
 180d563d0  113 physics/havok.cpp ??_GhkConvexWelderShape@@UEAAPEAXI@Z
 180d56450   43 physics/havok.cpp ??_GhkRayShapeCollectionFilter@@UEAAPEAXI@Z
-180d56480   95 physics/havok_listeners.cpp ??_GhkCountedObject@@UEAAPEAXI@Z
-180d564e0  159 physics/havok.cpp ??_GhkReferencedObject@@UEAAPEAXI@Z
+180d56480   95 physics/havok_listeners.cpp ??_GhkReferencedObject@@UEAAPEAXI@Z
+180d564e0  159 physics/havok.cpp ??_GhkSerializable@@UEAAPEAXI@Z
 180d56580  159 physics/havok.cpp ??_GhkShape@@UEAAPEAXI@Z
 180d56620  159 physics/havok.cpp ??_GhkShapeCollection@@UEAAPEAXI@Z
 180d566c0   43 physics/havok.cpp ??_GhkShapeCollectionFilter@@UEAAPEAXI@Z
@@ -10311,7 +10311,7 @@
 180ddc420   76 physics/havok_utilities.cpp ??1hkSphereShape@@UEAA@XZ
 180ddc470   76 physics/physics_model_definitions.cpp ??1hkTriangleShape@@UEAA@XZ
 180ddc4c0    3 physics/physics_model_definitions.cpp ??3s_hk_shape_base@@SAXPEAX0@Z
-180ddc4c0    - f ??3hkReferencedObject@@SAXPEAX0@Z
+180ddc4c0    - f ??3hkSerializable@@SAXPEAX0@Z
 180ddc4d0    3 physics/physics_model_definitions.cpp ??3hkTransformShape@@SAXPEAX0@Z
 180ddc4e0  230 physics/physics_model_definitions.cpp ??_Gc_box_shape@@UEAAPEAXI@Z
 180ddc5d0  113 physics/physics_model_definitions.cpp ??_Gc_bv_shape@@UEAAPEAXI@Z
@@ -10359,7 +10359,7 @@
 180ddf3f0   34 physics/physics_model_definitions.cpp ?shape_index_from_pointer@@YAFPEBVhkShape@@@Z
 180ddf420   34 physics/physics_model_definitions.cpp ?shape_pointer_from_type_and_index@@YAPEBVhkShape@@FF@Z
 180ddf450   33 physics/physics_model_definitions.cpp ?shape_type_from_pointer@@YAFPEBVhkShape@@@Z
-180ddf480  158 physics/physics_model_definitions.cpp ?update_physics_referenced_object_to_minimum_reference_count@@YAXPEBVhkReferencedObject@@@Z
+180ddf480  158 physics/physics_model_definitions.cpp ?update_physics_referenced_object_to_minimum_reference_count@@YAXPEBVhkSerializable@@@Z
 180ddf520  301 physics/collision_model_definitions.cpp ?collision_model_fixup@@YAXJ@Z
 180ddf650  444 physics/collision_model_definitions.cpp ?collision_model_flag_deterministic_nodes@@YAXJPEAV?$c_static_flags@$0PP@@@@Z
 180ddf810  253 models/models.cpp ?model_adjust_node_matrices_children_recursive@@YAXPEBUrender_model_definition@@PEBUreal_matrix4x3@@JJPEAU2@@Z
@@ -13165,9 +13165,9 @@
 180e71bd0  193 physics/havok_halo_external.cpp ?halo_external_message_error@@YAXPEBD@Z
 180e71ca0   88 physics/havok_halo_external.cpp ?halo_external_message_message@@YAXPEBD@Z
 180e71d00   72 physics/havok_halo_external.cpp ?halo_external_message_warning@@YAXPEBD@Z
-180e71d50  138 physics/havok_halo_external.cpp ?halo_managed_memory_address@@YA_NPEBVhkReferencedObject@@@Z
+180e71d50  138 physics/havok_halo_external.cpp ?halo_managed_memory_address@@YA_NPEBVhkSerializable@@@Z
 180e71de0  613 physics/havok_halo_external.cpp ?halo_update_rigid_body_clip_velocity@@YA_NPEAUhkContactPointAddedEvent@@PEAVhkRigidBody@@1MMM@Z
-180e72050   92 physics/havok_halo_external.cpp ?halo_verify_reference_count@@YAXPEBVhkReferencedObject@@J@Z
+180e72050   92 physics/havok_halo_external.cpp ?halo_verify_reference_count@@YAXPEBVhkSerializable@@J@Z
 180e720b0   95 physics/havok_halo_external.cpp ?havok_notify_rigid_bodies_backstepped@@YAXPEBVhkRigidBody@@0@Z
 180e72110   96 physics/havok_halo_external.cpp ?havok_should_sweep_rigid_body_vertices@@YA_NPEAVhkRigidBody@@@Z
 180e72170   69 physics/havok_halo_external.cpp ?registerClass@hkDefaultClassRegistry@@UEAAXPEBVhkClass@@PEBD@Z
@@ -13361,7 +13361,7 @@
 180e82250  103 physics/havok_listeners.cpp ??0c_entity_listener@@QEAA@XZ
 180e822c0   11 physics/havok_listeners.cpp ??1c_world_pairwise_backstep_filter@c_entity_listener@@UEAA@XZ
 180e822d0   11 physics/havok_listeners.cpp ??1hkEntityActivationListener@@UEAA@XZ
-180e822e0   11 physics/havok_listeners.cpp ??1hkCountedObject@@UEAA@XZ
+180e822e0   11 physics/havok_listeners.cpp ??1hkReferencedObject@@UEAA@XZ
 180e822f0   11 physics/havok_listeners.cpp ??1hkWorldDeletionListener@@UEAA@XZ
 180e82310  106 physics/havok_listeners.cpp ??_Gc_broad_phase_border_listener@@UEAAPEAXI@Z
 180e82380  126 physics/havok_listeners.cpp ??_Gc_entity_listener@@UEAAPEAXI@Z
@@ -25205,7 +25205,7 @@
 181253cb0    - f ?printf@hkOstream@@QEAAXPEBDZZ
 1812541d0    - f ?reset@hkMonitorStream@@SAXXZ
 1812541e0    - f ?resize@hkMonitorStream@@SAXJ@Z
-181254320    - f ?setName@hkReferencedObject@@QEAAXPEBD@Z
+181254320    - f ?setName@hkSerializable@@QEAAXPEBD@Z
 181254690    - f ??0hkMonitorCaptureStreamUtility@@QEAA@H@Z
 181254880    - f ??1hkMonitorCaptureStreamUtility@@QEAA@XZ
 181254980    - f ?captureFrame@hkMonitorCaptureStreamUtility@@QEAAXXZ
@@ -32329,7 +32329,7 @@
 1817c0288    - d ??_7exception@std@@6B@
 1817c0298    - d ??_C@_0BC@EOODALEL@Unknown?5exception@
 1817c02b8    - d ??_7hkBaseObject@@6B@
-1817c02d8    - d ??_7hkReferencedObject@@6B@
+1817c02d8    - d ??_7hkSerializable@@6B@
 1817c03e0    - d ??_7hkConvexWelderShape@@6B@
 1817c0430    - d ??_C@_0EL@GEAJEOM@c?3?2mcc?2main?2h2?2prjh2a2?2original@
 1817c0480    - d ??_C@_0EN@OPJEDOAE@?$CIdword?$CJaddress_from_pointer?$CIpri@
@@ -32366,7 +32366,7 @@
 1817c0ae0    - d ??_C@_0FF@JLHBMENJ@g_havok_game_state?9?$DOhavok_compo@
 1817c0b38    - d ??_C@_0BE@DAPOELJN@g_havok_world?$CB?$DNNULL@
 1817c0b50    - d ??_C@_0BH@DJHCFALA@deletion_iterations?$DN?$DN0@
-1817c0b70    - d ??_7c_group_filter@?1??havok_initialize_havok_world@@YAXXZ@6BhkReferencedObject@@@
+1817c0b70    - d ??_7c_group_filter@?1??havok_initialize_havok_world@@YAXXZ@6BhkSerializable@@@
 1817c0ba0    - d ??_7c_group_filter@?1??havok_initialize_havok_world@@YAXXZ@6BhkCollidableCollidableFilter@@@
 1817c0bb0    - d ??_7c_group_filter@?1??havok_initialize_havok_world@@YAXXZ@6BhkShapeCollectionFilter@@@
 1817c0bc8    - d ??_7c_group_filter@?1??havok_initialize_havok_world@@YAXXZ@6BhkRayShapeCollectionFilter@@@
@@ -35330,7 +35330,7 @@
 181857f80    - d ??_C@_0EB@MAKKCAFB@c?3?2mcc?2main?2h2?2prjh2a2?2original@
 181857fc8    - d ??_C@_0BK@NDBBMIKM@m_entity_listener?5?$CB?$DN?5NULL@
 181857ff0    - d ??_7c_world_entity_listener@@6B@
-181858010    - d ??_7c_broad_phase_border_listener@@6BhkCountedObject@@@
+181858010    - d ??_7c_broad_phase_border_listener@@6BhkReferencedObject@@@
 181858020    - d ??_7c_broad_phase_border_listener@@6BhkWorldDeletionListener@@@
 181858038    - d ??_7c_broad_phase_border_listener@@6BhkPhantomOverlapListener@@@
 181858048    - d ??_C@_0CE@OIGNDCJF@contact_point_removed_event?5?$CB?$DN?5@

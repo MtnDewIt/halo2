@@ -39,12 +39,12 @@ class hkCdBody;
 class hkMoppCode;
 class hkRayHitCollector;
 class hkTransform;
-class hkReferencedObject;
+class hkSerializable;
 
 /* ---------- prototypes */
 
-bool halo_managed_memory_address(hkReferencedObject const *object);
-void update_physics_referenced_object_to_minimum_reference_count(hkReferencedObject const *object);
+bool halo_managed_memory_address(hkSerializable const *object);
+void update_physics_referenced_object_to_minimum_reference_count(hkSerializable const *object);
 
 /* ---------- types */
 
@@ -300,15 +300,15 @@ public:
 	}
 };
 
-class hkReferencedObject : public hkBaseObject
+class hkSerializable : public hkBaseObject
 {
 public:
-	hkReferencedObject() :
+	hkSerializable() :
 		m_referenceCount(1)
 	{
 	}
 
-	virtual ~hkReferencedObject();
+	virtual ~hkSerializable();
 
 	void setName(char const *name);
 
@@ -348,7 +348,7 @@ public:
 
 	static void operator delete(void *p)
 	{
-		hkReferencedObject *object = static_cast<hkReferencedObject *>(p);
+		hkSerializable *object = static_cast<hkSerializable *>(p);
 		g_visibility_query_memory->chunkFree(object, object->m_memSizeAndFlags, k_havok_memory_class_shape);
 	}
 
@@ -356,7 +356,7 @@ public:
 	mutable short m_referenceCount;
 };
 
-inline hkReferencedObject::~hkReferencedObject()
+inline hkSerializable::~hkSerializable()
 {
 	if (m_memSizeAndFlags & 0x8000)
 	{
@@ -365,7 +365,7 @@ inline hkReferencedObject::~hkReferencedObject()
 	}
 }
 
-class hkShape : public hkReferencedObject
+class hkShape : public hkSerializable
 {
 public:
 	hkShape() :

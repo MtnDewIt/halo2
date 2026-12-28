@@ -439,7 +439,7 @@ public:
 };
 
 struct hkSimpleShapePhantomCinfo;
-class hkSimpleShapePhantom : public hkReferencedObject
+class hkSimpleShapePhantom : public hkSerializable
 {
 public:
 	hkSimpleShapePhantom(hkSimpleShapePhantomCinfo const &construction_info);
@@ -584,7 +584,7 @@ struct hkWorld_collision_layout
 };
 
 /* a sphere with its own destructor: only what a sphere as a local variable needs */
-class hkSphereShape : public hkReferencedObject
+class hkSphereShape : public hkSerializable
 {
 public:
 	hkSphereShape(real radius);

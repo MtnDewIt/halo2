@@ -165,17 +165,17 @@ public:
 	mutable short reference_count;
 };
 
-class hkReferencedObject : public hkBaseObject
+class hkSerializable : public hkBaseObject
 {
 public:
-	hkReferencedObject()
+	hkSerializable()
 	{
 		reference_count = 1;
 	}
 
 	void setName(char const *name);
 
-	virtual ~hkReferencedObject()
+	virtual ~hkSerializable()
 	{
 		if (memory_size_and_flags & 0x8000)
 		{
@@ -198,9 +198,9 @@ public:
 
 };
 
-bool halo_managed_memory_address(hkReferencedObject const *object);
+bool halo_managed_memory_address(hkSerializable const *object);
 
-inline void hkReferencedObject::removeReference() const
+inline void hkSerializable::removeReference() const
 {
 	if (--reference_count == 0)
 	{
@@ -210,16 +210,16 @@ inline void hkReferencedObject::removeReference() const
 		}
 		else
 		{
-			delete const_cast<hkReferencedObject *>(this);
+			delete const_cast<hkSerializable *>(this);
 		}
 	}
 }
 
 // The base of the classes without a name: only the size of the allocation and the count.
-class hkCountedObject : public hkBaseObject
+class hkReferencedObject : public hkBaseObject
 {
 public:
-	hkCountedObject()
+	hkReferencedObject()
 	{
 		reference_count = 1;
 	}
@@ -238,17 +238,17 @@ public:
 
 };
 
-inline void hkCountedObject::removeReference() const
+inline void hkReferencedObject::removeReference() const
 {
 	if (--reference_count == 0)
 	{
-		if (halo_managed_memory_address(reinterpret_cast<hkReferencedObject const *>(this)))
+		if (halo_managed_memory_address(reinterpret_cast<hkSerializable const *>(this)))
 		{
 			reference_count = 1;
 		}
 		else
 		{
-			delete const_cast<hkCountedObject *>(this);
+			delete const_cast<hkReferencedObject *>(this);
 		}
 	}
 }
@@ -262,18 +262,18 @@ enum
 /* The header of an allocated object has its size, for the release of the memory. */
 inline void *havok_allocate_referenced_object(size_t size, long memory_class)
 {
-	hkReferencedObject *object = (hkReferencedObject *)g_visibility_query_memory->chunkAllocate((long)size, memory_class);
+	hkSerializable *object = (hkSerializable *)g_visibility_query_memory->chunkAllocate((long)size, memory_class);
 	object->memory_size_and_flags = (word)size;
 	return object;
 }
 
 inline void havok_free_referenced_object(void *object, long memory_class)
 {
-	g_visibility_query_memory->chunkFree(object, ((hkReferencedObject *)object)->memory_size_and_flags, memory_class);
+	g_visibility_query_memory->chunkFree(object, ((hkSerializable *)object)->memory_size_and_flags, memory_class);
 }
 
 /* What a phantom or a rigid body has in common, as far as it is used here. */
-class hkPhantom : public hkReferencedObject
+class hkPhantom : public hkSerializable
 {
 public:
 	HAVOK_REFERENCED_OBJECT_ALLOCATOR(k_havok_memory_class_phantom)
@@ -294,7 +294,7 @@ enum
 	k_havok_memory_class_deactivator = 0x26
 };
 
-class hkRigidBodyDeactivator : public hkReferencedObject
+class hkRigidBodyDeactivator : public hkSerializable
 {
 public:
 	HAVOK_REFERENCED_OBJECT_ALLOCATOR(k_havok_memory_class_deactivator)
@@ -307,7 +307,7 @@ public:
 	virtual hkBool shouldDeactivateLowFrequency(hkEntity const *entity) = 0;
 };
 
-class hkEntity : public hkReferencedObject
+class hkEntity : public hkSerializable
 {
 public:
 	hkWorld *world;

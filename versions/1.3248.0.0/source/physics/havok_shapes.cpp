@@ -77,7 +77,7 @@ struct hkGeometry
 };
 
 class hkDisplayGeometry :
-	public hkReferencedObject
+	public hkSerializable
 {
 };
 

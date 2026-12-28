@@ -10,7 +10,7 @@
 
 class hkMoppCode;
 
-void update_physics_referenced_object_to_minimum_reference_count(hkReferencedObject const *object);
+void update_physics_referenced_object_to_minimum_reference_count(hkSerializable const *object);
 
 class hkVector4
 {
@@ -23,14 +23,14 @@ public:
 };
 static_assert(sizeof(hkVector4) == 0x10);
 
-class s_hk_shape_base : public hkReferencedObject
+class s_hk_shape_base : public hkSerializable
 {
 public:
 	static void *operator new(size_t, void *p) { return p; }
 	static void operator delete(void *, void *) {}
 	static void operator delete(void *p)
 	{
-		hkReferencedObject *obj = static_cast<hkReferencedObject *>(p);
+		hkSerializable *obj = static_cast<hkSerializable *>(p);
 		g_visibility_query_memory->chunkFree(obj, obj->memory_size_and_flags, 0x22);
 	}
 

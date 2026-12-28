@@ -23,7 +23,7 @@ public:
 	virtual void contactProcessCallback(hkContactProcessEvent &event) {}
 };
 
-class hkWorldPairwiseBackstepFilter : public hkCountedObject
+class hkWorldPairwiseBackstepFilter : public hkReferencedObject
 {
 public:
 	virtual hkBool shouldBackstep(hkCollidable const &collidable_a, hkCollidable const &collidable_b) const = 0;
@@ -130,7 +130,7 @@ private:
 
 /* Deletes the objects that leave the broad phase. */
 class c_broad_phase_border_listener :
-	public hkCountedObject,
+	public hkReferencedObject,
 	protected hkWorldDeletionListener,
 	protected hkPhantomOverlapListener
 {

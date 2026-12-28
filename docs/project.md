@@ -21,9 +21,10 @@
 | **tool07** | [`07.08.24.1808`](../versions/07.08.24.1808/source) | `H2ToolSymbols.exe` of Aug 24 2007 | `/Od /RTC1`, cl 14.00 | [Halo 2 Vista](vista_2007.md), unoptimized |
 | **sapien07** | [`07.08.24.1808`](../versions/07.08.24.1808/source) | `H2SapienSymbols.exe` of Aug 24 2007 | as tool07, with WTL | the level editor of Halo 2 Vista |
 | **guerilla07** | [`07.08.24.1808`](../versions/07.08.24.1808/source) | `H2GuerillaSymbols.exe` of Aug 24 2007 | as tool07, with MFC | the tag editor of Halo 2 Vista |
+| **mcc_release** | [`1.3248.0.0`](../versions/1.3248.0.0/source) | `halo2_release.dll` of Jul 13 2023 | `/O2 /fp:precise`, cl 14.16, x64 | the original game in the [Master Chief Collection](mcc_2023.md), optimized, with asserts; without the Anniversary engine |
 
 The compiler is `cl` 13.10.3077 (Visual C++ 7.1) for 2004 and TU 1.5, 13.00.9466 (Visual C++ 7.0) for May 2003 and 14.00.50727.762 (Visual C++ 2005 SP1) for
-Halo 2 Vista. `ninja progress` prints the numbers of each version by source folder.
+Halo 2 Vista and 14.16.27051 (Visual C++ 2017) for the MCC. `ninja progress` prints the numbers of each version by source folder.
 
 The March 2007 Xbox executable still calls itself `02.09.27.09809`. It has a separate source folder so that changes for
 the title update leave `sep27` and the four Windows programs of September 2004 alone. Its

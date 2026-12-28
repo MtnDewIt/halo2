@@ -171,10 +171,10 @@ class MccTest(unittest.TestCase):
                 patch("mcc.inventory", return_value=(2000, 40000)), patch("sys.stdout", new_callable=io.StringIO):
             path = Path(work) / "README.md"
             legacy = "### Complete\n\nold"
-            path.write_text(f"badge/Programs_matched-17%20of%2017-green\n{progress.START}\n{legacy}\n{progress.END}\nrest\n")
+            path.write_text(f"badge/Programs_complete-17%20of%2017-green\n{progress.START}\n{legacy}\n{progress.END}\nrest\n")
             progress.mcc_progress(path)
             updated = path.read_text()
-            self.assertIn("Programs_matched-17%20of%2018-", updated)
+            self.assertIn("Programs_complete-17%20of%2018-", updated)
             self.assertIn(f"{progress.START}\n{progress.OPEN_HEADER}\n| **mcc_release** |", updated)
             self.assertIn("`halo2_release.dll`, Jul 13 2023", updated)
             self.assertIn("**<0.1%** | 1 / 2,000 |", updated)
@@ -185,10 +185,22 @@ class MccTest(unittest.TestCase):
             self.assertEqual(path.read_text(), updated)
             progress.update_readme(path, progress.OPEN_HEADER + "\n| **halo07** | ... |", "16%20of%2017")
             progress.mcc_progress(path)
-            self.assertIn("Programs_matched-16%20of%2018-", path.read_text())
+            self.assertIn("Programs_complete-16%20of%2018-", path.read_text())
             self.assertEqual(path.read_text().count(progress.OPEN_HEADER), 1)
             self.assertEqual(path.read_text().count(progress.MCC_ROW), 1)
             self.assertIn("| **halo07** |", path.read_text())
+            with patch("mcc.compare", return_value=(1998, 1998, 39000)):
+                progress.mcc_progress(path)
+                complete = path.read_text()
+                self.assertIn("Programs_complete-17%20of%2018-", complete)
+                self.assertIn("| Windows | `mcc_release` | 2,000 identified |", complete)
+                self.assertNotIn(progress.MCC_ROW, complete)
+                progress.mcc_progress(path)
+                self.assertEqual(path.read_text(), complete)
+            progress.mcc_progress(path)
+            self.assertIn("Programs_complete-16%20of%2018-", path.read_text())
+            self.assertIn(progress.MCC_ROW, path.read_text())
+            self.assertNotIn("`mcc_release` | 2,000 identified", path.read_text())
 
     def test_aliases_do_not_add_code_or_hide_overlap(self):
         with tempfile.TemporaryDirectory() as work:

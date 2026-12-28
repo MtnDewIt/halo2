@@ -112,12 +112,12 @@ public:
 	}
 };
 
-class hkReferencedObject : public hkBaseObject
+class hkSerializable : public hkBaseObject
 {
 public:
 	void setName(char const *name);
 
-	virtual ~hkReferencedObject()
+	virtual ~hkSerializable()
 	{
 		if (m_memSizeAndFlags & 0x8000)
 		{
@@ -130,7 +130,7 @@ public:
 	mutable short m_referenceCount;
 };
 
-class hkShape : public hkReferencedObject
+class hkShape : public hkSerializable
 {
 public:
 	unsigned long long m_userData;

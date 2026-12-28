@@ -133,11 +133,11 @@ struct s_physics_model_phantom
 };
 static_assert(sizeof(s_physics_model_phantom) == 0x40);
 
-void update_physics_referenced_object_to_minimum_reference_count(hkReferencedObject const *object)
+void update_physics_referenced_object_to_minimum_reference_count(hkSerializable const *object)
 {
 	match_assert(THIS_FILE, 1903, object!=NULL);
 
-	const_cast<hkReferencedObject *>(object)->reference_count = k_minimum_physics_model_shape_reference_count;
+	const_cast<hkSerializable *>(object)->reference_count = k_minimum_physics_model_shape_reference_count;
 
 	match_assert(THIS_FILE, 1907, halo_managed_memory_address(object));
 }

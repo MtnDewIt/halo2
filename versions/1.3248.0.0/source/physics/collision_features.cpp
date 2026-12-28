@@ -24,6 +24,7 @@ enum
 	NUMBER_OF_VERTICES_PER_QUADRILATERAL = 4
 };
 
+/* The original expands every call here. Without the keyword the compiler leaves some out; how the original got there is not known. */
 __forceinline real_vector3d *add_vectors3d(real_vector3d const *a, real_vector3d const *b, real_vector3d *result);
 
 /* ---------- public code */

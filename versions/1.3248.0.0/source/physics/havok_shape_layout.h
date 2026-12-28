@@ -37,7 +37,7 @@ public:
 
 	long getUserData() const
 	{
-		return *reinterpret_cast<long const *>(reinterpret_cast<hkReferencedObject const *>(this) + 1);
+		return *reinterpret_cast<long const *>(reinterpret_cast<hkSerializable const *>(this) + 1);
 	}
 
 	// In havok_tag_shapes.h, which has the field.
@@ -46,17 +46,17 @@ public:
 	// Shapes are referenced objects; the fields of their header are left to the derived layouts.
 	short getReferenceCount() const
 	{
-		return reinterpret_cast<hkReferencedObject const *>(this)->getReferenceCount();
+		return reinterpret_cast<hkSerializable const *>(this)->getReferenceCount();
 	}
 
 	void addReference() const
 	{
-		reinterpret_cast<hkReferencedObject const *>(this)->addReference();
+		reinterpret_cast<hkSerializable const *>(this)->addReference();
 	}
 
 	__forceinline void removeReference() const
 	{
-		reinterpret_cast<hkReferencedObject const *>(this)->removeReference();
+		reinterpret_cast<hkSerializable const *>(this)->removeReference();
 	}
 };
 

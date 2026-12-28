@@ -18,7 +18,11 @@ from pathlib import Path
 START = "<!-- progress: written by `ninja readme`, do not edit -->"
 END = "<!-- /progress -->"
 MCC_ROW = "| **mcc_release** |"
+# Written in full, but the compiler makes other registers or another order of operands of them: docs/mcc_2023.md
+MCC_NOT_IDENTICAL = {0x180CD2A70: "player_control_get_controller_input", 0x180D8F6B0: "c_havok_component::calculate_object_transform"}
+MCC_COMPLETE = "`mcc_release` |"
 OPEN_HEADER = "### In progress\n\n| Version | Program | Code matched | Functions |\n|---|---|---|--:|"
+COMPLETE_HEADER = "### Complete\n\n| Build | | Versions | Functions |\n|---|---|---|--:|"
 BAR = 20
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -151,7 +155,7 @@ def markdown(results):
     if open_:
         lines += [OPEN_HEADER, *open_, ""]
     if complete:
-        lines += ["### Complete", "", "| Build | | Versions | Functions |", "|---|---|---|--:|"]
+        lines += [COMPLETE_HEADER]
         for (number, day, system), found in sorted(complete.items()):
             names = " ".join(f"`{name}`" for name, _, _ in sorted(found))
             count = sum(functions for _, functions, _ in found)
@@ -160,34 +164,48 @@ def markdown(results):
     return "\n".join(lines).rstrip(), sum(map(len, complete.values()))
 
 
-def update_readme(path, text=None, badge=None, *, mcc_table=None):
+def split_mcc(text):
+    """The table without the MCC line, and that line. It stands in the table of the complete builds when all of it is written."""
+    lines = text.strip().split("\n")
+    row = next((line for line in lines if line.startswith(MCC_ROW) or MCC_COMPLETE in line), None)
+    text = "\n".join(line for line in lines if line != row)
+    for header in (OPEN_HEADER, COMPLETE_HEADER):
+        # A header that lost its only line goes, too.
+        text = "\n\n".join(part for part in re.split(r"\n\n(?=### )", text) if part.strip() != header)
+    return text, row
+
+
+def place_mcc(text, row):
+    if row.startswith(MCC_ROW):
+        return text.replace(OPEN_HEADER, f"{OPEN_HEADER}\n{row}") if OPEN_HEADER in text else f"{OPEN_HEADER}\n{row}\n\n{text}"
+    # The newest build is the last line of the last table.
+    return f"{text}\n{row}" if COMPLETE_HEADER in text else f"{text}\n\n{COMPLETE_HEADER}\n{row}"
+
+
+def update_readme(path, text=None, badge=None, *, mcc_row=None):
     readme = path.read_text(encoding="utf-8")
     if readme.count(START) != 1 or readme.count(END) != 1:
         raise SystemExit(f"{path}: expected one `{START}` and one `{END}`")
     before, rest = readme.split(START)
     old, after = rest.split(END)
     # MCC and ninja readme refresh different rows of the same generated table.
-    old_row = next((line for line in old.splitlines() if line.startswith(MCC_ROW)), None)
-    if mcc_table is not None:
-        text = old.strip()
-        previous = re.search(r"badge/Programs_matched-(\d+%20of%20\d+)-", before)
+    old, old_row = split_mcc(old)
+    if mcc_row is not None:
+        text = old
+        previous = re.search(r"badge/Programs_complete-(\d+)%20of%20(\d+)-", before)
         if not previous:
             raise SystemExit(f"{path}: missing programs badge")
-        badge = previous[1]
+        done, count = map(int, previous.groups())
         if old_row:
-            text = text.replace(old_row, mcc_table.splitlines()[-1])
-            mcc_table = None
-    elif old_row:
-        mcc_table = f"{OPEN_HEADER}\n{old_row}"
-    if mcc_table:
-        if OPEN_HEADER in text:
-            text = text.replace(OPEN_HEADER, mcc_table)
-        else:
-            text = f"{mcc_table}\n\n{text}"
-        done, count = badge.split("%20of%20")
-        badge = f"{done}%20of%20{int(count) + 1}"
+            done, count = done - (MCC_COMPLETE in old_row), count - 1
+    else:
+        mcc_row = old_row
+        done, count = map(int, badge.split("%20of%20"))
+    if mcc_row:
+        text = place_mcc(text, mcc_row)
+        done, count = done + (MCC_COMPLETE in mcc_row), count + 1
     updated = f"{before}{START}\n{text}\n{END}{after}"
-    updated = re.sub(r"(badge/Programs_matched-)[^-]*-", lambda m: f"{m[1]}{badge}-", updated)
+    updated = re.sub(r"(badge/Programs_complete-)[^-]*-", lambda m: f"{m[1]}{done}%20of%20{count}-", updated)
     if updated != readme:
         path.write_text(updated, encoding="utf-8", newline="\n")
         print(f"Updated {path}")
@@ -204,12 +222,15 @@ def mcc_progress(readme):
     with chdir(ROOT):
         t.matched_functions, _, t.matched_code = mcc.compare()
         t.functions, t.code = mcc.inventory(cache=True)
-    config = {"name": "mcc_release", "title": "1.3248.0.0, Jul 13 2023, halo2_release.dll"}
-    table, _ = markdown([(config, t, {})])
+    print(f"mcc_release: {t.matched_functions:,} / {t.functions:,} functions, {percent_text(t, 3)} of the code byte for byte")
+    if t.matched_functions + len(MCC_NOT_IDENTICAL) >= t.functions:
+        row = f"| **Jul 13 2023** [`1.3248.0.0`](versions/1.3248.0.0/source) | Windows | {MCC_COMPLETE} {t.functions:,} identified |"
+    else:
+        config = {"name": "mcc_release", "title": "1.3248.0.0, Jul 13 2023, halo2_release.dll"}
+        row = markdown([(config, t, {})])[0].splitlines()[-1]
     if not readme:
-        print(table)
-        return
-    update_readme(readme, mcc_table=table)
+        return print(row)
+    update_readme(readme, mcc_row=row)
 
 
 def main():
@@ -219,7 +240,7 @@ def main():
     mode.add_argument("--readme", type=Path, help="write the summary into this file instead of printing it")
     mode.add_argument("--built", metavar="VERSION", help="compare the up-to-date objects of this version")
     parser.add_argument("--verify", action="store_true", help="check --built tu15_debug matches against the original XBE bytes")
-    parser.add_argument("--mcc", action="store_true", help="build and report just the partial July 2023 MCC map")
+    parser.add_argument("--mcc", action="store_true", help="build and report just the July 2023 MCC map")
     args = parser.parse_args()
     if args.mcc:
         if args.reports or args.built or args.verify:

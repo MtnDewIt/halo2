@@ -1317,8 +1317,8 @@ void havok_memory_cleanup_dispose_agent_cleanup_listener(hkIslandActivationListe
 void havok_shapes_dispose_mopp_object_index_array();
 bool simulation_query_object_is_predicted(long object_index);
 
-// Inline refcount helper matching MCC's hkReferencedObject::removeReference().
-static void havok_remove_reference(hkReferencedObject *object)
+// Inline refcount helper matching MCC's hkSerializable::removeReference().
+static void havok_remove_reference(hkSerializable *object)
 {
 	if (--object->reference_count == 0)
 	{
@@ -1501,7 +1501,7 @@ struct hkAabb
 	hkVector4 m_max;
 };
 
-class hkShape : public hkReferencedObject
+class hkShape : public hkSerializable
 {
 public:
 	HAVOK_REFERENCED_OBJECT_ALLOCATOR(0x22)
@@ -1785,13 +1785,13 @@ void havok_dispose_havok_world()
 	}
 
 	match_assert(THIS_FILE, 1080, g_havok_world!=NULL);
-	match_vassert(THIS_FILE, 1081, ((hkReferencedObject *)g_havok_world)->reference_count==1, "g_havok_world->getReferenceCount()==1");
-	havok_remove_reference((hkReferencedObject *)g_havok_world);
+	match_vassert(THIS_FILE, 1081, ((hkSerializable *)g_havok_world)->reference_count==1, "g_havok_world->getReferenceCount()==1");
+	havok_remove_reference((hkSerializable *)g_havok_world);
 	g_havok_world = NULL;
 
 	match_assert(THIS_FILE, 1085, g_broad_phase_border_listener!=NULL);
-	match_vassert(THIS_FILE, 1086, ((hkReferencedObject *)g_broad_phase_border_listener)->reference_count==1, "g_broad_phase_border_listener->getReferenceCount()==1");
-	havok_remove_reference((hkReferencedObject *)g_broad_phase_border_listener);
+	match_vassert(THIS_FILE, 1086, ((hkSerializable *)g_broad_phase_border_listener)->reference_count==1, "g_broad_phase_border_listener->getReferenceCount()==1");
+	havok_remove_reference((hkSerializable *)g_broad_phase_border_listener);
 	g_broad_phase_border_listener = NULL;
 }
 
@@ -3217,7 +3217,7 @@ public:
 };
 
 class hkCollisionFilter :
-	public hkReferencedObject,
+	public hkSerializable,
 	public hkCollidableCollidableFilter,
 	public hkShapeCollectionFilter,
 	public hkRayShapeCollectionFilter,
@@ -3411,7 +3411,7 @@ struct hkWorldCinfo
 };
 static_assert(sizeof(hkWorldCinfo) == 0x90);
 
-class hkClipVelocityListener : public hkReferencedObject
+class hkClipVelocityListener : public hkSerializable
 {
 public:
 	static hkClipVelocityListener *create(hkWorld *world);
@@ -3790,9 +3790,9 @@ public:
 static_assert(sizeof(c_environment_mopp_bv_tree_shape) == 0x30);
 
 // The header declares this shape without its bases.
-inline hkReferencedObject *environment_surface_shape_get_object(c_environment_surface_shape *shape)
+inline hkSerializable *environment_surface_shape_get_object(c_environment_surface_shape *shape)
 {
-	return reinterpret_cast<hkReferencedObject *>(shape);
+	return reinterpret_cast<hkSerializable *>(shape);
 }
 
 inline void *c_environment_surface_shape::operator new(size_t size)
