@@ -144,9 +144,6 @@ static real k_one_over_golden_ratio = 1.0f / ((1.0f + k_root_5) * 0.5f);
 /* For a matrix whose name says more than the expression does. */
 #ifdef DEBUG
 #define match_assert_valid_real_matrix4x3_named(file, line, matrix, name) \
-	match_assert_valid_real_matrix4x3_products(file, line, matrix, name, dot_product3d(&(matrix)->up, &(matrix)->left))
-/* The order of the vectors in one product decides the order of the compiler's operands, it is not the same everywhere. */
-#define match_assert_valid_real_matrix4x3_products(file, line, matrix, name, up_and_left_product) \
 	if (!valid_real_matrix4x3(matrix)) \
 	{ \
 		char const *string = name; \
@@ -169,7 +166,7 @@ static real k_one_over_golden_ratio = 1.0f / ((1.0f + k_root_5) * 0.5f);
 			"%s had a forward (%f,%f,%f) not perpendicular to left (%f,%f,%f)", string, \
 			(matrix)->forward.i, (matrix)->forward.j, (matrix)->forward.k, \
 			(matrix)->left.i, (matrix)->left.j, (matrix)->left.k)); \
-		match_vassert(file, line, valid_realcmp(up_and_left_product, 0.0f), \
+		match_vassert(file, line, valid_realcmp(dot_product3d(&(matrix)->up, &(matrix)->left), 0.0f), \
 			csnzprintf(temporary, sizeof(temporary), \
 			"%s had a up (%f,%f,%f) not perpendicular to left (%f,%f,%f)", string, \
 			(matrix)->up.i, (matrix)->up.j, (matrix)->up.k, \
@@ -768,8 +765,7 @@ extern short const global_projection3d_inverse_mappings[3][2][3];
 /* The vector helpers name the coordinates (v->i), they do not index them (v->n[0]): that decides the order of operands in the functions that they are inlined into.
    The few files that define REAL_MATH_COORDINATES_BY_INDEX need the other form of three of them, why is not known.
    physics/impacts.cpp also defines REAL_MATH_SUBTRACT_BY_NAME: it needs the indexed form of scale_vector3d, but the named
-   form of subtract_vectors3d. render/render_cameras.cpp defines REAL_MATH_NORMAL_BY_INDEX for valid_real_normal3d, which
-   all other files need in the named form. */
+   form of subtract_vectors3d. */
 
 inline real sine(real angle)
 {
@@ -1586,11 +1582,7 @@ inline bool valid_real_vector3d(real_vector3d const *v)
 
 inline bool valid_real_normal3d(real_vector3d const *n)
 {
-#ifdef REAL_MATH_NORMAL_BY_INDEX
-	return valid_realcmp(n->n[0] * n->n[0] + n->n[1] * n->n[1] + n->n[2] * n->n[2], 1.0f);
-#else
 	return valid_realcmp(magnitude_squared3d(n), 1.0f);
-#endif
 }
 
 #ifdef TAG_BUILD

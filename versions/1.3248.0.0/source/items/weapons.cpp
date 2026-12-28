@@ -2996,8 +2996,16 @@ static void projectile_distribute(real_vector3d *forward, real_vector3d *up, sho
 
 bool weapon_barrel_can_fire_this_tick(long weapon_index, short barrel_index, bool *can_start_recovering, bool *must_start_recovering, bool *did_empty_click);
 
-/* not in the map yet: the operands of the products in normalize3d and in the scaling of the inherited velocity stand in another order.
-   Its call of _random keeps that function out of line in weapon_barrel_fire, as in the original. */
+/* Unlike c_flags::test this does not check the bit. The function and its name are a reconstruction: the order of the
+   operands in the expanded normalize3d of weapon_barrel_create_projectiles depends on it. */
+static inline bool projectile_test_flag(projectile_datum const *projectile, e_projectile_flags bit)
+{
+	bool result = TEST_BIT(projectile->projectile.flags.get_unsafe(), bit);
+
+	return result;
+}
+
+/* Its call of _random keeps that function out of line in weapon_barrel_fire, as in the original. */
 void weapon_barrel_create_projectiles(long weapon_index, short barrel_index, long projectile_impact, bool simulated)
 {
 	weapon_datum *weapon = weapon_get(weapon_index);
@@ -3202,6 +3210,7 @@ void weapon_barrel_create_projectiles(long weapon_index, short barrel_index, lon
 				}
 
 				c_flags_no_init<e_weapon_barrel_definition_flags, unsigned long, k_weapon_barrel_flags_count> flags = barrel_definition->flags;
+
 				if (flags.test(_weapon_barrel_uses_weapon_origin_bit) && owner_unit_index != NONE)
 				{
 					real_point3d camera_position;
@@ -3431,7 +3440,9 @@ void weapon_barrel_create_projectiles(long weapon_index, short barrel_index, lon
 				}
 
 				h2a2_weapon_fire(weapon_index, owner_unit_index, &data.position, &data.forward, user_index);
-				scale_vector3d(&data.forward, inherited_velocity_magnitude, &data.translational_velocity);
+				data.translational_velocity.i = data.forward.i * inherited_velocity_magnitude;
+				data.translational_velocity.j = data.forward.j * inherited_velocity_magnitude;
+				data.translational_velocity.k = data.forward.k * inherited_velocity_magnitude;
 
 				if (has_local_velocity_frame)
 				{
@@ -3440,7 +3451,9 @@ void weapon_barrel_create_projectiles(long weapon_index, short barrel_index, lon
 
 					scale_vector3d(&data.forward, dot_product3d(&data.forward, &local_velocity_frame), &forward_component);
 					subtract_vectors3d(&local_velocity_frame, &forward_component, &lateral_local_frame_component);
-					add_vectors3d(&data.translational_velocity, &lateral_local_frame_component, &data.translational_velocity);
+					data.translational_velocity.i += lateral_local_frame_component.i;
+					data.translational_velocity.j += lateral_local_frame_component.j;
+					data.translational_velocity.k += lateral_local_frame_component.k;
 				}
 
 				if (suggested_velocity > 0.0f)
@@ -3449,11 +3462,11 @@ void weapon_barrel_create_projectiles(long weapon_index, short barrel_index, lon
 
 					if (suggested_velocity < projectile_definition->projectile.initial_velocity)
 					{
-						point_from_line3d(
-							(real_point3d *)&data.translational_velocity,
-							&data.forward,
-							suggested_velocity - projectile_definition->projectile.initial_velocity,
-							(real_point3d *)&data.translational_velocity);
+						real velocity_difference = suggested_velocity - projectile_definition->projectile.initial_velocity;
+
+						data.translational_velocity.i += data.forward.i * velocity_difference;
+						data.translational_velocity.j += data.forward.j * velocity_difference;
+						data.translational_velocity.k += data.forward.k * velocity_difference;
 					}
 				}
 
@@ -3527,10 +3540,10 @@ void weapon_barrel_create_projectiles(long weapon_index, short barrel_index, lon
 
 						if (projectiles_are_simulation_events
 							&& barrel_definition->barrel_prediction_type == _barrel_prediction_type_instant
-							&& projectile->projectile.flags.test(_projectile_collided_once_anywhere_bit)
+							&& projectile_test_flag(projectile, _projectile_collided_once_anywhere_bit)
 							&& projectile_definition_get(projectile->definition_index)->projectile.flags.test(_projectile_instantaneous_update_bit))
 						{
-							if (projectile->projectile.flags.test(_projectile_collided_with_simulation_object_bit))
+							if (projectile_test_flag(projectile, _projectile_collided_with_simulation_object_bit))
 							{
 								long hit_object_index = projectile->projectile.simulation_collision_object_index;
 								object_datum const *hit_object = NULL;
@@ -3556,7 +3569,7 @@ void weapon_barrel_create_projectiles(long weapon_index, short barrel_index, lon
 									}
 								}
 							}
-							else if (projectile->projectile.flags.test(_projectile_collided_with_local_object_bit))
+							else if (projectile_test_flag(projectile, _projectile_collided_with_local_object_bit))
 							{
 								predicted_impact_result = 0;
 							}

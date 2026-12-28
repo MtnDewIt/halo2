@@ -38,46 +38,6 @@ static real const k_havok_maximum_mass_scale_inverse = 1.0f / k_havok_maximum_ma
 
 #define THIS_FILE "c:\\mcc\\main\\h2\\prjh2a2\\original\\source\\physics\\havok_utilities.cpp"
 
-// MCC strips match_assert_valid_real_matrix4x3_named from real_math.h; keep the
-// Vista debug macro locally for the matrix4x3 / hkTransform conversions.
-#undef match_assert_valid_real_matrix4x3_named
-#define match_assert_valid_real_matrix4x3_named(file, line, matrix, name) \
-	if (!valid_real_matrix4x3(matrix)) \
-	{ \
-		char const *string = name; \
-		match_vassert(file, line, valid_real((matrix)->scale), csnzprintf(temporary, sizeof(temporary), \
-			"%s had a bad scale %f", string, (matrix)->scale)); \
-		match_vassert(file, line, valid_real_normal3d(&(matrix)->forward), csnzprintf(temporary, sizeof(temporary), \
-			"%s had a bad forward (%f,%f,%f)", string, \
-			(matrix)->forward.i, (matrix)->forward.j, (matrix)->forward.k)); \
-		match_vassert(file, line, valid_real_normal3d(&(matrix)->left), csnzprintf(temporary, sizeof(temporary), \
-			"%s had a bad left (%f,%f,%f)", string, \
-			(matrix)->left.i, (matrix)->left.j, (matrix)->left.k)); \
-		match_vassert(file, line, valid_real_normal3d(&(matrix)->up), csnzprintf(temporary, sizeof(temporary), \
-			"%s had a bad up (%f,%f,%f)", string, \
-			(matrix)->up.i, (matrix)->up.j, (matrix)->up.k)); \
-		match_vassert(file, line, valid_real_point3d(&(matrix)->position), csnzprintf(temporary, sizeof(temporary), \
-			"%s had a bad position (%f,%f,%f)", string, \
-			(matrix)->position.x, (matrix)->position.y, (matrix)->position.z)); \
-		match_vassert(file, line, valid_realcmp(dot_product3d(&(matrix)->forward, &(matrix)->left), 0.0f), \
-			csnzprintf(temporary, sizeof(temporary), \
-			"%s had a forward (%f,%f,%f) not perpendicular to left (%f,%f,%f)", string, \
-			(matrix)->forward.i, (matrix)->forward.j, (matrix)->forward.k, \
-			(matrix)->left.i, (matrix)->left.j, (matrix)->left.k)); \
-		match_vassert(file, line, valid_realcmp(dot_product3d(&(matrix)->left, &(matrix)->up), 0.0f), \
-			csnzprintf(temporary, sizeof(temporary), \
-			"%s had a up (%f,%f,%f) not perpendicular to left (%f,%f,%f)", string, \
-			(matrix)->up.i, (matrix)->up.j, (matrix)->up.k, \
-			(matrix)->left.i, (matrix)->left.j, (matrix)->left.k)); \
-		match_vassert(file, line, valid_realcmp(dot_product3d(&(matrix)->forward, &(matrix)->up), 0.0f), \
-			csnzprintf(temporary, sizeof(temporary), \
-			"%s had a forward (%f,%f,%f) not perpendicular to up (%f,%f,%f)", string, \
-			(matrix)->forward.i, (matrix)->forward.j, (matrix)->forward.k, \
-			(matrix)->up.i, (matrix)->up.j, (matrix)->up.k)); \
-		match_vassert(file, line, valid_real_matrix4x3(matrix), csnzprintf(temporary, sizeof(temporary), \
-			"%s: assert_valid_real_matrix4x3", string)); \
-	}
-
 struct s_physics_model_rigid_body_layout
 {
 	short node_index;
@@ -186,6 +146,11 @@ public:
 	hkVector4_layout c1;
 	hkVector4_layout c2;
 
+	hkVector4_layout const &getColumn(long column) const
+	{
+		return (&c0)[column];
+	}
+
 	hkVector4_layout &getColumn(long column)
 	{
 		return (&c0)[column];
@@ -213,6 +178,21 @@ class __declspec(align(16)) hkTransform_layout
 public:
 	hkRotation m_rotation;
 	hkVector4_layout m_translation;
+
+	hkRotation const &getRotation() const
+	{
+		return m_rotation;
+	}
+
+	hkRotation &getRotation()
+	{
+		return m_rotation;
+	}
+
+	hkVector4_layout const &getTranslation() const
+	{
+		return m_translation;
+	}
 
 	void setIdentity()
 	{
@@ -941,18 +921,20 @@ void matrix3x3_from_hkMatrix3(real_matrix3x3 *matrix, hkMatrix3 const *rotation)
 {
 	match_assert(THIS_FILE, 420, matrix && rotation);
 
-	real_vector3d_from_hkVector4(&matrix->forward, reinterpret_cast<hkVector4 const *>(rotation));
-	real_vector3d_from_hkVector4(&matrix->left, reinterpret_cast<hkVector4 const *>(reinterpret_cast<real const *>(rotation) + 4));
-	real_vector3d_from_hkVector4(&matrix->up, reinterpret_cast<hkVector4 const *>(reinterpret_cast<real const *>(rotation) + 8));
+	hkRotation const *havok_rotation = reinterpret_cast<hkRotation const *>(rotation);
+	real_vector3d_from_hkVector4(&matrix->forward, reinterpret_cast<hkVector4 const *>(&havok_rotation->getColumn(0)));
+	real_vector3d_from_hkVector4(&matrix->left, reinterpret_cast<hkVector4 const *>(&havok_rotation->getColumn(1)));
+	real_vector3d_from_hkVector4(&matrix->up, reinterpret_cast<hkVector4 const *>(&havok_rotation->getColumn(2)));
 }
 
 void matrix4x3_from_hkTransform(real_matrix4x3 *matrix, hkTransform const *transform)
 {
 	match_assert(THIS_FILE, 433, matrix && transform);
 
+	hkTransform_layout const *havok_transform = reinterpret_cast<hkTransform_layout const *>(transform);
 	matrix->scale = 1.0f;
-	matrix3x3_from_hkMatrix3(&matrix->matrix3x3, reinterpret_cast<hkMatrix3 const *>(transform));
-	real_point3d_from_hkVector4(&matrix->position, reinterpret_cast<hkVector4 const *>(reinterpret_cast<real const *>(transform) + 12));
+	matrix3x3_from_hkMatrix3(&matrix->matrix3x3, reinterpret_cast<hkMatrix3 const *>(&havok_transform->getRotation()));
+	real_point3d_from_hkVector4(&matrix->position, reinterpret_cast<hkVector4 const *>(&havok_transform->getTranslation()));
 	match_assert_valid_real_matrix4x3(THIS_FILE, 438, matrix);
 }
 
@@ -1077,9 +1059,8 @@ void hkTransform_from_matrix4x3(hkTransform *transform, real_matrix4x3 const *ma
 	match_assert(THIS_FILE, 536, transform && matrix);
 	match_assert_valid_real_matrix4x3(THIS_FILE, 537, matrix);
 
-	hkTransform_layout *havok_transform = reinterpret_cast<hkTransform_layout *>(transform);
-	hkMatrix3_from_matrix3x3(reinterpret_cast<hkMatrix3 *>(transform), &matrix->matrix3x3);
-	havok_transform->setTranslation(hkVector4_layout(matrix->position.x, matrix->position.y, matrix->position.z));
+	hkMatrix3_from_matrix3x3(reinterpret_cast<hkMatrix3 *>(&reinterpret_cast<hkTransform_layout *>(transform)->getRotation()), &matrix->matrix3x3);
+	reinterpret_cast<hkTransform_layout *>(transform)->setTranslation(hkVector4_layout(matrix->position.x, matrix->position.y, matrix->position.z));
 }
 
 void hkQuaternion_from_real_quaternion(hkQuaternion *havok_quaternion, real_quaternion const *quaternion)

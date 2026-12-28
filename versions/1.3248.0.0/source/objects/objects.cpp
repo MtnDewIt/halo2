@@ -6886,6 +6886,29 @@ void object_detach_simulation_entity(long object_index, long gamestate_index)
 	object->object.simulation_flags.clear();
 }
 
+/* The position and the orientation that the simulation has for an object between two of its updates, where there are any. The function and its name are ours: the
+   compiler expands it, only the order of its operands behind it shows that the code does not stand in object_compute_node_matrices_non_recursive itself. */
+static void object_get_interpolated_placement(long object_index, object_datum const *object, real_point3d *position, real_vector3d *forward, real_vector3d *up)
+{
+	if (object->object.simulation_entity_index != NONE && object->object.simulation_flags.test(_object_simulation_requires_interpolation_bit))
+	{
+		real_point3d interpolated_relative_position;
+		real_vector3d interpolated_forward;
+		real_vector3d interpolated_up;
+
+		if (simulation_get_object_interpolated_position(object_index, &interpolated_relative_position))
+		{
+			*position = interpolated_relative_position;
+		}
+
+		if (simulation_get_object_interpolated_orientation(object_index, &interpolated_forward, &interpolated_up))
+		{
+			*forward = interpolated_forward;
+			*up = interpolated_up;
+		}
+	}
+}
+
 static void object_compute_node_matrices_non_recursive(long object_index)
 {
 	object_datum *object = object_get(object_index);
@@ -6897,8 +6920,6 @@ static void object_compute_node_matrices_non_recursive(long object_index)
 	real_orientation *node_orientations;
 	bool matrices_computed = false;
 	bool animate_nodes = true;
-	/* nothing of the block that it guards is left in the program, but without it the compiler chooses other registers */
-	static bool const skip_render_only_nodes = false;
 	real_orientation scratch_node_orientations[MAXIMUM_NODES_PER_MODEL];
 
 	object->object.flags.set(_object_render_only_orientations_needed_bit, false);
@@ -6970,16 +6991,9 @@ static void object_compute_node_matrices_non_recursive(long object_index)
 
 					if (animation_manager->valid_graph())
 					{
+						/* nothing fills or reads this mask any more, all nodes are computed here; without it the compiler chooses other registers */
 						static c_static_flags<MAXIMUM_NODES_PER_MODEL> deterministic_node_mask;
 						c_static_flags<MAXIMUM_NODES_PER_MODEL> const *node_mask_to_apply = NULL;
-
-						if (skip_render_only_nodes && !model->render_only_node_flags.is_clear())
-						{
-							deterministic_node_mask.copy(&model->render_only_node_flags);
-							deterministic_node_mask.invert_bits();
-							deterministic_node_mask.keep_range(node_matrices_count);
-							node_mask_to_apply = &deterministic_node_mask;
-						}
 
 						if (debug_objects_ignore_node_masks)
 						{
@@ -7042,23 +7056,7 @@ static void object_compute_node_matrices_non_recursive(long object_index)
 					real_vector3d origin_matrix_up = object->object.up;
 
 #ifndef TAG_BUILD
-					if (object->object.simulation_entity_index != NONE && object->object.simulation_flags.test(_object_simulation_requires_interpolation_bit))
-					{
-						real_point3d interpolated_relative_position;
-						real_vector3d interpolated_forward;
-						real_vector3d interpolated_up;
-
-						if (simulation_get_object_interpolated_position(object_index, &interpolated_relative_position))
-						{
-							origin_matrix_relative_position = interpolated_relative_position;
-						}
-
-						if (simulation_get_object_interpolated_orientation(object_index, &interpolated_forward, &interpolated_up))
-						{
-							origin_matrix_forward = interpolated_forward;
-							origin_matrix_up = interpolated_up;
-						}
-					}
+					object_get_interpolated_placement(object_index, object, &origin_matrix_relative_position, &origin_matrix_forward, &origin_matrix_up);
 #endif
 
 					object_compute_origin_matrix(object_index, &origin_matrix_relative_position, &origin_matrix_forward, &origin_matrix_up, object->object.scale,
@@ -7107,8 +7105,7 @@ static void object_compute_node_matrices_non_recursive(long object_index)
 						node_matrices[root_node_index].position.x, node_matrices[root_node_index].position.y, node_matrices[root_node_index].position.z);
 					error(_error_silent, "                scale %f", node_matrices[root_node_index].scale);
 
-					match_assert_valid_real_matrix4x3_products(THIS_FILE, 7170, &node_matrices[root_node_index], "object_compute_node_matrices root node matrix",
-						dot_product3d(&node_matrices[root_node_index].left, &node_matrices[root_node_index].up));
+					match_assert_valid_real_matrix4x3_named(THIS_FILE, 7170, &node_matrices[root_node_index], "object_compute_node_matrices root node matrix");
 				}
 #endif
 			}
