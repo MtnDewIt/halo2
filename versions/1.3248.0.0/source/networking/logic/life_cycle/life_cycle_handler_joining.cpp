@@ -23,6 +23,7 @@
 #include "networking/transport/transport.h"
 #include "networking/transport/transport_qos.h"
 #include "networking/transport/transport_security.h"
+#include "shell/shell_halo_interface.h"
 
 #undef memcpy
 #undef memset
@@ -31,7 +32,6 @@
 
 #define THIS_FILE "c:\\mcc\\main\\h2\\prjh2a2\\original\\source\\networking\\logic\\life_cycle\\life_cycle_handler_joining.cpp"
 
-bool shell_has_external_host();
 
 /* ---------- public code */
 

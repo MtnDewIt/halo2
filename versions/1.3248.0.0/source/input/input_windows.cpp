@@ -11,6 +11,8 @@
 #include "shell/shell.h"
 #include "shell/shell_pc.h"
 #include "main/console.h"
+#include "shell/haloshellinterface.h"
+#include "shell/shell_halo_interface.h"
 
 #define THIS_FILE "c:\\mcc\\main\\h2\\prjh2a2\\original\\source\\input\\input_windows.cpp"
 
@@ -27,7 +29,6 @@ extern "C" void *memset(void *, int, size_t);
 #include "input/input_dx9_mouse_cursor.h"
 #undef csmemset
 
-bool shell_has_external_host(void);
 
 #define VK_MENU 0x12
 #define VK_LWIN 0x5B
@@ -129,7 +130,7 @@ long input_get_elapsed_msec(void)
 
 bool input_host_is_using_gamepad(e_controller_index controller_index)
 {
-	return g_host_input_states[controller_index].active_input == 0;
+	return g_host_input_states[controller_index].input_type == 0;
 }
 
 bool input_gamepad_is_connected(long gamepad_index)
@@ -1019,41 +1020,6 @@ void input_add_key(unsigned int message, size_t wParam, __int64 lParam, unsigned
 	}
 }
 
-// Inferred host interface for input polling, keyboard labels and controller connection checks.
-struct s_input_host
-{
-#define INPUT_HOST_SLOT(n) virtual void unknown_##n() = 0
-	INPUT_HOST_SLOT(0); INPUT_HOST_SLOT(1); INPUT_HOST_SLOT(2); INPUT_HOST_SLOT(3);
-	INPUT_HOST_SLOT(4); INPUT_HOST_SLOT(5); INPUT_HOST_SLOT(6); INPUT_HOST_SLOT(7);
-	INPUT_HOST_SLOT(8); INPUT_HOST_SLOT(9); INPUT_HOST_SLOT(10); INPUT_HOST_SLOT(11);
-	INPUT_HOST_SLOT(12); INPUT_HOST_SLOT(13); INPUT_HOST_SLOT(14); INPUT_HOST_SLOT(15);
-	INPUT_HOST_SLOT(16); INPUT_HOST_SLOT(17); INPUT_HOST_SLOT(18); INPUT_HOST_SLOT(19);
-	INPUT_HOST_SLOT(20); INPUT_HOST_SLOT(21); INPUT_HOST_SLOT(22); INPUT_HOST_SLOT(23);
-	INPUT_HOST_SLOT(24); INPUT_HOST_SLOT(25); INPUT_HOST_SLOT(26); INPUT_HOST_SLOT(27);
-	INPUT_HOST_SLOT(28); INPUT_HOST_SLOT(29); INPUT_HOST_SLOT(30); INPUT_HOST_SLOT(31);
-	INPUT_HOST_SLOT(32); INPUT_HOST_SLOT(33); INPUT_HOST_SLOT(34); INPUT_HOST_SLOT(35);
-	virtual bool poll_input(long gamepad_index, s_host_input_state *state) = 0;
-	INPUT_HOST_SLOT(37); INPUT_HOST_SLOT(38); INPUT_HOST_SLOT(39);
-	INPUT_HOST_SLOT(40); INPUT_HOST_SLOT(41); INPUT_HOST_SLOT(42); INPUT_HOST_SLOT(43);
-	INPUT_HOST_SLOT(44); INPUT_HOST_SLOT(45); INPUT_HOST_SLOT(46); INPUT_HOST_SLOT(47);
-	INPUT_HOST_SLOT(48); INPUT_HOST_SLOT(49); INPUT_HOST_SLOT(50); INPUT_HOST_SLOT(51);
-	INPUT_HOST_SLOT(52);
-	virtual utf8 const *get_localized_string(char const *) = 0;
-	INPUT_HOST_SLOT(54); INPUT_HOST_SLOT(55); INPUT_HOST_SLOT(56); INPUT_HOST_SLOT(57);
-	INPUT_HOST_SLOT(58); INPUT_HOST_SLOT(59); INPUT_HOST_SLOT(60); INPUT_HOST_SLOT(61);
-	INPUT_HOST_SLOT(62); INPUT_HOST_SLOT(63); INPUT_HOST_SLOT(64); INPUT_HOST_SLOT(65);
-	INPUT_HOST_SLOT(66); INPUT_HOST_SLOT(67); INPUT_HOST_SLOT(68); INPUT_HOST_SLOT(69);
-	INPUT_HOST_SLOT(70); INPUT_HOST_SLOT(71); INPUT_HOST_SLOT(72); INPUT_HOST_SLOT(73);
-	INPUT_HOST_SLOT(74); INPUT_HOST_SLOT(75); INPUT_HOST_SLOT(76); INPUT_HOST_SLOT(77);
-	INPUT_HOST_SLOT(78); INPUT_HOST_SLOT(79); INPUT_HOST_SLOT(80); INPUT_HOST_SLOT(81);
-	INPUT_HOST_SLOT(82); INPUT_HOST_SLOT(83); INPUT_HOST_SLOT(84); INPUT_HOST_SLOT(85);
-	INPUT_HOST_SLOT(86); INPUT_HOST_SLOT(87);
-#undef INPUT_HOST_SLOT
-	virtual bool get_input_state(void *, void *, void *, long gamepad_index) = 0;
-};
-
-extern s_input_host *g_input_host;
-
 void input_get_key_name(short key_code, c_static_wchar_string<512> *name)
 {
 	c_static_wchar_string<512> key_string;
@@ -1163,7 +1129,7 @@ void input_get_key_name(short key_code, c_static_wchar_string<512> *name)
 		if (shell_has_external_host())
 		{
 			wchar_t tilde[128];
-			utf8_string_to_wchar_string(g_input_host->get_localized_string("Tilde"), tilde, NUMBEROF(tilde));
+			utf8_string_to_wchar_string((utf8 const *)g_pExternalGameEngineHost->GetMCCStringA("Tilde"), tilde, NUMBEROF(tilde));
 			name->set(tilde);
 		}
 		break;
@@ -1444,7 +1410,7 @@ bool input_initialize(void)
 
 		for (short gamepad_index = 0; gamepad_index < k_number_of_controllers; gamepad_index++)
 		{
-			input_globals.gamepads[gamepad_index].connected = g_input_host->get_input_state(NULL, NULL, NULL, gamepad_index);
+			input_globals.gamepads[gamepad_index].connected = g_pExternalGameEngineHost->GetPlayerXUID(NULL, NULL, 0, (halo_interface::e_controller_index)gamepad_index);
 		}
 
 		return true;
@@ -1577,7 +1543,7 @@ void input_update_rumblers(void)
 			g_rumble_status_lines[gamepad_index].text.clear();
 		}
 
-		bool suppressed = suppress_all || (shell_has_external_host() && g_host_input_states[gamepad_index].active_input == 1);
+		bool suppressed = suppress_all || (shell_has_external_host() && g_host_input_states[gamepad_index].input_type == 1);
 		gamepad_input_preferences preferences;
 		input_abstraction_get_controller_preferences((e_controller_index)gamepad_index, &preferences);
 		if (preferences.active_input != _input_type_gamepad)
@@ -1622,7 +1588,7 @@ void input_update_keys(long elapsed_msec)
 		{
 			byte code = (byte)key_index;
 			update_button(&input_globals.key_frames[code], &input_globals.key_msec[code],
-				&input_globals.key_consumed[code], g_host_input_states[0].keys[code], elapsed_msec);
+				&input_globals.key_consumed[code], g_host_input_states[0].key_states[code] != 0, elapsed_msec);
 		}
 	}
 	else
@@ -1668,15 +1634,15 @@ static void input_translate_mouse(DIMOUSESTATE2 const *input, mouse_state *mouse
 }
 dword g_host_mouse_button_masks[NUMBER_OF_MOUSE_BUTTONS] = { 1, 4, 2, 8, 16, 32, 64, 128 };
 
-static void input_translate_host_mouse(s_host_input_state const *input, mouse_state *mouse, long elapsed_msec)
+static void input_translate_host_mouse(halo_interface::InputDeviceState const *input, mouse_state *mouse, long elapsed_msec)
 {
-	mouse->dx = input->mouse_dx;
-	mouse->dy = input->mouse_dy;
-	mouse->dw = input->mouse_dw;
+	mouse->dx = input->mouse.mouse_data.mouse_delta_yaw;
+	mouse->dy = input->mouse.mouse_data.mouse_delta_pitch;
+	mouse->dw = input->mouse.mouse_data.mouse_wheel_delta;
 
 	for (short button_index = 0; button_index < NUMBER_OF_MOUSE_BUTTONS; ++button_index)
 	{
-		bool down = (input->mouse_buttons & g_host_mouse_button_masks[button_index]) != 0;
+		bool down = (input->mouse.mouse_buttons & g_host_mouse_button_masks[button_index]) != 0;
 		update_button(&mouse->button_frames[button_index], &mouse->button_msec[button_index], NULL, down, elapsed_msec);
 	}
 }
@@ -1714,8 +1680,8 @@ void input_update(void)
 		{
 			for (short i = 0; i < k_number_of_controllers; ++i)
 			{
-				g_host_input_available[i] = g_input_host->poll_input(i, &g_host_input_states[i]);
-				input_globals.gamepads[i].connected = g_host_input_available[i] && g_host_input_states[i].active_input == 0;
+				g_host_input_available[i] = g_pExternalGameEngineHost->XInputGetState((halo_interface::e_controller_index)i, &g_host_input_states[i]);
+				input_globals.gamepads[i].connected = g_host_input_available[i] && g_host_input_states[i].input_type == 0;
 			}
 		}
 

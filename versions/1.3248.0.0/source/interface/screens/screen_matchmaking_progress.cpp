@@ -57,8 +57,8 @@ enum
 
 /* ---------- prototypes */
 
-struct s_campaign_level_id;
-s_multiplayer_ui_level_definition *levels_get_multiplayer_ui_level(s_campaign_level_id const *map_id);
+namespace i343 { struct HaloMapId; }
+s_multiplayer_ui_level_definition *levels_get_multiplayer_ui_level(i343::HaloMapId const *map_id);
 
 static e_matchmaking_stage_pane get_matchmaking_stage(void);
 bool party_leader_cancel_matchmaking_callback(e_controller_index controller);
@@ -264,8 +264,8 @@ string_id c_screen_matchmaking_progress::get_matchmaking_state_string()
 
 void c_screen_matchmaking_progress::update_map_bitmap()
 {
-	s_halo_guid selected_map_id;
-	s_halo_guid current_campaign_id;
+	i343::HaloMapId selected_map_id;
+	i343::HaloMapId current_campaign_id;
 	s_map_id const *custom_map_id;
 	bool valid_map = user_interface_game_settings_get_map(&current_campaign_id, &selected_map_id, &custom_map_id);
 
@@ -273,7 +273,7 @@ void c_screen_matchmaking_progress::update_map_bitmap()
 	{
 		c_bitmap_widget *bitmap_widget = NULL;
 		long tag_index = 0;
-		s_multiplayer_ui_level_definition const *level_definition = levels_get_multiplayer_ui_level(reinterpret_cast<s_campaign_level_id const *>(&selected_map_id));
+		s_multiplayer_ui_level_definition const *level_definition = levels_get_multiplayer_ui_level(&selected_map_id);
 
 		if (level_definition != NULL)
 		{

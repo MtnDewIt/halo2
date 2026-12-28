@@ -14,6 +14,7 @@
 #include "memory/data.h"
 #include "memory/static_arrays.h"
 #include "saved_games/game_variant.h"
+#include "shell/shell_halo_interface.h"
 #include "simulation/game_interface/simulation_game_action.h"
 #include "simulation/game_interface/simulation_game_engine_globals.h"
 #include "simulation/game_interface/simulation_game_engine_player.h"
@@ -54,7 +55,6 @@ void update_speed_for_score(long dead_player_index, long killing_player_index);
 bool game_engine_is_special_variant(void);
 bool game_engine_round_just_started(void);
 short get_ever_active_team_or_player_count(void);
-long shell_launch_option(void);
 
 /* ---------- globals */
 
@@ -90,7 +90,7 @@ void c_slayer_engine::update() const
 	if (game_is_authoritative() && game_engine_is_special_variant())
 	{
 		bool round_just_started = game_engine_round_just_started();
-		bool enough_players = get_ever_active_team_or_player_count() >= shell_launch_option();
+		bool enough_players = get_ever_active_team_or_player_count() >= shell_get_peer_count_threshold();
 
 		if (enough_players && round_just_started)
 		{

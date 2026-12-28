@@ -1,4 +1,5 @@
 #define CSERIES_ASSERT_ACTION_LOOP
+#define PLAYER_CUSTOMIZATION_CONSTRUCTOR_IS_CALLED
 #include "cseries/cseries.h"
 #include "cseries/async.h"
 #include "cseries/threads.h"
@@ -6,8 +7,11 @@
 #include "cseries/cseries_windows.h"
 #include "cseries/cseries_errors.h"
 #include "shell/halo_guid.h"
+#include "shell/haloshellinterface.h"
+#include "shell/shell_halo_interface.h"
 #include "cseries/debug_memory.h"
 #include "cseries/runtime_state.h"
+#include "shell/gameenginehelpers.h"
 
 #pragma strict_gs_check(on)
 
@@ -73,9 +77,6 @@ struct s_compatible_build
 	char const *build_string;
 };
 
-struct s_game_state_host;
-extern s_game_state_host *g_game_state_host;
-
 void cseries_initialize(void);
 void cseries_dispose(void);
 void errors_initialize(void);
@@ -120,7 +121,7 @@ static long shell_command_line_flags[k_number_of_shell_command_line_flags];
 static byte shell_unknown_data[32];
 
 extern bool g_shell_game_start_requested;
-extern bool g_shell_console_input_suppressed;
+extern bool g_isExternalUIActive;
 
 void shell_dispose(void)
 {
@@ -236,10 +237,10 @@ void *shell_get_unknown_data(void)
 	return shell_unknown_data;
 }
 
-// The names of these host, console and game start queries are inferred from callers.
-bool shell_console_input_suppressed(void)
+// The names of the game start queries are inferred from callers.
+bool shell_is_external_ui_active(void)
 {
-	return g_shell_console_input_suppressed;
+	return g_isExternalUIActive;
 }
 
 bool shell_game_start_requested(void)
@@ -252,14 +253,14 @@ void shell_clear_game_start_request(void)
 	g_shell_game_start_requested = false;
 }
 
-void *shell_get_game_engine(void)
+halo_interface::IGameEngineHost *shell_get_external_host(void)
 {
-	return g_game_state_host;
+	return g_pExternalGameEngineHost;
 }
 
 bool shell_has_external_host(void)
 {
-	return g_game_state_host != NULL;
+	return g_pExternalGameEngineHost != NULL;
 }
 
 bool debug_assert_if_has_external_host(void)
@@ -569,194 +570,17 @@ bool shell_initialize(void)
 	return success;
 }
 
-// Partial view of the shell's external host. Callback names are inferred from
-// the call sites. The original engine reports completion from its game thread.
-struct s_shell_host
-{
-	virtual void begin_frame();
-	virtual void end_frame(void *, void *);
-	virtual void unknown02();
-	virtual void notify(long);
-	virtual void complete(long, void *);
-	virtual void unknown05();
-	virtual void unknown06();
-	virtual void unknown07();
-	virtual void unknown08();
-	virtual void unknown09();
-	virtual void unknown10();
-	virtual void set_game_variant(void *variant);
-	virtual void set_map_variant(void *variant);
-	virtual void unknown13();
-	virtual void unknown14();
-	virtual void save_training_data(long index, void const *data);
-	virtual bool get_map(s_halo_guid *map, short *insertion_point, wchar_t const **value, long *index);
-	virtual void unknown17();
-	virtual void unknown18();
-	virtual void unknown19();
-	virtual void unknown20();
-	virtual void unknown21();
-	virtual void unknown22();
-	virtual void launch_progress(long state, float progress);
-	virtual void unknown24();
-	virtual void unknown25();
-	virtual void unknown26();
-	virtual void unknown27();
-	virtual void unknown28();
-	virtual void unknown29();
-	virtual void squad_updated(struct s_shell_squad const *squad);
-	virtual void unknown31();
-	virtual void get_video_settings(void *settings);
-	virtual void get_audio_settings(void *settings);
-	virtual struct s_shell_player_settings const *get_player_settings(unsigned __int64 identifier);
-	virtual void unknown35();
-	virtual void unknown36();
-	virtual void unknown37();
-	virtual void unknown38();
-	virtual void set_vibration(unsigned long index, word const *speeds);
-	virtual void unknown40();
-	virtual void unknown41();
-	virtual void unknown42();
-	virtual void unknown43();
-	virtual void unknown44();
-	virtual void unknown45();
-	virtual void unknown46();
-	virtual bool get_path(long, wchar_t *, size_t);
-	virtual void unknown48();
-	virtual void unknown49();
-	virtual void get_map_name(s_halo_guid const *map_id, char *buffer, long buffer_size);
-	virtual void unknown51();
-	virtual void unknown52();
-	virtual void unknown53();
-	virtual void unknown54();
-	virtual void unknown55();
-	virtual void unknown56();
-	virtual void unknown57();
-	virtual void unknown58();
-	virtual void unknown59();
-	virtual void unknown60();
-	virtual void unknown61();
-	virtual void unknown62();
-	virtual void unknown63();
-	virtual void unknown64();
-	virtual void unknown65();
-	virtual void unknown66();
-	virtual void unknown67();
-	virtual void unknown68();
-	virtual void unknown69();
-	virtual void unknown70();
-	virtual void unknown71();
-	virtual void unknown72();
-	virtual void unknown73();
-	virtual void unknown74();
-	virtual void unknown75();
-	virtual void unknown76();
-	virtual void unknown77();
-	virtual void unknown78();
-	virtual void unknown79();
-	virtual void unknown80();
-	virtual void unknown81();
-	virtual void unknown82();
-	virtual void unknown83();
-	virtual void unknown84();
-	virtual void unknown85();
-	virtual void unknown86();
-	virtual void unknown87();
-	virtual bool get_player_name(unsigned __int64 *identifier, wchar_t *name, size_t name_size, long controller_index);
-	virtual void unknown89();
-	virtual void unknown90();
-	virtual void unknown91();
-	virtual void unknown92();
-	virtual void unknown93();
-	virtual void unknown94();
-	virtual void unknown95();
-	virtual void unknown96();
-	virtual void unknown97();
-	virtual void unknown98();
-	virtual void unknown99();
-	virtual void unknown100();
-	virtual void unknown101();
-	virtual void unknown102();
-	virtual void unknown103();
-	virtual void unknown104();
-	virtual void unknown105();
-	virtual void unknown106();
-	virtual void unknown107();
-	virtual void unknown108();
-	virtual void unknown109();
-	virtual void unknown110();
-	virtual void unknown111();
-	virtual void unknown112();
-	virtual void unknown113();
-	virtual void unknown114();
-	virtual void unknown115();
-	virtual void unknown116();
-	virtual void unknown117();
-	virtual byte unknown118(unsigned __int64 identifier);
-};
-
-static s_shell_host *shell_host(void)
-{
-	return (s_shell_host *)g_game_state_host;
-}
-
-struct s_shell_launch_player
-{
-	unsigned __int64 identifier;
-	byte unknown08[8];
-	long team;
-	long unknown14;
-	long index;
-	long unknown1C;
-};
-
-// Partial view of the launch options. Players begin at +0xF0. The following
-// fields at +0x2F0 and +0x2F4 are used to look up the local player's identifier.
-struct s_shell_player_identifier
-{
-	unsigned __int64 value;
-};
-
-struct s_shell_launch_parameters
-{
-	byte flags;
-	byte flags_high;
-	byte unknown02[2];
-	byte mode;
-	byte unknown05[6];
-	byte option;
-	long session_type;
-	byte unknown10[0x38];
-	unsigned __int64 skull_flags;
-	byte unknown50[0x10];
-	s_shell_player_identifier player_identifiers[16];
-	byte unknownE0[8];
-	unsigned long required_peer_count;
-	byte unknownEC[4];
-	s_shell_launch_player players[16];
-	unsigned long player_count;
-	long player_index;
-	byte unknown2F8[0x2BF20 - 0x2F8];
-	char const *film_path;
-	byte unknown2BF28[8];
-
-	s_shell_launch_parameters();
-};
-
-static_assert(sizeof(s_shell_launch_parameters) == 0x2BF30, "s_shell_launch_parameters");
-static_assert(sizeof(s_shell_launch_player) == 0x20, "s_shell_launch_player");
-
-class c_halo2_data_access;
-c_halo2_data_access *shell_create_data_access(void);
+halo_interface::IDataAccess *shell_create_data_access(void);
 void main_loop(void);
-void shell_configure_launch(s_shell_launch_parameters const *parameters);
+void shell_configure_launch(halo_interface::s_game_options const *options);
 long wide_to_ascii(wchar_t const *string, long length, char *ascii_buffer, long buffer_size);
 extern "C" size_t wcslen(wchar_t const *string);
 
 extern bool g_shell_frame_started;
 extern bool g_shell_launch_flag;
-extern long g_shell_exit_reason;
-extern void *g_shell_exit_context;
-extern void (*g_shell_game_complete)(s_shell_host *);
+extern halo_interface::EGameRestartReason g_shell_exit_reason;
+extern char const *g_shell_exit_context;
+extern void (*g_shell_game_complete)(halo_interface::IGameEngineHost *);
 
 bool shell_interface_engine_is_using_s3d(void)
 {
@@ -771,7 +595,7 @@ bool shell_interface_engine_is_using_legacy(void)
 bool shell_get_host_path(char *buffer, long size)
 {
 	wchar_t path[256];
-	if (shell_host()->get_path(1, path, NUMBEROF(path)))
+	if (shell_get_external_host()->GetGameFolderPath(_folder_config, path, NUMBEROF(path)))
 	{
 		wide_to_ascii(path, (long)wcslen(path), buffer, size);
 		return true;
@@ -781,24 +605,24 @@ bool shell_get_host_path(char *buffer, long size)
 
 bool shell_get_save_path(wchar_t *buffer, long size)
 {
-	return shell_host() && shell_host()->get_path(2, buffer, size);
+	return shell_get_external_host() && shell_get_external_host()->GetGameFolderPath(_folder_temporary, buffer, size);
 }
 
 void shell_begin_frame(void)
 {
-	shell_host()->begin_frame();
+	shell_get_external_host()->FrameRenderBegin();
 	g_shell_frame_started = true;
 }
 
 void shell_end_frame(void *first, void *second)
 {
-	if (shell_host())
+	if (shell_get_external_host())
 	{
 		if (!g_shell_frame_started)
 		{
-			shell_host()->begin_frame();
+			shell_get_external_host()->FrameRenderBegin();
 		}
-		shell_host()->end_frame(first, second);
+		shell_get_external_host()->FrameRender(static_cast<IDXGISwapChain *>(first), static_cast<unsigned long *>(second));
 		g_shell_frame_started = false;
 	}
 }
@@ -809,23 +633,23 @@ unsigned long __stdcall shell_game_thread(void *parameter)
 	{
 		main_loop();
 		shell_dispose();
-		if (shell_host())
+		if (shell_get_external_host())
 		{
-			shell_host()->notify(5);
+			shell_get_external_host()->GameEngineEvent(halo_interface::GameEngineEvent_ShutdownStarted);
 		}
 		if (g_shell_game_complete)
 		{
-			g_shell_game_complete(shell_host());
+			g_shell_game_complete(shell_get_external_host());
 		}
-		else if (shell_host())
+		else if (shell_get_external_host())
 		{
-			shell_host()->complete(g_shell_exit_reason, g_shell_exit_context);
+			shell_get_external_host()->ReadyToRestart(g_shell_exit_reason, g_shell_exit_context);
 		}
 	}
 	return 0;
 }
 
-extern "C" int CreateDataAccess(c_halo2_data_access **out)
+extern "C" int CreateDataAccess(halo_interface::IDataAccess **out)
 {
 	*out = shell_create_data_access();
 	return 70;
@@ -844,72 +668,72 @@ struct s_shell_rasterizer_globals
 void shell_set_window(HWND__ *wnd, long width, long height, long unknown20, long unknown1c);
 void shell_set_instance(HINSTANCE__ *hInstance);
 
-struct ID3D11Device;
-struct ID3D11DeviceContext;
 struct s_shell_resource;
 
-class c_legacy_game_engine
+/* the engine of the original game, as the collection sees it; the name comes from its variable */
+class LegacyGameEngine :
+	public halo_interface::IGameEngine
 {
 public:
-	c_legacy_game_engine() : m_thread(k_invalid_thread_handle)
+	LegacyGameEngine() : m_thread(k_invalid_thread_handle)
 	{
 	}
 
-	virtual void dispose();
-	virtual void initialize(ID3D11Device *device, ID3D11DeviceContext *context, s_shell_display *pSwapChain, s_shell_resource *resource);
-	virtual void launch(s_game_state_host *host, s_shell_launch_parameters const *parameters);
-	virtual void post_event(long event_type, void const *pContext);
-	virtual void unknown4();
-	virtual void unknown5();
-	virtual void unknown6();
-	virtual void unknown7();
-	virtual void unknown8();
-	virtual void post_command(char const *command);
-	virtual long unknown10();
+	virtual void Free() override;
+	virtual void InitializeAsDLL(ID3D11Device *device, ID3D11DeviceContext *context, IDXGISwapChain1 *pSwapChain, IDXGISwapChain *secondary_swap_chain) override;
+	virtual void *PlayGame(halo_interface::IGameEngineHost *host, halo_interface::s_game_options const *options) override;
+	virtual void GameShellEvent(halo_interface::EGameShellEvent event_type, void const *pContext) override;
+	virtual void PreloadCommonBegin(ID3D11Device *device) override;
+	virtual void PreloadLevelBegin(halo_interface::e_map_id map_id, byte) override;
+	virtual void PreloadCancel() override;
+	virtual void Reserved_7() override;
+	virtual void Reserved_8(long, long) override;
+	virtual void SendEngineCommand(char const *command) override;
+	virtual void *Reserved_10() override;
 
 private:
 	s_thread_handle m_thread;
 };
 
-static_assert(sizeof(c_legacy_game_engine) == 0x10, "c_legacy_game_engine");
-c_legacy_game_engine *g_pLegacyGameEngine;
+static_assert(sizeof(LegacyGameEngine) == 0x10, "LegacyGameEngine");
+LegacyGameEngine *g_pLegacyGameEngine;
 
-int shell_create_legacy_game_engine(c_legacy_game_engine **out)
+int shell_create_legacy_game_engine(LegacyGameEngine **out)
 {
 	match_assert(THIS_FILE, 3096, !g_pLegacyGameEngine);
-	g_pLegacyGameEngine = new c_legacy_game_engine;
+	g_pLegacyGameEngine = new LegacyGameEngine;
 	*out = g_pLegacyGameEngine;
 	return 70;
 }
 
 /* the virtual functions that have nothing to do in this engine */
 
-void c_legacy_game_engine::unknown4()
+void LegacyGameEngine::PreloadCommonBegin(ID3D11Device *device)
 {
 }
 
-void c_legacy_game_engine::unknown5()
+void LegacyGameEngine::PreloadLevelBegin(halo_interface::e_map_id map_id, byte)
 {
 }
 
-void c_legacy_game_engine::unknown6()
+void LegacyGameEngine::PreloadCancel()
 {
 }
 
-void c_legacy_game_engine::unknown7()
+void LegacyGameEngine::Reserved_7()
 {
 }
 
-void c_legacy_game_engine::unknown8()
+void LegacyGameEngine::Reserved_8(long, long)
 {
 }
 
-long c_legacy_game_engine::unknown10()
+void *LegacyGameEngine::Reserved_10()
 {
-	return 0;
+	return NULL;
 }
 
-void c_legacy_game_engine::dispose()
+void LegacyGameEngine::Free()
 {
 	s_shell_rasterizer_globals &globals = (s_shell_rasterizer_globals &)rasterizer_globals;
 	if (semaphore_valid(globals.render_semaphore))
@@ -934,13 +758,13 @@ void c_legacy_game_engine::dispose()
 	g_pLegacyGameEngine = NULL;
 }
 
-void c_legacy_game_engine::launch(s_game_state_host *host, s_shell_launch_parameters const *parameters)
+void *LegacyGameEngine::PlayGame(halo_interface::IGameEngineHost *host, halo_interface::s_game_options const *options)
 {
-	if (!g_game_state_host)
+	if (!g_pExternalGameEngineHost)
 	{
-		g_game_state_host = host;
+		g_pExternalGameEngineHost = host;
 	}
-	if ((parameters->flags & 0x48) == 0x48)
+	if (options->flags.session_established && options->flags.unknown6)
 	{
 		g_shell_launch_flag = true;
 	}
@@ -955,8 +779,9 @@ void c_legacy_game_engine::launch(s_game_state_host *host, s_shell_launch_parame
 		globals.secondary_semaphore = semaphore_create(1);
 		semaphore_release(globals.secondary_semaphore);
 	}
-	shell_configure_launch(parameters);
+	shell_configure_launch(options);
 	m_thread = thread_create(4 * 1024 * 1024, shell_game_thread, NULL);
+	return m_thread.handle;
 }
 
 extern "C"
@@ -1165,11 +990,11 @@ void main_set_suspended(bool suspended);
 void shell_host_suspend(void);
 void shell_host_resume(void);
 
-void shell_interface_post_event(long event_type, void const *pContext)
+void shell_interface_post_event(halo_interface::EGameShellEvent event_type, void const *pContext)
 {
-	if (event_type == 6 || event_type == 7)
+	if (event_type == halo_interface::GameShellEvent_PLM_Suspend || event_type == halo_interface::GameShellEvent_PLM_Resume)
 	{
-		if (!main_is_suspending() && event_type == 6)
+		if (!main_is_suspending() && event_type == halo_interface::GameShellEvent_PLM_Suspend)
 		{
 			if (shell_interface_engine_is_using_legacy())
 			{
@@ -1182,7 +1007,7 @@ void shell_interface_post_event(long event_type, void const *pContext)
 			}
 			return;
 		}
-		if (event_type == 7)
+		if (event_type == halo_interface::GameShellEvent_PLM_Resume)
 		{
 			if (shell_interface_engine_is_using_legacy())
 			{
@@ -1205,14 +1030,14 @@ void shell_interface_post_event(long event_type, void const *pContext)
 		event_ptr->value = 0;
 		switch (event_type)
 		{
-		case 16:
-		case 17:
+		case halo_interface::GameShellEvent_unknown_16:
+		case halo_interface::GameShellEvent_unknown_17:
 			event_ptr->value = *(unsigned __int64 const *)pContext;
 			break;
-		case 18:
+		case halo_interface::GameShellEvent_unknown_18:
 			memcpy(&event_ptr->pair, pContext, sizeof(event_ptr->pair));
 			break;
-		case 19:
+		case halo_interface::GameShellEvent_unknown_19:
 			event_ptr->value = *(unsigned __int64 const *)pContext;
 			break;
 		default:
@@ -1235,12 +1060,12 @@ void shell_interface_post_command(char const *command)
 	}
 }
 
-void c_legacy_game_engine::post_event(long event_type, void const *pContext)
+void LegacyGameEngine::GameShellEvent(halo_interface::EGameShellEvent event_type, void const *pContext)
 {
 	shell_interface_post_event(event_type, pContext);
 }
 
-void c_legacy_game_engine::post_command(char const *command)
+void LegacyGameEngine::SendEngineCommand(char const *command)
 {
 	shell_interface_post_command(command);
 }
@@ -1351,10 +1176,10 @@ void shell_translate_key(word code, long *device, short *key)
 
 bool host_set_controller_vibration(unsigned long user_index, word left, word right, word left_trigger, word right_trigger)
 {
-	if (shell_host())
+	if (shell_get_external_host())
 	{
 		word speeds[] = {left, right, left_trigger, right_trigger};
-		shell_host()->set_vibration(user_index, speeds);
+		shell_get_external_host()->XInputSetState(static_cast<halo_interface::e_controller_index>(user_index), reinterpret_cast<__int64>(speeds));
 		return true;
 	}
 	return false;
@@ -1379,6 +1204,7 @@ bool user_interface_controller_is_player_profile_valid(e_controller_index contro
 bool user_interface_controller_set_player_profile(e_controller_index controller, s_player_profile *profile, long index, bool update);
 bool shell_load_player_profile(e_controller_index controller, s_player_profile *profile);
 
+/* what the launcher keeps for this game, halo_interface::s_game_specific_data */
 struct s_shell_training_profile
 {
 	struct
@@ -1388,12 +1214,14 @@ struct s_shell_training_profile
 	dword reserved[56];
 };
 
+static_assert(sizeof(s_shell_training_profile) == sizeof(halo_interface::s_game_specific_data), "s_shell_training_profile");
+
 void shell_save_training_data(long index, s_player_profile const *player_profile, long profile_index)
 {
 	s_shell_profile const *profile = (s_shell_profile const *)player_profile;
 	s_shell_training_profile data = {0};
 	memcpy(&data, profile->training_profile_data, sizeof(profile->training_profile_data));
-	shell_host()->save_training_data(index, &data);
+	shell_get_external_host()->UserSettingsSetGameSpecificData(static_cast<halo_interface::e_controller_index>(index), reinterpret_cast<halo_interface::s_game_specific_data const *>(&data));
 }
 
 bool shell_sign_in_profiles(void)
@@ -1449,8 +1277,11 @@ extern s_shell_display *g_rasterizer_display;
 extern s_shell_resource *g_rasterizer_resource;
 extern s_shell_resource *g_shell_resource;
 
-void c_legacy_game_engine::initialize(ID3D11Device *device, ID3D11DeviceContext *context, s_shell_display *pSwapChain, s_shell_resource *resource)
+void LegacyGameEngine::InitializeAsDLL(ID3D11Device *device, ID3D11DeviceContext *context, IDXGISwapChain1 *swap_chain, IDXGISwapChain *secondary_swap_chain)
 {
+	s_shell_display *pSwapChain = reinterpret_cast<s_shell_display *>(swap_chain);
+	s_shell_resource *resource = reinterpret_cast<s_shell_resource *>(secondary_swap_chain);
+
 	shell_interface_initialize();
 	shell_initialize_profile_callbacks();
 	LoadLibraryExW(L"halo2\\mss64.dll", NULL, 0x1200);
@@ -1509,41 +1340,41 @@ private:
 	long m_event_category_index;
 };
 
-static s_shell_launch_parameters g_shell_launch_parameters;
+static halo_interface::s_game_options g_externalLaunchOptions;
 extern long g_shell_restart_reason;
 
 /* the same as shell_get_launch_parameters; nothing calls it, the name is ours */
-s_shell_launch_parameters const *shell_get_host_launch_parameters(void)
+halo_interface::s_game_options const *shell_get_host_launch_parameters(void)
 {
-	s_shell_launch_parameters const *parameters = NULL;
+	halo_interface::s_game_options const *parameters = NULL;
 	if (shell_has_external_host())
 	{
-		parameters = &g_shell_launch_parameters;
+		parameters = &g_externalLaunchOptions;
 	}
 	return parameters;
 }
 
-s_shell_launch_parameters const *shell_get_launch_parameters(void)
+halo_interface::s_game_options const *shell_get_launch_parameters(void)
 {
-	s_shell_launch_parameters const *parameters = NULL;
+	halo_interface::s_game_options const *parameters = NULL;
 	if (shell_has_external_host())
 	{
-		parameters = &g_shell_launch_parameters;
+		parameters = &g_externalLaunchOptions;
 	}
 	return parameters;
 }
 
-s_shell_launch_parameters *shell_launch_parameters_get(void)
+halo_interface::s_game_options *shell_launch_parameters_get(void)
 {
-	return &g_shell_launch_parameters;
+	return &g_externalLaunchOptions;
 }
 
-void shell_set_restart_override(long reason, void *context)
+void shell_set_restart_override(halo_interface::EGameRestartReason reason, char const *restart_string)
 {
-	if (!g_shell_exit_reason && g_shell_restart_reason != 2)
+	if (!g_shell_exit_reason && g_shell_restart_reason != halo_interface::GameShellEvent_GameExitRequested)
 	{
 		g_shell_exit_reason = reason;
-		g_shell_exit_context = context;
+		g_shell_exit_context = restart_string;
 	}
 	else if (g_shell_exit_reason != reason)
 	{
@@ -1553,28 +1384,29 @@ void shell_set_restart_override(long reason, void *context)
 
 void main_exit_game(void);
 
-void shell_ready_to_restart(long reason, void *context);
+void shell_ready_to_restart(halo_interface::EGameRestartReason reason, char const *restart_string);
 
-bool shell_flag_14(void)
+/* the names of these queries are ours */
+bool shell_is_server_session(void)
 {
-	return (g_shell_launch_parameters.flags_high & FLAG(6)) != 0;
+	return g_externalLaunchOptions.flags.server_session;
 }
 
-long shell_launch_option(void)
+long shell_get_peer_count_threshold(void)
 {
-	return g_shell_launch_parameters.option;
+	return g_externalLaunchOptions.peer_count_threshold;
 }
 
-long shell_launch_player_team(unsigned __int64 identifier)
+long shell_get_external_team_assignment(unsigned __int64 xuid)
 {
 	long team = NONE;
-	if (shell_has_external_host() && (g_shell_launch_parameters.flags & FLAG(3)))
+	if (shell_has_external_host() && g_externalLaunchOptions.flags.session_established)
 	{
-		for (long i = 0; i < g_shell_launch_parameters.player_count; ++i)
+		for (long i = 0; i < g_externalLaunchOptions.player_options.player_count; ++i)
 		{
-			if (g_shell_launch_parameters.players[i].identifier == identifier)
+			if (g_externalLaunchOptions.player_options.player_options[i].player_xuid.data == xuid)
 			{
-				team = g_shell_launch_parameters.players[i].team;
+				team = g_externalLaunchOptions.player_options.player_options[i].multiplayer_team;
 				break;
 			}
 		}
@@ -1582,21 +1414,21 @@ long shell_launch_player_team(unsigned __int64 identifier)
 	return team;
 }
 
-bool shell_launch_mode_4(void)
+bool shell_has_four_teams(void)
 {
 	bool result = false;
-	if (shell_has_external_host() && g_shell_launch_parameters.mode == 4)
+	if (shell_has_external_host() && g_externalLaunchOptions.team_count == 4)
 	{
 		result = true;
 	}
 	return result;
 }
 
-bool shell_flag_4(void)
+bool shell_is_matchmade_game(void)
 {
 	if (shell_has_external_host())
 	{
-		return (g_shell_launch_parameters.flags & FLAG(4)) != 0;
+		return g_externalLaunchOptions.flags.matchmade_game;
 	}
 	return false;
 }
@@ -1605,7 +1437,7 @@ bool shell_flag_6(void)
 {
 	if (shell_has_external_host())
 	{
-		return (g_shell_launch_parameters.flags & FLAG(6)) != 0;
+		return g_externalLaunchOptions.flags.unknown6;
 	}
 	return false;
 }
@@ -1615,17 +1447,17 @@ bool shell_sound_disabled(void)
 	return false;
 }
 
-extern s_halo_guid const k_shell_special_map_id;
+extern i343::HaloMapId const k_shell_special_map_id;
 
-bool shell_get_host_map(s_halo_guid *map, short *insertion_point, wchar_t const **value, long *index)
+bool shell_get_host_map(i343::HaloMapId *map, short *insertion_point, byte **campaign_save_data, unsigned long *campaign_save_data_length)
 {
-	if (shell_host())
+	if (shell_get_external_host())
 	{
-		s_halo_guid id;
+		i343::HaloMapId id;
 		short point;
-		wchar_t const *data;
-		long slot;
-		if (shell_host()->get_map(&id, &point, &data, &slot))
+		byte *data;
+		unsigned long data_length;
+		if (shell_get_external_host()->GetNextCampaignPlayExperienceOverride(&id, &point, &data, &data_length))
 		{
 			if (id.compare(k_shell_special_map_id) == 0)
 			{
@@ -1633,8 +1465,8 @@ bool shell_get_host_map(s_halo_guid *map, short *insertion_point, wchar_t const 
 			}
 			*map = id;
 			*insertion_point = point;
-			*value = data;
-			*index = slot;
+			*campaign_save_data = data;
+			*campaign_save_data_length = data_length;
 			return true;
 		}
 	}
@@ -1644,7 +1476,7 @@ bool shell_get_host_map(s_halo_guid *map, short *insertion_point, wchar_t const 
 void network_reset_timeouts(void);
 void shell_reset_network_timeouts(void)
 {
-	if (shell_get_launch_parameters()->session_type != 3)
+	if (shell_get_launch_parameters()->game_mode != halo_interface::_game_mode_multiplayer)
 	{
 		network_reset_timeouts();
 	}
@@ -1657,7 +1489,7 @@ bool network_connection_player_booted_return_to_uui(e_controller_index controlle
 	{
 		event.generate("h2a2: network_connection_player_booted_return_to_uui");
 	}
-	shell_ready_to_restart(6, NULL);
+	shell_ready_to_restart(halo_interface::RestartReason_Booted, NULL);
 	return true;
 }
 
@@ -1673,7 +1505,7 @@ void h2a2_return_to_menu(long reason);
 
 void h2a2_safely_return_to_menu(long reason)
 {
-	if (reason == 11 && (g_shell_restart_reason == 2 || g_shell_restart_reason == 13))
+	if (reason == 11 && (g_shell_restart_reason == halo_interface::GameShellEvent_GameExitRequested || g_shell_restart_reason == halo_interface::GameShellEvent_unknown_13))
 	{
 		static c_network_event event;
 		if (event.query(_network_event_level_message))
@@ -1709,7 +1541,7 @@ extern void (*g_shell_update_external_launch)(void);
 extern void (*h2a2_on_disconect)(long);
 extern void (*g_shell_reset_network_timeouts)(void);
 extern bool (*g_shell_player_booted)(e_controller_index controller_index);
-extern long (*g_shell_launch_player_team)(unsigned __int64);
+extern long (*g_shell_get_external_team_assignment)(unsigned __int64);
 extern bool g_shell_external_launch;
 extern bool g_shell_launch_active;
 extern bool g_shell_network_active;
@@ -1720,16 +1552,16 @@ void shell_initialize_network_callbacks(void)
 	h2a2_on_disconect = h2a2_safely_return_to_menu;
 	g_shell_reset_network_timeouts = shell_reset_network_timeouts;
 	g_shell_player_booted = network_connection_player_booted_return_to_uui;
-	g_shell_launch_player_team = shell_launch_player_team;
+	g_shell_get_external_team_assignment = shell_get_external_team_assignment;
 	network_set_external_launch(true);
 	g_shell_external_launch = true;
 	g_shell_launch_active = true;
 	g_shell_network_active = true;
 }
 
-void shell_ready_to_restart(long reason, void *context)
+void shell_ready_to_restart(halo_interface::EGameRestartReason reason, char const *restart_string)
 {
-	shell_set_restart_override(reason, context);
+	shell_set_restart_override(reason, restart_string);
 	if (shell_has_external_host())
 	{
 		static c_network_event event;
@@ -1755,7 +1587,7 @@ void h2a2_return_to_menu(long reason)
 	{
 		if (reason == 11 && game_in_progress() && game_is_cooperative())
 		{
-			shell_set_restart_override(8, NULL);
+			shell_set_restart_override(halo_interface::RestartReason_unknown_8, NULL);
 		}
 		if (main_game_change_immediate(NULL))
 		{
@@ -1795,15 +1627,15 @@ bool shell_initialize_session(void)
 		network_event_set_log_level_by_name("simulation", 1);
 		network_event_set_log_level_by_name("lifecycle", 2);
 
-		if (!shell_get_launch_parameters()->film_path)
+		if (!shell_get_launch_parameters()->theater_save_film_file_name)
 		{
-			s_shell_launch_parameters const *parameters = shell_get_launch_parameters();
-			if (parameters->flags & FLAG(3))
+			halo_interface::s_game_options const *parameters = shell_get_launch_parameters();
+			if (parameters->flags.session_established)
 			{
 				if (!user_interface_squad_exists())
 				{
 					bool created = g_shell_external_launch
-						? network_life_cycle_create_system_link_squad(parameters->session_type != 1)
+						? network_life_cycle_create_system_link_squad(parameters->game_mode != halo_interface::_game_mode_campaign)
 						: network_life_cycle_create_offline_squad();
 					if (!created)
 					{
@@ -1823,7 +1655,7 @@ bool shell_initialize_session(void)
 					event.generate("h2a2: failed to start network search");
 				}
 			}
-			shell_host()->launch_progress(1, 0.0f);
+			shell_get_external_host()->NotifyLoadProgress(halo_interface::GameLoadState_ConfiguringGame, 0.0f);
 		}
 		if (!g_shell_menu_initialized)
 		{
@@ -1843,152 +1675,168 @@ bool shell_initialize_session(void)
 // Launch flags are in host order. The game uses its own skull indices.
 void cheats_set_skull(long skull, bool enabled);
 
-void shell_apply_skulls(s_shell_launch_parameters const *parameters)
+void shell_apply_skulls(halo_interface::s_game_options const *options)
 {
-	unsigned __int64 skulls = parameters->skull_flags;
-	if (skulls & (1ULL << 0))
+	unsigned __int64 skulls = options->initial_skulls;
+	if (skulls & (1ULL << halo_interface::_skull_anger))
 	{
 		cheats_set_skull(13, true);
 	}
-	if (skulls & (1ULL << 1))
+	if (skulls & (1ULL << halo_interface::_skull_assassins))
 	{
 		cheats_set_skull(2, true);
 	}
-	if (skulls & (1ULL << 2))
+	if (skulls & (1ULL << halo_interface::_skull_bandanna))
 	{
 		cheats_set_skull(15, true);
 	}
-	if (skulls & (1ULL << 3))
+	if (skulls & (1ULL << halo_interface::_skull_black_eye))
 	{
 		cheats_set_skull(8, true);
 	}
-	if (skulls & (1ULL << 4))
+	if (skulls & (1ULL << halo_interface::_skull_blind))
 	{
 		cheats_set_skull(6, true);
 	}
-	if (skulls & (1ULL << 6))
+	if (skulls & (1ULL << halo_interface::_skull_boom))
 	{
 		cheats_set_skull(16, true);
 	}
-	if (skulls & (1ULL << 7))
+	if (skulls & (1ULL << halo_interface::_skull_catch))
 	{
 		cheats_set_skull(9, true);
 	}
-	if (skulls & (1ULL << 9))
+	if (skulls & (1ULL << halo_interface::_skull_envy))
 	{
 		cheats_set_skull(0, true);
 	}
-	if (skulls & (1ULL << 10))
+	if (skulls & (1ULL << halo_interface::_skull_eye_patch))
 	{
 		cheats_set_skull(17, true);
 	}
-	if (skulls & (1ULL << 11))
+	if (skulls & (1ULL << halo_interface::_skull_famine))
 	{
 		cheats_set_skull(4, true);
 	}
-	if (skulls & (1ULL << 12))
+	if (skulls & (1ULL << halo_interface::_skull_feather))
 	{
 		cheats_set_skull(28, true);
 	}
-	if (skulls & (1ULL << 13))
+	if (skulls & (1ULL << halo_interface::_skull_fog))
 	{
 		cheats_set_skull(18, true);
 	}
-	if (skulls & (1ULL << 15))
+	if (skulls & (1ULL << halo_interface::_skull_ghost))
 	{
 		cheats_set_skull(7, true);
 	}
-	if (skulls & (1ULL << 16))
+	if (skulls & (1ULL << halo_interface::_skull_grunt_birthday_party))
 	{
 		cheats_set_skull(1, true);
 	}
-	if (skulls & (1ULL << 17))
+	if (skulls & (1ULL << halo_interface::_skull_grunt_funeral))
 	{
 		cheats_set_skull(20, true);
 	}
-	if (skulls & (1ULL << 18))
+	if (skulls & (1ULL << halo_interface::_skull_iron))
 	{
 		cheats_set_skull(11, true);
 	}
-	if (skulls & (1ULL << 19))
+	if (skulls & (1ULL << halo_interface::_skull_iwhbyd))
 	{
 		cheats_set_skull(5, true);
 	}
-	if (skulls & (1ULL << 20))
+	if (skulls & (1ULL << halo_interface::_skull_jacked))
 	{
 		cheats_set_skull(25, true);
 	}
-	if (skulls & (1ULL << 22))
+	if (skulls & (1ULL << halo_interface::_skull_masterblaster))
 	{
 		cheats_set_skull(30, true);
 	}
-	if (skulls & (1ULL << 23))
+	if (skulls & (1ULL << halo_interface::_skull_mythic))
 	{
 		cheats_set_skull(12, true);
 	}
-	if (skulls & (1ULL << 26))
+	if (skulls & (1ULL << halo_interface::_skull_recession))
 	{
 		cheats_set_skull(22, true);
 	}
-	if (skulls & (1ULL << 24))
+	if (skulls & (1ULL << halo_interface::_skull_pinata))
 	{
 		cheats_set_skull(21, true);
 	}
-	if (skulls & (1ULL << 27))
+	if (skulls & (1ULL << halo_interface::_skull_scarab))
 	{
 		cheats_set_skull(26, true);
 	}
-	if (skulls & (1ULL << 28))
+	if (skulls & (1ULL << halo_interface::_skull_so_angry))
 	{
 		cheats_set_skull(31, true);
 	}
-	if (skulls & (1ULL << 29))
+	if (skulls & (1ULL << halo_interface::_skull_sputnik))
 	{
 		cheats_set_skull(10, true);
 	}
-	if (skulls & (1ULL << 30))
+	if (skulls & (1ULL << halo_interface::_skull_streaking))
 	{
 		cheats_set_skull(24, true);
 	}
-	if (skulls & (1ULL << 34))
+	if (skulls & (1ULL << halo_interface::_skull_thunderstorm))
 	{
 		cheats_set_skull(3, true);
 	}
-	if (skulls & (1ULL << 32))
+	if (skulls & (1ULL << halo_interface::_skull_thats_just_wrong))
 	{
 		cheats_set_skull(14, true);
 	}
-	if (skulls & (1ULL << 21))
+	if (skulls & (1ULL << halo_interface::_skull_malfunction))
 	{
 		cheats_set_skull(23, true);
 	}
-	if (skulls & (1ULL << 33))
+	if (skulls & (1ULL << halo_interface::_skull_they_come_back))
 	{
 		cheats_set_skull(33, true);
 	}
-	if (skulls & (1ULL << 25))
+	if (skulls & (1ULL << halo_interface::_skull_prophet_birthday_party))
 	{
 		cheats_set_skull(32, true);
 	}
-	if (skulls & (1ULL << 5))
+	if (skulls & (1ULL << halo_interface::_skull_bonded_pair))
 	{
 		cheats_set_skull(29, true);
 	}
-	if (skulls & (1ULL << 31))
+	if (skulls & (1ULL << halo_interface::_skull_swarm))
 	{
 		cheats_set_skull(27, true);
 	}
-	if (skulls & (1ULL << 37))
+	if (skulls & (1ULL << halo_interface::_skull_boots_off_the_ground))
 	{
 		cheats_set_skull(34, true);
 	}
-	if (skulls & (1ULL << 14))
+	if (skulls & (1ULL << halo_interface::_skull_foreign))
 	{
 		cheats_set_skull(19, true);
 	}
 }
 
 extern unsigned long g_external_launch_state_start_ms;
+/* the names are those of Halo 3, whose states before the last have the same numbers */
+enum e_external_launch_state
+{
+	_external_launch_state_none = 0,
+	_external_launch_state_setup_squad,
+	_external_launch_state_pregame,
+	_external_launch_state_setup_theater_playback,
+	_external_launch_state_setup_new_campaign_game,
+	_external_launch_state_setup_resume_campaign_game,
+	_external_launch_state_setup_multiplayer_game,
+	_external_launch_state_multiplayer_wait_for_all_peers,
+	_external_launch_state_multiplayer_connect_to_host,
+	_external_launch_state_launch_game_when_ready,
+	_external_launch_state_completed
+};
+
 static long g_external_launch_state;
 
 void shell_change_external_launch_state(long state)
@@ -2061,7 +1909,7 @@ public:
 	s_mcc_game_variant const *get_game_variant_data() const;
 	long get_next_games(s_network_game_description const **games) const;
 	void leave_session(bool disconnect);
-	bool get_map(s_halo_guid *map_id, s_halo_guid *campaign_id, wchar_t const **path) const;
+	bool get_map(i343::HaloMapId *map_id, i343::HaloMapId *campaign_id, wchar_t const **path) const;
 	s_game_variant const *get_game_variant() const;
 	s_transport_secure_identifier const *get_session_id() const;
 
@@ -2100,7 +1948,7 @@ void try_start_game(void)
 			if (network_life_cycle_in_squad_session(&session) && session->established())
 			{
 				s_shell_membership const *membership = (s_shell_membership const *)session->get_session_membership(NULL, NULL);
-				long required = shell_get_launch_parameters()->required_peer_count;
+				long required = shell_get_launch_parameters()->player_options.machine_count;
 				long count = membership->peer_count;
 				long peer_status = network_session_interface_get_peer_status(NULL);
 				if (count >= required && peer_status == 2)
@@ -2113,7 +1961,7 @@ void try_start_game(void)
 					}
 					user_interface_start_game(0);
 					g_shell_game_start_requested = true;
-					shell_change_external_launch_state(10);
+					shell_change_external_launch_state(_external_launch_state_completed);
 				}
 			}
 		}
@@ -2130,25 +1978,15 @@ void try_start_game(void)
 			}
 		}
 	}
-	shell_host()->launch_progress(4, 0.0f);
+	shell_get_external_host()->NotifyLoadProgress(halo_interface::GameLoadState_VerifyingGameConfiguration, 0.0f);
 }
-
-// Partial view of the virtual interface defined in shell_halo_interface_data_access.cpp.
-struct s_shell_data_access
-{
-	virtual void dispose();
-	virtual void unknown1();
-	virtual void *create_map_variant(s_halo_guid const &id);
-	virtual void unknown3();
-	virtual void *read_game_variant(void const *data, long size);
-};
 
 struct s_halo_variant_data;
 void shell_publish_game_variant(s_halo_variant_data const *data)
 {
-	s_shell_data_access *access = (s_shell_data_access *)shell_create_data_access();
-	shell_host()->set_game_variant(access->read_game_variant(data, 0x350));
-	access->dispose();
+	halo_interface::IDataAccess *access = shell_create_data_access();
+	shell_get_external_host()->NotifyCurrentGameVariant(access->CreateGameVariantFromBuffer(reinterpret_cast<byte const *>(data), 0x350));
+	access->Destroy();
 }
 
 long levels_constants_get_mcc_map_id_from_path(wchar_t const *scenario_path);
@@ -2159,33 +1997,33 @@ void shell_publish_map_variant(void)
 {
 	if (game_is_multiplayer() && !game_is_authoritative())
 	{
-		s_shell_data_access *access = (s_shell_data_access *)shell_create_data_access();
+		halo_interface::IDataAccess *access = shell_create_data_access();
 		c_network_session *session = NULL;
 		wchar_t const *scenario_path = NULL;
 		if (network_life_cycle_in_squad_session(&session) && session->get_game_map(&scenario_path))
 		{
 			long map_id = levels_constants_get_mcc_map_id_from_path(scenario_path);
-			s_halo_guid id;
+			i343::HaloMapId id;
 			if (map_id == NONE)
 			{
 				s_network_game_description const *games;
 				if (session->get_next_games(&games) > 0)
 				{
-					id = *(s_halo_guid const *)games;
+					id = *(i343::HaloMapId const *)games;
 				}
 			}
 			else
 			{
-				s_halo_guid builtin;
+				i343::HaloMapId builtin;
 				builtin.data1 = map_id;
 				builtin.data2 = 0;
 				builtin.data3 = 0x8888;
 				id = builtin;
 			}
-			void *map = access->create_map_variant(id);
-			shell_host()->set_map_variant(map);
+			halo_interface::IMapVariant *map = access->CreateDefaultMapVariant(&id);
+			shell_get_external_host()->NotifyCurrentMapVariant(map);
 		}
-		access->dispose();
+		access->Destroy();
 	}
 }
 
@@ -2292,8 +2130,8 @@ struct game_options
 	byte unknown004[0x14];
 	unsigned long random_seed;
 	byte unknown01C[0x64];
-	s_halo_guid campaign_guid;
-	s_halo_guid map_guid;
+	i343::HaloMapId campaign_guid;
+	i343::HaloMapId map_guid;
 	long scenario_type;
 	long map_id;
 	char scenario_path[0x104];
@@ -2348,12 +2186,12 @@ long shell_get_external_launch_state(void)
 	return g_external_launch_state;
 }
 
-long shell_get_restart_override(void)
+halo_interface::EGameRestartReason shell_get_restart_override(void)
 {
 	return g_shell_exit_reason;
 }
 
-void *shell_get_restart_override_context(void)
+char const *shell_get_restart_override_context(void)
 {
 	return g_shell_exit_context;
 }
@@ -2367,7 +2205,7 @@ bool shell_flag_5(void)
 {
 	if (shell_has_external_host())
 	{
-		return (g_shell_launch_parameters.flags & FLAG(5)) != 0;
+		return g_externalLaunchOptions.flags.unknown5;
 	}
 	return false;
 }
@@ -2400,23 +2238,12 @@ void shell_interface_s3d_level_load_mark_finished(bool finished)
 	g_shell_s3d_level_load_finished = finished;
 }
 
-struct s_shell_audio_settings
-{
-	s_shell_audio_settings();
-
-	byte unknown000[0x20E];
-	wchar_t device_id[128];
-	byte unknown30E[0x6];
-};
-
-static_assert(sizeof(s_shell_audio_settings) == 0x314, "s_shell_audio_settings");
-
 wchar_t const *shell_get_audio_device_id(void)
 {
-	if (shell_host())
+	if (shell_get_external_host())
 	{
-		static s_shell_audio_settings settings;
-		shell_host()->get_audio_settings(&settings);
+		static s_game_audio_settings settings;
+		shell_get_external_host()->GetAudioSettings(&settings);
 		if (settings.device_id[0] != L'\0')
 		{
 			return settings.device_id;
@@ -2424,28 +2251,6 @@ wchar_t const *shell_get_audio_device_id(void)
 	}
 	return NULL;
 }
-
-struct s_shell_player_entry_stub
-{
-	long values[2];
-
-	s_shell_player_entry_stub() throw();
-};
-
-struct s_shell_player_sub_settings
-{
-	long values[27];
-	s_shell_player_entry_stub entries[32];
-
-	s_shell_player_sub_settings() throw();
-};
-
-struct s_shell_player_triplet
-{
-	long values[3];
-
-	s_shell_player_triplet() throw();
-};
 
 struct s_shell_service_tag
 {
@@ -2457,104 +2262,15 @@ struct s_shell_training_data
 	dword data[8];
 };
 
-/* the keys of an action; the names are ours */
-struct s_shell_key_binding
-{
-	byte action;
-	byte unknown01[3];
-	long keys[5];
-};
-
-struct s_shell_player_settings
-{
-	byte subtitles;
-	byte unknown001[0x13];
-	long camera_fov;
-	long vehicle_fov;
-	byte crosshair_centered;
-	bool invert_look;
-	bool mouse_invert_look;
-	bool vibration_disabled;
-	byte unknown020;
-	bool flight_invert_look;
-	bool unknown022;
-	bool autolevel;
-	bool unknown024;
-	bool unknown025;
-	bool hold_to_zoom;
-	byte unknown027[0x11];
-	bool elite;
-	bool letterbox;
-	byte unknown03A[6];
-	s_shell_player_sub_settings sub_settings[1]; /* the calls of its constructor are those of an array */
-	s_shell_service_tag service_tag;
-	byte unknown1B4;
-	byte look_sensitivity_y;
-	byte look_sensitivity;
-	byte unknown1B7;
-	float axial_dead_zone;
-	float radial_dead_zone;
-	dword unknown1C0;
-	dword unknown1C4;
-	byte button_preset;
-	byte joystick_preset;
-	byte unknown1CA;
-	byte unknown1CB[0xC];
-	bool unknown1D7;
-	byte unknown1D8;
-	byte unknown1D9;
-	bool unknown1DA;
-	bool unknown1DB;
-	byte unknown1DC[3];
-	byte draw_names_in_default_color;
-	byte unknown1E0[0x130];
-	s_shell_training_data training;
-	byte unknown330[0xFC];
-	s_shell_key_binding key_bindings[66];
-	float master_volume;
-	float music_volume;
-	float sfx_volume;
-	byte unknownA68[0xC];
-	float brightness;
-	s_shell_player_triplet triplets[5];
-	long unknownAB4;
-	float unknownAB8;
-	float unknownABC;
-	float unknownAC0;
-	byte unknownAC4[8];
-
-	s_shell_player_settings() throw();
-};
-
-static_assert(sizeof(s_shell_player_settings) == 0xACC, "s_shell_player_settings");
-
-s_shell_player_settings::s_shell_player_settings() throw() :
-	unknownAB4(0),
-	unknownAB8(1.0f),
-	unknownABC(0.5f),
-	unknownAC0(0.25f)
+halo_interface::UserSettingsData::UserSettingsData() throw() :
+	ColorBlindMode(0),
+	ColorBlindStrength(1.0f),
+	ColorBlindBrightness(0.5f),
+	ColorBlindContrast(0.25f)
 {
 }
 
-s_shell_player_sub_settings::s_shell_player_sub_settings() throw() :
-	values{ -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 }
-{
-}
-
-s_shell_player_entry_stub::s_shell_player_entry_stub() throw()
-{
-	values[0] = -1;
-	values[1] = -1;
-}
-
-s_shell_player_triplet::s_shell_player_triplet() throw()
-{
-	values[0] = 0;
-	values[1] = 0;
-	values[2] = 0;
-}
-
-s_shell_player_settings g_shell_player_settings[4];
+halo_interface::UserSettingsData g_shell_player_settings[4];
 
 bool player_control_unit_in_seat(long player_index);
 long players_user_active_count(void);
@@ -2570,7 +2286,7 @@ static float const k_shell_deg_per_rad = 57.295780181884766f;
 bool mcc_camera_use_centered_crosshair(long player_index)
 {
 	bool result = false;
-	if (shell_host() && player_index >= 0 && player_index <= 3 && g_shell_player_settings[player_index].crosshair_centered == 1)
+	if (shell_get_external_host() && player_index >= 0 && player_index <= 3 && g_shell_player_settings[player_index].CrosshairLocation == 1)
 	{
 		if (!player_control_unit_in_seat(player_index))
 		{
@@ -2584,9 +2300,9 @@ bool mcc_camera_get_field_of_view(long player_index, float *field_of_view)
 {
 	if (field_of_view && player_index >= 0 && player_index <= 3 && players_user_active_count() <= 1)
 	{
-		if (shell_host())
+		if (shell_get_external_host())
 		{
-			*field_of_view = PIN((float)g_shell_player_settings[player_index].camera_fov, k_shell_min_fov, k_shell_max_fov) * k_shell_rad_per_deg;
+			*field_of_view = PIN((float)g_shell_player_settings[player_index].FOVSetting, k_shell_min_fov, k_shell_max_fov) * k_shell_rad_per_deg;
 			return true;
 		}
 		static float cached_fov = observer_compute_adjusted_field_of_view() * k_shell_deg_per_rad;
@@ -2603,9 +2319,9 @@ bool external_get_vehicle_field_of_view(long player_index, float *field_of_view)
 {
 	if (field_of_view && player_index >= 0 && player_index <= 3 && players_user_active_count() <= 1)
 	{
-		if (shell_host())
+		if (shell_get_external_host())
 		{
-			*field_of_view = PIN((float)g_shell_player_settings[player_index].vehicle_fov, k_shell_min_fov, k_shell_max_fov) * k_shell_rad_per_deg;
+			*field_of_view = PIN((float)g_shell_player_settings[player_index].VehicleFOVSetting, k_shell_min_fov, k_shell_max_fov) * k_shell_rad_per_deg;
 			return true;
 		}
 		static float cached_fov = observer_compute_adjusted_field_of_view() * k_shell_deg_per_rad;
@@ -2710,7 +2426,7 @@ extern bool g_external_launch_first_update;
 
 void shell_update_external_launch(void)
 {
-	if (g_shell_external_launch && g_shell_launch_active && g_external_launch_state != 10)
+	if (g_shell_external_launch && g_shell_launch_active && g_external_launch_state != _external_launch_state_completed)
 	{
 		if (g_external_launch_first_update)
 		{
@@ -2718,7 +2434,7 @@ void shell_update_external_launch(void)
 			g_external_launch_state_start_ms = system_milliseconds();
 			g_external_launch_first_update = false;
 		}
-		if (g_external_launch_state != 9 && g_external_launch_state != 10)
+		if (g_external_launch_state != _external_launch_state_launch_game_when_ready && g_external_launch_state != _external_launch_state_completed)
 		{
 			unsigned long now = system_milliseconds();
 			unsigned long overall_elapsed = now - g_external_launch_start_ms;
@@ -2729,7 +2445,7 @@ void shell_update_external_launch(void)
 				{
 					event.generate("h2a2: Exceeded %s during state %d: %u > %u", "k_external_launch_overall_timeout_ms", g_external_launch_state, overall_elapsed, 90000);
 				}
-				shell_ready_to_restart(4, (void *)"external_launch_overall_timeout");
+				shell_ready_to_restart(halo_interface::RestartReason_InvalidLaunchParams, "external_launch_overall_timeout");
 			}
 			unsigned long state_elapsed = now - g_external_launch_state_start_ms;
 			if (state_elapsed > 60000)
@@ -2739,75 +2455,64 @@ void shell_update_external_launch(void)
 				{
 					event.generate("h2a2: Exceeded %s during state %d: %u > %u", "k_external_launch_individual_state_timeout_ms", g_external_launch_state, state_elapsed, 60000);
 				}
-				shell_ready_to_restart(4, (void *)"external_launch_individual_state_timeout");
+				shell_ready_to_restart(halo_interface::RestartReason_InvalidLaunchParams, "external_launch_individual_state_timeout");
 			}
 		}
 		switch (g_external_launch_state)
 		{
-		case 0:
+		case _external_launch_state_none:
 			match_assert(THIS_FILE, 2190, 0);
 			break;
-		case 1:
+		case _external_launch_state_setup_squad:
 			match_assert(THIS_FILE, 2191, 0);
 			break;
-		case 2:
+		case _external_launch_state_pregame:
 			match_assert(THIS_FILE, 2192, 0);
 			break;
-		case 3:
-			film_play(shell_get_launch_parameters()->film_path);
-			shell_change_external_launch_state(10);
+		case _external_launch_state_setup_theater_playback:
+			film_play(shell_get_launch_parameters()->theater_save_film_file_name);
+			shell_change_external_launch_state(_external_launch_state_completed);
 			break;
-		case 4:
+		case _external_launch_state_setup_new_campaign_game:
 			match_assert(THIS_FILE, 2194, 0);
 			break;
-		case 5:
+		case _external_launch_state_setup_resume_campaign_game:
 			match_assert(THIS_FILE, 2195, 0);
 			break;
-		case 6:
+		case _external_launch_state_setup_multiplayer_game:
 			match_assert(THIS_FILE, 2196, 0);
 			break;
-		case 7:
+		case _external_launch_state_multiplayer_wait_for_all_peers:
 			external_launch_wait_for_players();
 			break;
-		case 8:
+		case _external_launch_state_multiplayer_connect_to_host:
 			external_launch_find_server();
 			break;
-		case 9:
+		case _external_launch_state_launch_game_when_ready:
 			try_start_game();
 			break;
 		}
 	}
 }
 
-/* a player of the squad, as the host of the engine gets it; the names of the members are ours */
-struct s_shell_map_key
-{
-	s_shell_player_identifier identifier = {};
-	s_shell_player_identifier peer_identifier = {};
-	long team = -1;
-	bool unknown14 = false;
-	long peer_index = -1;
-	long unknown1C = -1;
-};
-
 long user_interface_squad_get_player_index_from_xuid(unsigned __int64 xuid);
 
 long shell_get_launch_local_player_index(void)
 {
-	s_shell_launch_parameters const *parameters = &g_shell_launch_parameters;
+	halo_interface::s_game_options const *parameters = &g_externalLaunchOptions;
 	long player_index = NONE;
 
-	if (parameters->flags & FLAG(3))
+	if (parameters->flags.session_established)
 	{
-		for (long i = 0; i < parameters->player_count; ++i)
+		for (long i = 0; i < parameters->player_options.player_count; ++i)
 		{
-			if (parameters->players[i].index == parameters->player_index)
+			if (parameters->player_options.player_options[i].peer_machine_index == parameters->player_options.self_entry_id)
 			{
-				s_shell_player_identifier identifier = { parameters->players[i].identifier };
+				halo_interface::s_player_xuid xuid = parameters->player_options.player_options[i].player_xuid;
 
-				if (identifier.value != 0)
+				if (xuid.data != 0)
 				{
-					player_index = user_interface_squad_get_player_index_from_xuid(identifier.value);
+					player_index = user_interface_squad_get_player_index_from_xuid(xuid.data);
 				}
 				break;
 			}
@@ -2828,11 +2533,11 @@ s_game_variant const *user_interface_game_settings_get_game_variant(void);
 
 void shell_publish_current_game_variant(void)
 {
-	s_shell_data_access *access = (s_shell_data_access *)shell_create_data_access();
+	halo_interface::IDataAccess *access = shell_create_data_access();
 
 	if (game_is_multiplayer() && !game_is_authoritative())
 	{
-		s_shell_game_variant_blob variant = *(s_shell_game_variant_blob const *)((byte const *)shell_get_launch_parameters() + 0x300);
+		s_shell_game_variant_blob variant = *(s_shell_game_variant_blob const *)shell_get_launch_parameters()->game_variant.m_variant_storage;
 		s_game_variant const *ui_variant = user_interface_game_settings_get_game_variant();
 		c_network_session *session = NULL;
 		s_mcc_game_variant const *net_variant = NULL;
@@ -2846,14 +2551,14 @@ void shell_publish_current_game_variant(void)
 		{
 			memcpy(variant.data, ui_variant, 0x130);
 			memcpy(variant.data + 0x130, net_variant, 0x220);
-			shell_host()->set_game_variant(access->read_game_variant(&variant, 0x350));
-			access->dispose();
+			shell_get_external_host()->NotifyCurrentGameVariant(access->CreateGameVariantFromBuffer(variant.data, 0x350));
+			access->Destroy();
 			return;
 		}
 	}
 
-	shell_host()->set_game_variant(access->read_game_variant((byte const *)shell_get_launch_parameters() + 0x300, 0x350));
-	access->dispose();
+	shell_get_external_host()->NotifyCurrentGameVariant(access->CreateGameVariantFromBuffer(shell_get_launch_parameters()->game_variant.m_variant_storage, 0x350));
+	access->Destroy();
 }
 
 // External launch state machine helpers.
@@ -2914,7 +2619,7 @@ long user_interface_squad_get_player_count(void);
 
 void external_launch_find_server(void)
 {
-	s_shell_launch_parameters const *parameters = shell_get_launch_parameters();
+	halo_interface::s_game_options const *parameters = shell_get_launch_parameters();
 	static unsigned long start_time = network_time_get();
 	if (network_time_since(start_time) > 45000)
 	{
@@ -2924,7 +2629,7 @@ void external_launch_find_server(void)
 		{
 			event.generate("networking:logic:session: Timed out waiting for host");
 		}
-		shell_set_restart_override(1, NULL);
+		shell_set_restart_override(halo_interface::RestartReason_TimedOutWaitingForServer, NULL);
 		h2a2_return_to_menu(11);
 	}
 	else
@@ -2934,7 +2639,7 @@ void external_launch_find_server(void)
 			static unsigned long last_attempt_ms = system_milliseconds();
 			if (system_milliseconds() - last_attempt_ms >= 1000)
 			{
-				unsigned __int64 host_ip = *(unsigned __int64 const *)((byte const *)parameters + 0x2F8);
+				unsigned __int64 host_ip = parameters->local_network_id;
 				if (network_life_cycle_get_state() == 0)
 				{
 					transport_address addr;
@@ -2983,42 +2688,15 @@ void external_launch_find_server(void)
 			{
 				event_done.generate("h2a2: waitForMatchmaking = false");
 			}
-			shell_change_external_launch_state(10);
-			shell_host()->launch_progress(2, 0.0f);
+			shell_change_external_launch_state(_external_launch_state_completed);
+			shell_get_external_host()->NotifyLoadProgress(halo_interface::GameLoadState_ConnectingToHost, 0.0f);
 			return;
 		}
 	}
-	shell_host()->launch_progress(2, 0.0f);
+	shell_get_external_host()->NotifyLoadProgress(halo_interface::GameLoadState_ConnectingToHost, 0.0f);
 }
 
 // Launch configuration and session preparation helpers.
-struct s_shell_launch_header
-{
-	byte flags;
-	byte flags_high;
-	byte unknown02[2];
-	byte mode;
-	byte unknown05[6];
-	byte option;
-	long session_type;
-	long map_id;
-	s_halo_guid map_guid;
-	s_halo_guid campaign_guid;
-	char difficulty;
-	byte unknown35[0x1B];
-	byte unknown50[8];
-	byte unknown58[0x90];
-	unsigned long required_peer_count;
-	byte unknownEC[4];
-	s_shell_launch_player players[16];
-	unsigned long player_count;
-	long player_index;
-	byte unknown2F8[8];
-	byte game_variant[0x350];
-	byte unknown650[0x1CF00 - 0x650];
-	byte mcc_game_variant[0x408];
-};
-
 /* a saved game that the launcher holds in memory */
 struct s_external_save_data
 {
@@ -3026,45 +2704,39 @@ struct s_external_save_data
 	void const *data;
 };
 
-struct s_campaign_level_id
-{
-	byte data[16];
-};
 struct s_mcc_game_variant;
 void game_options_new(game_options *options);
 void shell_unknown_18061b3d0(void);
 long levels_constants_get_map_id_from_mcc_map_id(long mcc_map_id);
 unsigned long generate_random_seed(void);
-long legacy_map_id_from_guid(s_halo_guid const &guid);
 char const *levels_constants_get_map_name_from_mcc_map_id(long mcc_map_id);
 wchar_t *csnzprintf(wchar_t *buffer, size_t size, wchar_t const *format, ...);
 void cache_file_get_path(wchar_t const *scenario_name, wchar_t *cache_file_path, long cache_file_path_size);
 
-void levels_load_ugc_campaign(s_campaign_level_id const *level_id);
-void user_interface_set_selected_campaign_id(s_halo_guid const &campaign_id);
+void levels_load_ugc_campaign(i343::HaloMapId const *level_id);
+void user_interface_set_selected_campaign_id(i343::HaloMapId const &campaign_id);
 void user_interface_set_selected_campaign_difficulty(long difficulty);
-void user_interface_set_last_campaign_level(s_halo_guid const &map_guid);
-void global_preferences_set_last_used_custom_game_map(s_campaign_level_id const &level_id);
-void levels_load_ugc_scenario(s_campaign_level_id const *level_id);
+void user_interface_set_last_campaign_level(i343::HaloMapId const &map_guid);
+void global_preferences_set_last_used_custom_game_map(i343::HaloMapId const &level_id);
+void levels_load_ugc_scenario(i343::HaloMapId const *level_id);
 bool game_engine_variant_validate(s_game_variant *variant);
 wchar_t *ustrnzcpy(wchar_t *dst, wchar_t const *src, long count);
 void global_preferences_set_last_used_custom_game_variant(s_game_variant const *variant, s_mcc_game_variant const *mcc_variant);
 void user_interface_set_desired_multiplayer_mode(long mode);
 void main_game_configure_map_memory(game_options const *options);
 
-extern bool (*g_shell_get_host_map)(s_halo_guid *, short *, wchar_t const **, long *);
-extern void const *g_shell_launch_unknown_58;
-extern void const *g_shell_launch_unknown_50;
+extern bool (*g_shell_get_host_map)(i343::HaloMapId *, short *, byte **, unsigned long *);
+extern void const *g_external_host_address;
+extern void const *g_external_host_secure_address;
 extern bool g_shell_launch_flag_5;
 extern bool g_shell_launch_flag_6;
 extern bool g_shell_flag_183b36b8c;
 extern bool g_shell_flag_183b36b8d;
 extern bool (*g_shell_initialize_session_callback)(void);
 extern void (*main_loop_exit_callback)(void);
-extern s_external_save_data g_shell_external_save_data;
 extern s_external_save_data g_external_save_data;
 
-static __forceinline bool shell_is_custom_map(s_halo_guid const &guid)
+static __forceinline bool shell_is_custom_map(i343::HaloMapId const &guid)
 {
 	return !(guid.data3 == 0x8888 && guid.tail() == 0) && guid.IsNotNull();
 }
@@ -3075,28 +2747,27 @@ void shell_set_initialize_session_callback(void)
 	g_shell_initialize_session_callback = shell_initialize_session;
 }
 
-void shell_configure_launch(s_shell_launch_parameters const *parameters)
+void shell_configure_launch(halo_interface::s_game_options const *external_options)
 {
-	memcpy(&g_shell_launch_parameters, parameters, sizeof(g_shell_launch_parameters));
-	s_shell_launch_header *launch = (s_shell_launch_header *)&g_shell_launch_parameters;
-	g_sound_remastered_audio_enabled = (launch->flags & FLAG(0)) != 0;
-	g_shell_launch_flag_5 = (launch->flags & FLAG(5)) != 0;
-	g_shell_launch_flag_6 = (launch->flags & FLAG(6)) != 0;
+	memcpy(&g_externalLaunchOptions, external_options, sizeof(g_externalLaunchOptions));
+	halo_interface::s_game_options *launch = &g_externalLaunchOptions;
+	g_sound_remastered_audio_enabled = launch->flags.use_remastered_mode;
+	g_shell_launch_flag_5 = launch->flags.unknown5;
+	g_shell_launch_flag_6 = launch->flags.unknown6;
 	g_shell_get_host_map = shell_get_host_map;
-	g_shell_launch_unknown_58 = launch->unknown58;
-	g_shell_launch_unknown_50 = launch->unknown50;
+	g_external_host_address = &launch->host_address;
+	g_external_host_secure_address = &launch->host_secure_address;
 	shell_unknown_18061b3d0();
-	shell_apply_skulls(&g_shell_launch_parameters);
+	shell_apply_skulls(&g_externalLaunchOptions);
 
 	game_options *options = &g_shell_game_options;
 	game_options_new(&g_shell_game_options);
-	bool is_coop_or_mp = !(g_shell_launch_parameters.flags & FLAG(3));
-	options->flag_2b5 = is_coop_or_mp;
+	options->flag_2b5 = !launch->flags.session_established;
 	options->flag_2b6 = g_shell_flag_183b36b8d;
 	options->flag_2b7 = g_shell_flag_183b36b8c;
 	if (!options->flag_2b7)
 	{
-		if (g_shell_launch_parameters.session_type == 1 && g_shell_launch_parameters.required_peer_count > 1)
+		if (g_externalLaunchOptions.game_mode == halo_interface::_game_mode_campaign && g_externalLaunchOptions.player_options.machine_count > 1)
 		{
 			options->flag_2b7 = true;
 		}
@@ -3107,18 +2778,18 @@ void shell_configure_launch(s_shell_launch_parameters const *parameters)
 	}
 
 	g_shell_initialize_session_callback = shell_initialize_session;
-	if (shell_has_external_host() && (!(g_shell_launch_parameters.flags & FLAG(3)) || g_shell_launch_parameters.required_peer_count > 1 || g_shell_launch_parameters.session_type == 3))
+	if (shell_has_external_host() && (!launch->flags.session_established || g_externalLaunchOptions.player_options.machine_count > 1 || g_externalLaunchOptions.game_mode == halo_interface::_game_mode_multiplayer))
 	{
 		main_loop_exit_callback = shell_update_external_launch;
 		h2a2_on_disconect = h2a2_safely_return_to_menu;
 		g_shell_reset_network_timeouts = shell_reset_network_timeouts;
 		g_shell_player_booted = network_connection_player_booted_return_to_uui;
-		g_shell_launch_player_team = shell_launch_player_team;
+		g_shell_get_external_team_assignment = shell_get_external_team_assignment;
 		network_set_external_launch(true);
 		g_shell_external_launch = true;
 		g_shell_launch_active = true;
 		g_shell_network_active = true;
-		if (g_shell_launch_parameters.session_type != 3)
+		if (g_externalLaunchOptions.game_mode != halo_interface::_game_mode_multiplayer)
 		{
 			network_reset_timeouts();
 		}
@@ -3129,21 +2800,21 @@ void shell_configure_launch(s_shell_launch_parameters const *parameters)
 	}
 	else
 	{
-		g_external_save_data.data = g_shell_external_save_data.data;
-		g_external_save_data.size = g_shell_external_save_data.size;
-		options->difficulty = launch->difficulty;
+		g_external_save_data.data = g_externalLaunchOptions.campaign_save_data;
+		g_external_save_data.size = g_externalLaunchOptions.campaign_save_data_length;
+		options->difficulty = launch->campaign_difficulty;
 		options->game_mode = 1;
 		options->scenario_type = 1;
-		options->map_id = levels_constants_get_map_id_from_mcc_map_id(launch->map_id);
-		options->campaign_guid = launch->campaign_guid;
-		options->map_guid = launch->map_guid;
+		options->map_id = levels_constants_get_map_id_from_mcc_map_id(launch->legacy_map_id);
+		options->campaign_guid = launch->custom_campaign_map_id;
+		options->map_guid = launch->map_id;
 		options->random_seed = generate_random_seed();
 
 		char const *map_name;
 		char host_map_name[256];
-		if (shell_is_custom_map(launch->map_guid))
+		if (shell_is_custom_map(launch->map_id))
 		{
-			shell_host()->get_map_name(&launch->map_guid, host_map_name, 256);
+			shell_get_external_host()->GetScenarioMapId(&launch->map_id, host_map_name, 256);
 			map_name = host_map_name;
 			wchar_t scenario_path[0x104];
 			csnzprintf(scenario_path, NUMBEROF(scenario_path), L"%S", host_map_name);
@@ -3151,7 +2822,7 @@ void shell_configure_launch(s_shell_launch_parameters const *parameters)
 		}
 		else
 		{
-			map_name = levels_constants_get_map_name_from_mcc_map_id(legacy_map_id_from_guid(launch->map_guid));
+			map_name = levels_constants_get_map_name_from_mcc_map_id(GameEngineHelpers::HaloMapIdToLocalMapId(launch->map_id));
 			wchar_t scenario_path[0x104];
 			csnzprintf(scenario_path, NUMBEROF(scenario_path), L"%S", map_name);
 			cache_file_get_path(scenario_path, (wchar_t *)options->scenario_path, 0x104);
@@ -3159,13 +2830,13 @@ void shell_configure_launch(s_shell_launch_parameters const *parameters)
 		g_shell_external_launch = false;
 	}
 
-	if (g_shell_launch_parameters.session_type == 3)
+	if (g_externalLaunchOptions.game_mode == halo_interface::_game_mode_multiplayer)
 	{
 check_variant:
-		s_shell_launch_header const *p = (s_shell_launch_header const *)shell_get_launch_parameters();
-		if ((launch->flags & FLAG(3)) && *(long const *)(p->game_variant + 0x44) == 0)
+		halo_interface::s_game_options const *p = shell_get_launch_parameters();
+		if (launch->flags.session_established && *(long const *)(p->game_variant.m_variant_storage + 0x44) == 0)
 		{
-			shell_ready_to_restart(4, (void *)"is_valid_host_game_variant");
+			shell_ready_to_restart(halo_interface::RestartReason_InvalidLaunchParams, "is_valid_host_game_variant");
 		}
 	}
 }
@@ -3201,37 +2872,37 @@ static_assert(sizeof(s_mcc_game_variant_full) == 0x628, "s_mcc_game_variant_full
 
 void shell_prepare_session(void)
 {
-	s_shell_launch_header const *launch = (s_shell_launch_header const *)shell_get_launch_parameters();
-	if (*(char const *const *)((byte const *)launch + 0x2BF20))
+	halo_interface::s_game_options const *launch = shell_get_launch_parameters();
+	if (launch->theater_save_film_file_name)
 	{
-		shell_change_external_launch_state(3);
+		shell_change_external_launch_state(_external_launch_state_setup_theater_playback);
 		return;
 	}
 
-	s_halo_guid campaign_id = launch->campaign_guid;
-	if (launch->session_type == 1)
+	i343::HaloMapId campaign_id = launch->custom_campaign_map_id;
+	if (launch->game_mode == halo_interface::_game_mode_campaign)
 	{
-		match_vassert(THIS_FILE, 1706, launch->map_guid.IsNotNull(), "mcc_map_id.IsNotNull()");
-		if (shell_is_custom_map(launch->map_guid))
+		match_vassert(THIS_FILE, 1706, launch->map_id.IsNotNull(), "mcc_map_id.IsNotNull()");
+		if (shell_is_custom_map(launch->map_id))
 		{
-			levels_load_ugc_campaign((s_campaign_level_id const *)&campaign_id);
+			levels_load_ugc_campaign(&campaign_id);
 			user_interface_set_selected_campaign_id(campaign_id);
 		}
-		user_interface_set_last_campaign_level(launch->map_guid);
-		user_interface_set_selected_campaign_difficulty(launch->difficulty);
+		user_interface_set_last_campaign_level(launch->map_id);
+		user_interface_set_selected_campaign_difficulty(launch->campaign_difficulty);
 		user_interface_set_desired_multiplayer_mode(0);
 	}
 	else
 	{
-		global_preferences_set_last_used_custom_game_map(*(s_campaign_level_id const *)&launch->map_guid);
-		if (shell_is_custom_map(launch->map_guid))
+		global_preferences_set_last_used_custom_game_map(launch->map_id);
+		if (shell_is_custom_map(launch->map_id))
 		{
-			levels_load_ugc_scenario((s_campaign_level_id const *)&launch->map_guid);
+			levels_load_ugc_scenario(&launch->map_id);
 		}
-		s_shell_launch_game_variant variant = *(s_shell_launch_game_variant const *)launch->game_variant;
+		s_shell_launch_game_variant variant = *(s_shell_launch_game_variant const *)launch->game_variant.m_variant_storage;
 		game_engine_variant_validate((s_game_variant *)&variant);
 
-		byte const *fileshare_metadata = launch->mcc_game_variant;
+		halo_interface::s_network_session_variant_fileshare_metadata const *fileshare_metadata = &launch->game_variant_metadata;
 		s_mcc_game_variant_full mcc_variant;
 		match_vassert("c:\\mcc\\main\\h2\\prjh2a2\\original\\source\\game\\game_options.h", 757, fileshare_metadata != NULL, "game_variant_fileshare_metadata");
 		memcpy(mcc_variant.metadata, variant.metadata, sizeof(mcc_variant.metadata));
@@ -3243,21 +2914,21 @@ void shell_prepare_session(void)
 	}
 
 	main_game_configure_map_memory(NULL);
-	if (launch->flags & FLAG(3))
+	if (launch->flags.session_established)
 	{
-		if (launch->required_peer_count <= 1)
+		if (launch->player_options.machine_count <= 1)
 		{
-			shell_change_external_launch_state(launch->session_type == 1 ? 10 : 9);
+			shell_change_external_launch_state(launch->game_mode == halo_interface::_game_mode_campaign ? _external_launch_state_completed : _external_launch_state_launch_game_when_ready);
 		}
 		else
 		{
-			shell_change_external_launch_state(7);
-			shell_host()->launch_progress(3, 0.0f);
+			shell_change_external_launch_state(_external_launch_state_multiplayer_wait_for_all_peers);
+			shell_get_external_host()->NotifyLoadProgress(halo_interface::GameLoadState_WaitingForPeers, 0.0f);
 		}
 	}
 	else
 	{
-		shell_change_external_launch_state(8);
+		shell_change_external_launch_state(_external_launch_state_multiplayer_connect_to_host);
 	}
 }
 
@@ -3271,7 +2942,7 @@ static inline void shell_swap(T &a, T &b)
 
 void external_launch_wait_for_players(void)
 {
-	s_shell_launch_parameters const *parameters = shell_get_launch_parameters();
+	halo_interface::s_game_options const *parameters = shell_get_launch_parameters();
 	static unsigned long start_time = network_time_get();
 	if (network_time_since(start_time) > 45000)
 	{
@@ -3282,7 +2953,7 @@ void external_launch_wait_for_players(void)
 			{
 				event_timeout.generate("networking:logic:session: MIDNIGHT: Timed out waiting for players to join");
 			}
-			shell_ready_to_restart(2, NULL);
+			shell_ready_to_restart(halo_interface::RestartReason_TimedOutWaitingForClients, NULL);
 		}
 		else
 		{
@@ -3290,10 +2961,10 @@ void external_launch_wait_for_players(void)
 			if (network_life_cycle_in_squad_session(&session) && session->session_class() != 0 && session->established())
 			{
 				s_shell_membership_wait const *membership = (s_shell_membership_wait const *)session->get_session_membership(NULL, NULL);
-				s_shell_launch_parameters *mutable_params = (s_shell_launch_parameters *)shell_get_launch_parameters();
-				for (unsigned long i = 0; i < mutable_params->player_count; i++)
+				halo_interface::s_player_options &player_options = const_cast<halo_interface::s_game_options *>(shell_get_launch_parameters())->player_options;
+				for (unsigned long i = 0; i < player_options.player_count; i++)
 				{
-					unsigned __int64 identifier = mutable_params->players[i].identifier;
+					unsigned __int64 identifier = player_options.player_options[i].player_xuid.data;
 					bool found = false;
 					for (long j = 0; j < membership->player_count; j++)
 					{
@@ -3306,12 +2977,12 @@ void external_launch_wait_for_players(void)
 					}
 					if (!found)
 					{
-						mutable_params->player_count--;
-						mutable_params->required_peer_count--;
-						if (i != mutable_params->player_count)
+						player_options.player_count--;
+						player_options.machine_count--;
+						if (i != player_options.player_count)
 						{
-							shell_swap(mutable_params->players[i], mutable_params->players[mutable_params->player_count]);
-							shell_swap(mutable_params->player_identifiers[i], mutable_params->player_identifiers[mutable_params->player_count]);
+							shell_swap(player_options.player_options[i], player_options.player_options[player_options.player_count]);
+							shell_swap(player_options.machine_addresses[i], player_options.machine_addresses[player_options.player_count]);
 						}
 					}
 				}
@@ -3320,12 +2991,12 @@ void external_launch_wait_for_players(void)
 			if (event_launch_expected.query(_network_event_level_message))
 			{
 				event_launch_expected.generate("networking:logic:session: launching with %d players in session, expected %d",
-					user_interface_squad_get_player_count(), parameters->required_peer_count);
+					user_interface_squad_get_player_count(), parameters->player_options.machine_count);
 			}
-			shell_change_external_launch_state(9);
+			shell_change_external_launch_state(_external_launch_state_launch_game_when_ready);
 		}
 	}
-	else if (user_interface_squad_get_machine_count() == parameters->required_peer_count)
+	else if (user_interface_squad_get_machine_count() == parameters->player_options.machine_count)
 	{
 		static c_network_event event_launch;
 		if (event_launch.query(_network_event_level_message))
@@ -3333,8 +3004,8 @@ void external_launch_wait_for_players(void)
 			event_launch.generate("networking:logic:session: launching with %d players in session",
 				user_interface_squad_get_player_count());
 		}
-		shell_host()->launch_progress(4, 0.0f);
-		shell_change_external_launch_state(9);
+		shell_get_external_host()->NotifyLoadProgress(halo_interface::GameLoadState_VerifyingGameConfiguration, 0.0f);
+		shell_change_external_launch_state(_external_launch_state_launch_game_when_ready);
 	}
 	else
 	{
@@ -3345,7 +3016,7 @@ void external_launch_wait_for_players(void)
 			if (event_waiting.query(_network_event_level_message))
 			{
 				event_waiting.generate("networking:logic:session: Waiting to launch with %d/%d machines in session",
-					user_interface_squad_get_machine_count(), parameters->required_peer_count);
+					user_interface_squad_get_machine_count(), parameters->player_options.machine_count);
 			}
 			last_log_ms = system_milliseconds();
 		}
@@ -3370,81 +3041,6 @@ struct s_event_record
 	long component;
 	short value;
 };
-
-/* the names of the video settings and their members are ours */
-struct s_shell_video_range
-{
-	float scale = 1.0f;
-	float offset = 0.0f;
-};
-
-struct s_shell_video_choice
-{
-	float scale = 1.0f;
-	long value = 0;
-};
-
-struct s_shell_video_ranges
-{
-	s_shell_video_ranges()
-	{
-		reset();
-	}
-
-	void reset();
-
-	s_shell_video_range range0;
-	s_shell_video_range range1;
-	s_shell_video_range range2;
-	s_shell_video_range range3;
-	s_shell_video_range range4;
-	s_shell_video_range range5;
-	s_shell_video_range range6;
-	s_shell_video_range range7;
-	s_shell_video_range range8;
-	s_shell_video_choice choice0;
-	s_shell_video_choice choice1;
-	s_shell_video_choice choice2;
-	s_shell_video_choice choice3;
-	s_shell_video_choice choice4;
-	s_shell_video_choice choice5;
-	s_shell_video_choice choice6;
-	s_shell_video_choice choice7;
-	s_shell_video_choice choice8;
-	long value0 = NONE;
-	long value1 = NONE;
-	long value2 = NONE;
-	long value3 = NONE;
-	long value4 = NONE;
-	long value5 = NONE;
-	long value6 = NONE;
-	long value7 = NONE;
-	long value8 = NONE;
-	long value9 = NONE;
-};
-
-struct s_shell_video_settings
-{
-	s_shell_video_settings()
-	{
-		reset();
-	}
-
-	void reset();
-
-	long width;
-	long height;
-	byte unknown08;
-	byte texture_filtering;
-	byte unknown0A[10];
-	bool vsync;
-	byte frame_rate_limit;
-	byte unknown16[2];
-	byte unknown18[0xA0];
-	s_shell_video_ranges ranges;
-};
-
-static_assert(sizeof(s_shell_video_settings) == 0x170, "s_shell_video_settings");
 
 void shell_idle(void);
 void main_unknown_bb_begin(void);
@@ -3503,12 +3099,12 @@ extern long g_simulated_controller_index;
 
 static void shell_update_video_settings(void)
 {
-	s_shell_video_settings settings;
+	s_game_video_settings settings;
 
-	shell_host()->get_video_settings(&settings);
-	g_is_allow_vsync = settings.vsync;
-	main_time_limit_frame_rate = settings.frame_rate_limit != 4;
-	switch (settings.frame_rate_limit)
+	shell_get_external_host()->GetVideoSettings(&settings);
+	g_is_allow_vsync = settings.general.vsync;
+	main_time_limit_frame_rate = settings.general.fps_lock != 4;
+	switch (settings.general.fps_lock)
 	{
 	case 0:
 		main_time_minimum_frame_seconds = 1.0f / 60.0f;
@@ -3529,7 +3125,7 @@ static void shell_update_video_settings(void)
 		main_time_minimum_frame_seconds = 0.0f;
 		break;
 	}
-	g_shell_use_anisotropic_filtering = settings.texture_filtering >= 2;
+	g_shell_use_anisotropic_filtering = settings.general.texture_filtering_quality >= 2;
 }
 
 char const *g_shell_bot_command_prefix = "MPBOT: ";
@@ -3544,30 +3140,30 @@ void shell_process_events(void)
 	{
 		switch (event_ptr->type)
 		{
-		case 0:
+		case halo_interface::GameShellEvent_ShellUIVisible:
 			if (input_is_active())
 			{
 				input_deactivate();
 			}
-			g_shell_console_input_suppressed = true;
+			g_isExternalUIActive = true;
 			break;
-		case 1:
+		case halo_interface::GameShellEvent_ShellUIHidden:
 			if (!input_is_active())
 			{
 				input_activate();
 			}
-			g_shell_console_input_suppressed = false;
+			g_isExternalUIActive = false;
 			player_control_update_host_weapon_state();
 			if (!cinematic_in_progress())
 			{
 				movie_set_unknown_180100070(false);
 			}
 			break;
-		case 3:
+		case halo_interface::GameShellEvent_CheckpointRevertRequested:
 			simulation_queue_game_global_event(3);
 			break;
-		case 4:
-			if (g_shell_launch_parameters.flags_high & FLAG(6))
+		case halo_interface::GameShellEvent_LevelRestartRequested:
+			if (g_externalLaunchOptions.flags.server_session)
 			{
 				if (user_interface_squad_is_leader())
 				{
@@ -3579,20 +3175,20 @@ void shell_process_events(void)
 				simulation_queue_game_global_event(4);
 			}
 			break;
-		case 5:
+		case halo_interface::GameShellEvent_SettingsChanged:
 			g_shell_reload_settings_requested = true;
 			break;
-		case 23:
+		case halo_interface::GameShellEvent_unknown_23:
 			g_shell_reload_profiles_requested = true;
 			break;
-		case 21:
+		case halo_interface::GameShellEvent_unknown_21:
 			platform_sound_reinitialize();
 			shell_sound_unknown_1800e7850();
 			break;
-		case 2:
-		case 13:
+		case halo_interface::GameShellEvent_GameExitRequested:
+		case halo_interface::GameShellEvent_unknown_13:
 			game_save_cancel();
-			if (shell_get_launch_parameters()->session_type == 1)
+			if (shell_get_launch_parameters()->game_mode == halo_interface::_game_mode_campaign)
 			{
 				scripted_player_effect_screen_fade_out_from_color(30);
 				g_shell_pending_host_action_time = system_milliseconds() + 1000;
@@ -3604,14 +3200,14 @@ void shell_process_events(void)
 			g_shell_restart_reason = event_ptr->type;
 			g_shell_pending_host_action_181d01025 = true;
 			break;
-		case 10:
+		case halo_interface::GameShellEvent_RequestCurrentGameVariant:
 			match_assert(THIS_FILE, 2753, !shell_interface_engine_is_using_s3d());
 			shell_publish_current_game_variant();
 			break;
-		case 11:
+		case halo_interface::GameShellEvent_RequestCurrentMapVariant:
 			shell_publish_map_variant();
 			break;
-		case 6:
+		case halo_interface::GameShellEvent_PLM_Suspend:
 			if (shell_interface_engine_is_using_legacy())
 			{
 				main_unknown_bb_begin();
@@ -3622,33 +3218,33 @@ void shell_process_events(void)
 				main_unknown_bb_set(true);
 			}
 			break;
-		case 8:
+		case halo_interface::GameShellEvent_PLM_Constrained:
 			g_shell_start_event_requested = true;
 			break;
-		case 9:
+		case halo_interface::GameShellEvent_PLM_Unconstrained:
 			g_shell_unknown_181d01014 = true;
 			break;
-		case 14:
+		case halo_interface::GameShellEvent_unknown_14:
 			if (g_shell_use_host_resolution)
 			{
 				rasterizer_dispose_for_resolution_change();
-				shell_host()->unknown02();
+				shell_get_external_host()->FrameResize();
 				shell_apply_display_resolution();
 				rasterizer_initialize_for_resolution_change();
 			}
 			break;
-		case 16:
-		case 17:
+		case halo_interface::GameShellEvent_unknown_16:
+		case halo_interface::GameShellEvent_unknown_17:
 		{
 			long player_index = user_interface_squad_get_player_index_from_xuid(event_ptr->value);
 
 			if (player_index != NONE && player_try_and_get_player_index_from_absolute_player_index(player_index) != NONE)
 			{
-				network_squad_session_boot_player(player_index, event_ptr->type == 16 ? 8 : 9);
+				network_squad_session_boot_player(player_index, event_ptr->type == halo_interface::GameShellEvent_unknown_16 ? 8 : 9);
 			}
 			break;
 		}
-		case 19:
+		case halo_interface::GameShellEvent_unknown_19:
 		{
 			long player_index = user_interface_squad_get_player_index_from_xuid(event_ptr->value);
 
@@ -3658,14 +3254,14 @@ void shell_process_events(void)
 			}
 			break;
 		}
-		case 18:
+		case halo_interface::GameShellEvent_unknown_18:
 		{
 			long player_index = user_interface_squad_get_player_index_from_xuid(event_ptr->pair.first);
 
 			shell_request_team_change_for_player(player_index, (long)event_ptr->pair.second);
 			break;
 		}
-		case 26:
+		case halo_interface::GameShellEvent_unknown_26:
 			g_shell_reload_settings_requested = true;
 		default:
 			if (event_ptr->is_command)
@@ -3705,7 +3301,7 @@ void shell_process_events(void)
 void shell_idle_and_update(void)
 {
 	shell_idle();
-	if (!(g_shell_launch_parameters.flags_high & FLAG(6)))
+	if (!g_externalLaunchOptions.flags.server_session)
 	{
 		shell_assume_squad_leadership();
 	}
@@ -3717,10 +3313,10 @@ void shell_idle_and_update(void)
 		{
 			switch (g_shell_restart_reason)
 			{
-			case 2:
+			case halo_interface::GameShellEvent_GameExitRequested:
 				g_shell_save_and_exit_requested = true;
 				break;
-			case 13:
+			case halo_interface::GameShellEvent_unknown_13:
 				g_shell_end_game_requested = true;
 				break;
 			}
@@ -3771,7 +3367,7 @@ void shell_idle_and_update(void)
 
 	if (g_shell_use_host_resolution && g_shell_restart_requested)
 	{
-		shell_ready_to_restart(5, NULL);
+		shell_ready_to_restart(halo_interface::RestartReason_UserSignedOut, NULL);
 	}
 
 	if (g_shell_reload_settings_requested)
@@ -3854,21 +3450,6 @@ struct s_network_session_player
 	byte unknown120[8];
 };
 
-struct s_shell_squad
-{
-	unsigned __int64 session_identifier = 0;
-	unsigned __int64 host_identifier = 0;
-	s_shell_map_key players[16];
-	long player_count = 0;
-	long leader_peer_index = -1;
-	long map_id = -1;
-	bool unknown21C = false;
-
-	s_shell_squad() : players()
-	{
-	}
-};
-
 struct s_network_session_peer;
 long levels_constants_get_mcc_map_id_from_path(wchar_t const *path);
 bool network_session_get_membership(c_network_session const *session, long *update_number, long *local_peer_index, long *host_peer_index, long *leader_peer_index, long *peer_count, s_network_session_peer const **peers, long *player_count, unsigned long *player_mask, s_network_session_player const **players);
@@ -3878,7 +3459,7 @@ static inline bool shell_launch_has_host(void)
 	bool result = false;
 	if (shell_has_external_host())
 	{
-		result = (g_shell_launch_parameters.flags & FLAG(6)) != 0;
+		result = g_externalLaunchOptions.flags.unknown6;
 	}
 	return result;
 }
@@ -3888,49 +3469,49 @@ static inline unsigned __int64 shell_get_launch_host_identifier(void)
 	unsigned __int64 identifier = 0;
 	if (shell_launch_has_host())
 	{
-		identifier = *(unsigned __int64 const *)((byte const *)&g_shell_launch_parameters + 0x2F8);
+		identifier = g_externalLaunchOptions.local_network_id;
 	}
 	return identifier;
 }
 
 void shell_network_session_membership_updated(void)
 {
-	if (shell_host())
+	if (shell_get_external_host())
 	{
 		c_network_session *session = NULL;
-		if (network_life_cycle_in_squad_session(&session) && session->established() && session->host_exists() && g_external_launch_state == 10)
+		if (network_life_cycle_in_squad_session(&session) && session->established() && session->host_exists() && g_external_launch_state == _external_launch_state_completed)
 		{
 			long local_peer_index = NONE;
 			long host_peer_index = NONE;
 			s_shell_squad_membership const *membership = (s_shell_squad_membership const *)session->get_session_membership(&local_peer_index, &host_peer_index);
-			s_shell_player_identifier host_identifier = { membership->peers[host_peer_index].identifier };
+			halo_interface::s_machine_address host_address = { membership->peers[host_peer_index].identifier };
 			unsigned __int64 launch_host_identifier = shell_get_launch_host_identifier();
-			if (!launch_host_identifier || launch_host_identifier == host_identifier.value)
+			if (!launch_host_identifier || launch_host_identifier == host_address.data)
 			{
-				s_shell_squad squad;
-				squad.host_identifier = host_identifier.value;
-				s_halo_guid map_id;
-				s_halo_guid campaign_id;
+				halo_interface::s_roster_snapshot roster;
+				roster.host_address = host_address.data;
+				i343::HaloMapId map_id;
+				i343::HaloMapId campaign_id;
 				wchar_t const *path = NULL;
 
 				session->get_map(&map_id, &campaign_id, &path);
 				if (path)
 				{
-					squad.map_id = levels_constants_get_mcc_map_id_from_path(path);
+					roster.legacy_map_id = levels_constants_get_mcc_map_id_from_path(path);
 				}
 				s_game_variant const *variant = session->get_game_variant();
 				if (variant)
 				{
-					squad.unknown21C = (((byte const *)variant)[0x48] & 1) != 0;
+					roster.unknown21C = (((byte const *)variant)[0x48] & 1) != 0;
 				}
-				void const *session_identifier = g_shell_launch_unknown_50;
+				void const *session_identifier = g_external_host_secure_address;
 				if (!session_identifier)
 				{
 					session_identifier = session->get_session_id();
 				}
 				if (session_identifier)
 				{
-					squad.session_identifier = *(unsigned __int64 const *)session_identifier;
+					roster.host_secure_address = *(unsigned __int64 const *)session_identifier;
 				}
 
 				long leader_peer_index = NONE;
@@ -3943,18 +3524,18 @@ void shell_network_session_membership_updated(void)
 					{
 						if (player_mask & FLAG(i))
 						{
-							squad.players[count].team = players[i].team;
-							squad.players[count].unknown14 = players[i].unknown11F;
-							squad.players[count].identifier.value = players[i].identifier;
-							squad.players[count].peer_identifier.value = membership->peers[players[i].peer_index].identifier;
-							squad.players[count].peer_index = players[i].peer_index;
+							roster.players[count].multiplayer_team = players[i].team;
+							roster.players[count].local_player_count = players[i].unknown11F;
+							roster.players[count].player_xuid.data = players[i].identifier;
+							roster.players[count].machine_address.data = membership->peers[players[i].peer_index].identifier;
+							roster.players[count].peer_machine_index = players[i].peer_index;
 							count++;
 						}
 					}
-					squad.leader_peer_index = leader_peer_index;
-					squad.player_count = count;
+					roster.host_entry_id = leader_peer_index;
+					roster.player_count = count;
 				}
-				shell_host()->squad_updated(&squad);
+				shell_get_external_host()->NotifyPlayerRoster(&roster);
 			}
 		}
 	}
@@ -3992,8 +3573,8 @@ struct s_shell_loaded_profile
 	byte unknown2F5[3];
 	float axial_dead_zone;
 	float radial_dead_zone;
-	dword unknown300;
-	dword unknown304;
+	float zoom_look_sensitivity_multiplier;
+	float vehicle_look_sensitivity_multiplier;
 	byte unknown308;
 	byte mouse_look_sensitivity;
 	byte keyboard_preset;
@@ -4051,23 +3632,23 @@ bool shell_load_player_profile(e_controller_index controller, s_player_profile *
 	unsigned __int64 identifier = 0;
 	wchar_t name[32];
 
-	s_shell_host *host = shell_host();
-	if (host->get_player_name(&identifier, name, sizeof(name), controller))
+	halo_interface::IGameEngineHost *host = shell_get_external_host();
+	if (host->GetPlayerXUID(&identifier, name, sizeof(name), static_cast<halo_interface::e_controller_index>(controller)))
 	{
-		s_shell_player_settings const *settings = host->get_player_settings(identifier);
+		halo_interface::UserSettingsData const *settings = host->GetPlayerProfile(identifier);
 
 		memcpy(&g_shell_player_settings[controller], settings, sizeof(g_shell_player_settings[controller]));
 		wcsncpy_s(profile->name, 32, name, (size_t)-1);
-		profile->draw_names_in_default_color = settings->draw_names_in_default_color;
-		profile->service_tag = settings->service_tag;
-		profile->change_colors[0] = (char)PIN(shell_translate_color(settings->sub_settings[0].values[22]), NONE, 17);
-		profile->change_colors[1] = (char)PIN(shell_translate_color(settings->sub_settings[0].values[23]), NONE, 17);
-		profile->character_type = settings->elite ? 3 : 2;
-		if (settings->elite)
+		profile->draw_names_in_default_color = settings->EnemyPlayerNameColor;
+		profile->service_tag = *(s_shell_service_tag const *)settings->ServiceTag;
+		profile->change_colors[0] = (char)PIN(shell_translate_color(settings->PlayerCustomization.player_model_primary_color), NONE, 17);
+		profile->change_colors[1] = (char)PIN(shell_translate_color(settings->PlayerCustomization.player_model_secondary_color), NONE, 17);
+		profile->character_type = settings->UseEliteModel ? 3 : 2;
+		if (settings->UseEliteModel)
 		{
-			if (settings->sub_settings[0].values[26] != NONE)
+			if (settings->PlayerCustomization.elite_pose != NONE)
 			{
-				profile->pose = (short)settings->sub_settings[0].values[26];
+				profile->pose = (short)settings->PlayerCustomization.elite_pose;
 			}
 			else
 			{
@@ -4076,9 +3657,9 @@ bool shell_load_player_profile(e_controller_index controller, s_player_profile *
 		}
 		else
 		{
-			if (settings->sub_settings[0].values[25] != NONE)
+			if (settings->PlayerCustomization.spartan_pose != NONE)
 			{
-				profile->pose = (short)settings->sub_settings[0].values[25];
+				profile->pose = (short)settings->PlayerCustomization.spartan_pose;
 			}
 			else
 			{
@@ -4088,21 +3669,21 @@ bool shell_load_player_profile(e_controller_index controller, s_player_profile *
 		profile->foreground_emblem_index = 1;
 		profile->change_colors[2] = 1;
 		profile->change_colors[3] = 1;
-		profile->training = settings->training;
+		profile->training = *(s_shell_training_data const *)settings->GameSpecificData.opaque_data;
 
-		shell_flags_set(profile->controller_flags, 0, settings->invert_look);
-		shell_flags_set(profile->controller_flags, 3, settings->flight_invert_look);
-		shell_flags_set(profile->controller_flags, 4, settings->unknown022);
-		shell_flags_set(profile->controller_flags, 2, settings->vibration_disabled);
-		shell_flags_set(profile->controller_flags, 5, settings->autolevel);
-		shell_flags_set(profile->controller_flags, 9, settings->hold_to_zoom);
-		shell_flags_set(profile->controller_flags, 10, settings->unknown024);
-		shell_flags_set(profile->controller_flags, 14, settings->unknown025);
-		shell_flags_set(profile->controller_flags, 1, settings->mouse_invert_look);
-		shell_flags_set(profile->controller_flags, 7, !settings->unknown1DA);
-		shell_flags_set(profile->controller_flags, 8, settings->unknown1DB);
+		shell_flags_set(profile->controller_flags, 0, settings->LookControlsInverted);
+		shell_flags_set(profile->controller_flags, 3, settings->AircraftControlsInverted);
+		shell_flags_set(profile->controller_flags, 4, settings->MouseAircraftControlsInverted);
+		shell_flags_set(profile->controller_flags, 2, settings->VibrationDisabled);
+		shell_flags_set(profile->controller_flags, 5, settings->AutoCenterEnabled);
+		shell_flags_set(profile->controller_flags, 9, settings->ClenchProtectionEnabled);
+		shell_flags_set(profile->controller_flags, 10, settings->CrouchLockEnabled);
+		shell_flags_set(profile->controller_flags, 14, settings->MKCrouchLockEnabled);
+		shell_flags_set(profile->controller_flags, 1, settings->MouseLookControlsInverted);
+		shell_flags_set(profile->controller_flags, 7, !settings->DualWieldInverted);
+		shell_flags_set(profile->controller_flags, 8, settings->ControllerDualWieldInverted);
 
-		switch (settings->subtitles)
+		switch (settings->SubtitleSetting)
 		{
 		case 0:
 			profile->subtitle_setting = 0;
@@ -4115,22 +3696,22 @@ bool shell_load_player_profile(e_controller_index controller, s_player_profile *
 			break;
 		}
 
-		profile->look_sensitivity = (unsigned long)settings->look_sensitivity + 1 < 1 ? 1 :
-			(unsigned long)settings->look_sensitivity + 1 > 19 ? 19 :
-			settings->look_sensitivity + 1;
-		profile->look_sensitivity_y = (unsigned long)settings->look_sensitivity_y + 1 < 1 ? 1 :
-			(unsigned long)settings->look_sensitivity_y + 1 > 19 ? 19 :
-			settings->look_sensitivity_y + 1;
-		profile->unknown2F4 = MIN(settings->unknown1B7, 9);
-		profile->axial_dead_zone = PIN(settings->axial_dead_zone, 0.0f, 1.0f);
-		profile->radial_dead_zone = PIN(settings->radial_dead_zone, 0.0f, 1.0f);
-		profile->unknown308 = settings->unknown1D8;
-		profile->unknown300 = settings->unknown1C0;
-		profile->unknown304 = settings->unknown1C4;
-		profile->unknown120C = host->unknown118(identifier);
+		profile->look_sensitivity = (unsigned long)settings->HorizontalLookSensitivity + 1 < 1 ? 1 :
+			(unsigned long)settings->HorizontalLookSensitivity + 1 > 19 ? 19 :
+			settings->HorizontalLookSensitivity + 1;
+		profile->look_sensitivity_y = (unsigned long)settings->VerticalLookSensitivity + 1 < 1 ? 1 :
+			(unsigned long)settings->VerticalLookSensitivity + 1 > 19 ? 19 :
+			settings->VerticalLookSensitivity + 1;
+		profile->unknown2F4 = MIN(settings->LookAcceleration, 9);
+		profile->axial_dead_zone = PIN(settings->LookAxialDeadZone, 0.0f, 1.0f);
+		profile->radial_dead_zone = PIN(settings->LookRadialDeadZone, 0.0f, 1.0f);
+		profile->unknown308 = settings->UseModernAimControl;
+		profile->zoom_look_sensitivity_multiplier = settings->ZoomLookSensitivityMultiplier;
+		profile->vehicle_look_sensitivity_multiplier = settings->VehicleLookSensitivityMultiplier;
+		profile->unknown120C = host->GetPlayerPreferredInputDevice(identifier);
 		profile->mouse_look_sensitivity = 1;
 
-		switch (settings->button_preset)
+		switch (settings->ButtonPreset)
 		{
 		case 2:
 			profile->button_preset = 2;
@@ -4158,7 +3739,7 @@ bool shell_load_player_profile(e_controller_index controller, s_player_profile *
 			break;
 		}
 
-		switch (settings->joystick_preset)
+		switch (settings->StickPreset)
 		{
 		case 1:
 			profile->joystick_preset = 1;
@@ -4174,7 +3755,7 @@ bool shell_load_player_profile(e_controller_index controller, s_player_profile *
 			break;
 		}
 
-		switch (settings->unknown1CA)
+		switch (settings->LeftyToggle)
 		{
 		case 0:
 			profile->controller_flags &= ~FLAG(11);
@@ -4189,11 +3770,11 @@ bool shell_load_player_profile(e_controller_index controller, s_player_profile *
 			profile->controller_flags |= FLAG(12);
 			break;
 		}
-		shell_flags_set(profile->controller_flags, 13, settings->unknown1D7);
+		shell_flags_set(profile->controller_flags, 13, settings->SwapTriggersAndBumpers);
 
-		if (g_rasterizer_letterbox != settings->letterbox)
+		if (g_rasterizer_letterbox != settings->LockMaxAspectRatio)
 		{
-			g_rasterizer_letterbox = settings->letterbox;
+			g_rasterizer_letterbox = settings->LockMaxAspectRatio;
 			shell_apply_display_resolution();
 			shell_refresh_display_resolution();
 		}
@@ -4203,18 +3784,18 @@ bool shell_load_player_profile(e_controller_index controller, s_player_profile *
 
 		for (long binding_index = 0; binding_index < 66; binding_index++)
 		{
-			unsigned long control = k_shell_action_controls[settings->key_bindings[binding_index].action];
+			unsigned long control = k_shell_action_controls[settings->CustomKeyboardMouseMappingV2[binding_index].abstract_button];
 
 			for (long key_index = 0; key_index < 5; key_index++)
 			{
-				bool bound = settings->key_bindings[binding_index].keys[key_index] && control != NONE;
+				bool bound = settings->CustomKeyboardMouseMappingV2[binding_index].virtual_key_codes[key_index] && control != NONE;
 
 				if (bound)
 				{
 					long device;
 					short key;
 
-					shell_translate_key((word)settings->key_bindings[binding_index].keys[key_index], &device, &key);
+					shell_translate_key((word)settings->CustomKeyboardMouseMappingV2[binding_index].virtual_key_codes[key_index], &device, &key);
 					controls[control].add_button(device, key, 0, false);
 				}
 			}
@@ -4227,9 +3808,9 @@ bool shell_load_player_profile(e_controller_index controller, s_player_profile *
 			controls[52].add_button(0, 8, 0, false);
 			controls[53].add_button(0, 9, 0, false);
 
-			if (settings->key_bindings[2].keys[key_index])
+			if (settings->CustomKeyboardMouseMappingV2[2].virtual_key_codes[key_index])
 			{
-				long key = virtual_code_to_key_code((word)settings->key_bindings[2].keys[key_index]);
+				long key = virtual_code_to_key_code((word)settings->CustomKeyboardMouseMappingV2[2].virtual_key_codes[key_index]);
 
 				controls[19].add_button(1, key, 0, false);
 				controls[36].add_button(1, key, 233, false);
@@ -4246,40 +3827,40 @@ bool shell_load_player_profile(e_controller_index controller, s_player_profile *
 			long device;
 			short key;
 
-			if (settings->key_bindings[4].keys[key_index])
+			if (settings->CustomKeyboardMouseMappingV2[4].virtual_key_codes[key_index])
 			{
-				shell_translate_key((word)settings->key_bindings[4].keys[key_index], &device, &key);
+				shell_translate_key((word)settings->CustomKeyboardMouseMappingV2[4].virtual_key_codes[key_index], &device, &key);
 				controls[44].add_button(device, key, 0, false);
 				controls[45].add_button(device, key, 0, false);
 				controls[20].add_button(device, key, 0, false);
 			}
-			if (settings->key_bindings[13].keys[key_index])
+			if (settings->CustomKeyboardMouseMappingV2[13].virtual_key_codes[key_index])
 			{
-				shell_translate_key((word)settings->key_bindings[13].keys[key_index], &device, &key);
+				shell_translate_key((word)settings->CustomKeyboardMouseMappingV2[13].virtual_key_codes[key_index], &device, &key);
 				controls[42].add_button(device, key, 233, false);
 				controls[43].add_button(device, key, 233, false);
 			}
-			if (settings->key_bindings[8].keys[key_index])
+			if (settings->CustomKeyboardMouseMappingV2[8].virtual_key_codes[key_index])
 			{
-				shell_translate_key((word)settings->key_bindings[8].keys[key_index], &device, &key);
+				shell_translate_key((word)settings->CustomKeyboardMouseMappingV2[8].virtual_key_codes[key_index], &device, &key);
 				controls[23].add_button(device, key, 0, false);
 				controls[24].add_button(device, key, 0, false);
 			}
-			if (settings->key_bindings[49].keys[key_index])
+			if (settings->CustomKeyboardMouseMappingV2[49].virtual_key_codes[key_index])
 			{
-				shell_translate_key((word)settings->key_bindings[49].keys[key_index], &device, &key);
+				shell_translate_key((word)settings->CustomKeyboardMouseMappingV2[49].virtual_key_codes[key_index], &device, &key);
 				controls[22].add_button(device, key, 0, false);
 			}
-			if (settings->key_bindings[24].keys[key_index])
+			if (settings->CustomKeyboardMouseMappingV2[24].virtual_key_codes[key_index])
 			{
-				shell_translate_key((word)settings->key_bindings[24].keys[key_index], &device, &key);
+				shell_translate_key((word)settings->CustomKeyboardMouseMappingV2[24].virtual_key_codes[key_index], &device, &key);
 				controls[25].add_button(device, key, 0, false);
 				controls[8].add_button(device, key, 0, false);
 				controls[9].add_button(device, key, 0, false);
 			}
-			if (settings->key_bindings[20].keys[key_index])
+			if (settings->CustomKeyboardMouseMappingV2[20].virtual_key_codes[key_index])
 			{
-				shell_translate_key((word)settings->key_bindings[20].keys[key_index], &device, &key);
+				shell_translate_key((word)settings->CustomKeyboardMouseMappingV2[20].virtual_key_codes[key_index], &device, &key);
 				controls[12].add_button(device, key, 0, false);
 			}
 		}
@@ -4293,16 +3874,16 @@ bool shell_load_player_profile(e_controller_index controller, s_player_profile *
 		controls[29].add_button(0, 13, 0, false);
 
 		profile->keyboard_preset = 4;
-		profile->unknown2D8 = settings->unknown1B4;
+		profile->unknown2D8 = settings->OnlineMedalFlasher;
 
 		if (controller == _controller0)
 		{
-			platform_sound_set_master_volume(settings->master_volume);
-			platform_sound_set_sfx_volume(settings->sfx_volume);
-			platform_sound_set_music_volume(settings->music_volume);
+			platform_sound_set_master_volume(settings->MasterVolume);
+			platform_sound_set_sfx_volume(settings->SfxVolume);
+			platform_sound_set_music_volume(settings->MusicVolume);
 		}
 
-		long brightness = (long)((settings->brightness + 1.0f) * 5.0f - 0.1f);
+		long brightness = (long)((settings->Brightness + 1.0f) * 5.0f - 0.1f);
 		brightness = PIN(brightness, 0, 9);
 		rasterizer_settings_set_brightness(&brightness);
 

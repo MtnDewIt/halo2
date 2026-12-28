@@ -26,6 +26,7 @@
 #include "memory/wrapped_arrays.h"
 #include "saved_games/player_profile.h"
 #include "saved_games/saved_game_files.h"
+#include "shell/gameenginehelpers.h"
 #include "shell/halo_guid.h"
 #include "tag_files/string_ids.h"
 #include "text/font_group.h"
@@ -52,8 +53,7 @@ struct s_player_profile_item : s_datum_header
 
 /* ---------- prototypes */
 
-s_campaign_ui_level_definition const *levels_get_ui_campaign_map(s_halo_guid const &campaign_id, s_halo_guid const &map_id);
-s_halo_guid legacy_map_id_to_guid(long map_id);
+s_campaign_ui_level_definition const *levels_get_ui_campaign_map(i343::HaloMapId const &campaign_id, i343::HaloMapId const &map_id);
 
 static void setup_model_block(c_model_widget *model, e_player_character_type character_type, bool hidden, s_player_appearance const *appearance);
 bool delete_corrupt_player_profile(e_controller_index controller_index);
@@ -674,7 +674,7 @@ void c_screen_single_player_profile_select_fancy::update()
 				e_map_id level_id = levels_get_campaign_highest_map_id(_campaign_id_default);
 				if (level_id != _map_id_none)
 				{
-					s_halo_guid map_id = legacy_map_id_to_guid(level_id);
+					i343::HaloMapId map_id = GameEngineHelpers::LocalMapIdToHaloMapId(level_id);
 					s_campaign_ui_level_definition const *level_def = levels_get_ui_campaign_map(g_default_campaign_id, map_id);
 					if (level_def != NULL)
 					{

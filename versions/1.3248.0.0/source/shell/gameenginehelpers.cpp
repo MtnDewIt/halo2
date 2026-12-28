@@ -1,27 +1,18 @@
+#include "mcc/vista.h"
 #include "cseries/cseries.h"
+#undef memset
+#undef csmemset
+#define csmemset memset
+#pragma intrinsic(memset)
+#include "main/levels.h"
+#include "shell/gameenginehelpers.h"
 #include "shell/halo_guid.h"
+#include "shell/haloshellinterfaceenums.h"
 
 #define THIS_FILE "c:\\mcc\\main\\h2\\prjh2a2\\original\\source\\shell\\gameenginehelpers.cpp"
 
-// The map ID and GUID helper names are inferred from callers and assertions.
-enum e_campaign_id : int
-{
-	_campaign_id_none = NONE,
-	_campaign_id_default = 1
-};
-
-enum e_mcc_map_id : int
-{
-	_map_id_custom = -3,
-	_map_id_special = -2,
-	_map_id_none = NONE,
-	k_last_halo2_map_id = 68
-};
-
 enum
 {
-	k_legacy_map_use_scenario_path = -2,
-	k_legacy_map_none = NONE,
 	k_legacy_map_special = 0x10231971
 };
 
@@ -36,7 +27,7 @@ struct c_string_builder
 	}
 };
 
-s_halo_guid::s_halo_guid(e_mcc_map_id map_id)
+i343::HaloMapId::HaloMapId(halo_interface::e_map_id map_id)
 {
 	csmemset(data4, 0, sizeof(data4));
 	data1 = map_id;
@@ -44,7 +35,7 @@ s_halo_guid::s_halo_guid(e_mcc_map_id map_id)
 	data3 = 0x8888;
 }
 
-s_halo_guid::s_halo_guid(e_campaign_id campaign_id)
+i343::HaloMapId::HaloMapId(e_campaign_id campaign_id)
 {
 	csmemset(data4, 0, sizeof(data4));
 	data1 = campaign_id;
@@ -52,147 +43,136 @@ s_halo_guid::s_halo_guid(e_campaign_id campaign_id)
 	data3 = 0x1111;
 }
 
-s_halo_guid g_default_campaign_id(_campaign_id_default);
+i343::HaloMapId g_default_campaign_id(_campaign_id_default);
 /* the first level of the campaign; the name is ours */
-s_halo_guid g_default_campaign_map_id((e_mcc_map_id)29);
+i343::HaloMapId g_default_campaign_map_id(halo_interface::_map_id_halo2_the_heretic);
 
 wchar_t const *mcc_get_game_engine_name(long game_engine_id, long unknown);
 
-namespace GameEngineHelpers
+/* the launcher's number of Halo 2; the name is ours */
+long GameEngineHelpers::GetCurrentModule(void)
 {
-	/* the host's number of Halo 2 */
-	long get_game_engine_id(void)
-	{
-		return 1;
-	}
-
-	/* the name is ours */
-	wchar_t const *get_game_engine_name(void)
-	{
-		return mcc_get_game_engine_name(get_game_engine_id(), 0);
-	}
+	return 1;
 }
 
-struct s_map_and_insertion_point
+/* the name is ours */
+wchar_t const *GameEngineHelpers::GetCurrentModuleName(void)
 {
-	short map_id;
-	short insertion_point;
-};
-
-void get_builtin_map_and_insertion_point(s_halo_guid const *map, s_map_and_insertion_point *pair);
+	return mcc_get_game_engine_name(GetCurrentModule(), 0);
+}
 
 // MCC indices 29 through 43 identify campaign levels. The remaining entries
 // through 68 identify multiplayer maps.
-e_mcc_map_id legacy_map_id_to_mcc(long map_id, bool assert_on_unknown)
+halo_interface::e_map_id GameEngineHelpers::GetInterfaceMapIDFromLocalMapID(e_map_id map_id, bool assert_on_unknown)
 {
 	switch (map_id)
 	{
-	case 1: return (e_mcc_map_id)29;
-	case 101: return (e_mcc_map_id)30;
-	case 105: return (e_mcc_map_id)31;
-	case 301: return (e_mcc_map_id)32;
-	case 305: return (e_mcc_map_id)33;
-	case 401: return (e_mcc_map_id)34;
-	case 405: return (e_mcc_map_id)35;
-	case 501: return (e_mcc_map_id)36;
-	case 505: return (e_mcc_map_id)37;
-	case 601: return (e_mcc_map_id)38;
-	case 605: return (e_mcc_map_id)39;
-	case 701: return (e_mcc_map_id)40;
-	case 705: return (e_mcc_map_id)41;
-	case 801: return (e_mcc_map_id)42;
-	case 805: return (e_mcc_map_id)43;
-	case 50: return (e_mcc_map_id)44;
-	case 80: return (e_mcc_map_id)45;
-	case 20: return (e_mcc_map_id)46;
-	case 10: return (e_mcc_map_id)47;
-	case 100: return (e_mcc_map_id)48;
-	case 60: return (e_mcc_map_id)49;
-	case 70: return (e_mcc_map_id)50;
-	case 30: return (e_mcc_map_id)51;
-	case 110: return (e_mcc_map_id)52;
-	case 800: return (e_mcc_map_id)53;
-	case 40: return (e_mcc_map_id)54;
-	case 120: return (e_mcc_map_id)55;
-	case 1300: return (e_mcc_map_id)56;
-	case 1109: return (e_mcc_map_id)57;
-	case 1302: return (e_mcc_map_id)58;
-	case 1000: return (e_mcc_map_id)59;
-	case 1201: return (e_mcc_map_id)60;
-	case 1001: return (e_mcc_map_id)61;
-	case 1002: return (e_mcc_map_id)62;
-	case 1200: return (e_mcc_map_id)63;
-	case 1101: return (e_mcc_map_id)64;
-	case 1240: return (e_mcc_map_id)65;
-	case 1239: return (e_mcc_map_id)66;
-	case 91101: return (e_mcc_map_id)67;
-	case 444678: return (e_mcc_map_id)68;
+	case 1: return halo_interface::_map_id_halo2_the_heretic;
+	case 101: return halo_interface::_map_id_halo2_the_armory;
+	case 105: return halo_interface::_map_id_halo2_cairo_station;
+	case 301: return halo_interface::_map_id_halo2_outskirts;
+	case 305: return halo_interface::_map_id_halo2_metropolis;
+	case 401: return halo_interface::_map_id_halo2_the_arbiter;
+	case 405: return halo_interface::_map_id_halo2_the_oracle;
+	case 501: return halo_interface::_map_id_halo2_delta_halo;
+	case 505: return halo_interface::_map_id_halo2_regret;
+	case 601: return halo_interface::_map_id_halo2_sacred_icon;
+	case 605: return halo_interface::_map_id_halo2_quarantine_zone;
+	case 701: return halo_interface::_map_id_halo2_gravemind;
+	case 705: return halo_interface::_map_id_halo2_uprising;
+	case 801: return halo_interface::_map_id_halo2_high_charity;
+	case 805: return halo_interface::_map_id_halo2_the_great_journey;
+	case 50: return halo_interface::_map_id_halo2_lockout;
+	case 80: return halo_interface::_map_id_halo2_ascension;
+	case 20: return halo_interface::_map_id_halo2_midship;
+	case 10: return halo_interface::_map_id_halo2_ivory_tower;
+	case 100: return halo_interface::_map_id_halo2_beaver_creek;
+	case 60: return halo_interface::_map_id_halo2_burial_mounds;
+	case 70: return halo_interface::_map_id_halo2_colossus;
+	case 30: return halo_interface::_map_id_halo2_zanzibar;
+	case 110: return halo_interface::_map_id_halo2_coagulation;
+	case 800: return halo_interface::_map_id_halo2_headlong;
+	case 40: return halo_interface::_map_id_halo2_waterworks;
+	case 120: return halo_interface::_map_id_halo2_foundation;
+	case 1300: return halo_interface::_map_id_halo2_containment;
+	case 1109: return halo_interface::_map_id_halo2_warlock;
+	case 1302: return halo_interface::_map_id_halo2_sanctuary;
+	case 1000: return halo_interface::_map_id_halo2_turf;
+	case 1201: return halo_interface::_map_id_halo2_backwash;
+	case 1001: return halo_interface::_map_id_halo2_elongation;
+	case 1002: return halo_interface::_map_id_halo2_gemini;
+	case 1200: return halo_interface::_map_id_halo2_relic;
+	case 1101: return halo_interface::_map_id_halo2_terminal;
+	case 1240: return halo_interface::_map_id_halo2_desolation;
+	case 1239: return halo_interface::_map_id_halo2_tombstone;
+	case 91101: return halo_interface::_map_id_halo2_district;
+	case 444678: return halo_interface::_map_id_halo2_uplift;
 	case k_legacy_map_special:
-		return _map_id_special;
+		return halo_interface::_map_id_main_menu;
 	default:
 		if (assert_on_unknown)
 		{
 			match_vassert(THIS_FILE, 426, false, c_string_builder("unknown legacy map_id 0x%08X", map_id));
 		}
+		return halo_interface::_map_id_none;
+	}
+}
+
+e_map_id GameEngineHelpers::GetLocalMapIDFromInterfaceMapID(halo_interface::e_map_id map_id)
+{
+	switch (map_id)
+	{
+	case halo_interface::_map_id_halo2_the_heretic: return (e_map_id)1;
+	case halo_interface::_map_id_halo2_the_armory: return (e_map_id)101;
+	case halo_interface::_map_id_halo2_cairo_station: return (e_map_id)105;
+	case halo_interface::_map_id_halo2_outskirts: return (e_map_id)301;
+	case halo_interface::_map_id_halo2_metropolis: return (e_map_id)305;
+	case halo_interface::_map_id_halo2_the_arbiter: return (e_map_id)401;
+	case halo_interface::_map_id_halo2_the_oracle: return (e_map_id)405;
+	case halo_interface::_map_id_halo2_delta_halo: return (e_map_id)501;
+	case halo_interface::_map_id_halo2_regret: return (e_map_id)505;
+	case halo_interface::_map_id_halo2_sacred_icon: return (e_map_id)601;
+	case halo_interface::_map_id_halo2_quarantine_zone: return (e_map_id)605;
+	case halo_interface::_map_id_halo2_gravemind: return (e_map_id)701;
+	case halo_interface::_map_id_halo2_uprising: return (e_map_id)705;
+	case halo_interface::_map_id_halo2_high_charity: return (e_map_id)801;
+	case halo_interface::_map_id_halo2_the_great_journey: return (e_map_id)805;
+	case halo_interface::_map_id_halo2_lockout: return (e_map_id)50;
+	case halo_interface::_map_id_halo2_ascension: return (e_map_id)80;
+	case halo_interface::_map_id_halo2_midship: return (e_map_id)20;
+	case halo_interface::_map_id_halo2_ivory_tower: return (e_map_id)10;
+	case halo_interface::_map_id_halo2_beaver_creek: return (e_map_id)100;
+	case halo_interface::_map_id_halo2_burial_mounds: return (e_map_id)60;
+	case halo_interface::_map_id_halo2_colossus: return (e_map_id)70;
+	case halo_interface::_map_id_halo2_zanzibar: return (e_map_id)30;
+	case halo_interface::_map_id_halo2_coagulation: return (e_map_id)110;
+	case halo_interface::_map_id_halo2_headlong: return (e_map_id)800;
+	case halo_interface::_map_id_halo2_waterworks: return (e_map_id)40;
+	case halo_interface::_map_id_halo2_foundation: return (e_map_id)120;
+	case halo_interface::_map_id_halo2_containment: return (e_map_id)1300;
+	case halo_interface::_map_id_halo2_warlock: return (e_map_id)1109;
+	case halo_interface::_map_id_halo2_sanctuary: return (e_map_id)1302;
+	case halo_interface::_map_id_halo2_turf: return (e_map_id)1000;
+	case halo_interface::_map_id_halo2_backwash: return (e_map_id)1201;
+	case halo_interface::_map_id_halo2_elongation: return (e_map_id)1001;
+	case halo_interface::_map_id_halo2_gemini: return (e_map_id)1002;
+	case halo_interface::_map_id_halo2_relic: return (e_map_id)1200;
+	case halo_interface::_map_id_halo2_terminal: return (e_map_id)1101;
+	case halo_interface::_map_id_halo2_desolation: return (e_map_id)1240;
+	case halo_interface::_map_id_halo2_tombstone: return (e_map_id)1239;
+	case halo_interface::_map_id_halo2_district: return (e_map_id)91101;
+	case halo_interface::_map_id_halo2_uplift: return (e_map_id)444678;
+	case halo_interface::_map_id_ugc_map_sentinel:
+		match_vassert(THIS_FILE, 324, false, "_map_id_custom should not be used");
+		return _map_id_use_scenario_path;
+	case halo_interface::_map_id_none:
+		return _map_id_none;
+	default:
 		return _map_id_none;
 	}
 }
 
-long mcc_map_id_to_legacy(e_mcc_map_id map_id)
-{
-	switch (map_id)
-	{
-	case 29: return 1;
-	case 30: return 101;
-	case 31: return 105;
-	case 32: return 301;
-	case 33: return 305;
-	case 34: return 401;
-	case 35: return 405;
-	case 36: return 501;
-	case 37: return 505;
-	case 38: return 601;
-	case 39: return 605;
-	case 40: return 701;
-	case 41: return 705;
-	case 42: return 801;
-	case 43: return 805;
-	case 44: return 50;
-	case 45: return 80;
-	case 46: return 20;
-	case 47: return 10;
-	case 48: return 100;
-	case 49: return 60;
-	case 50: return 70;
-	case 51: return 30;
-	case 52: return 110;
-	case 53: return 800;
-	case 54: return 40;
-	case 55: return 120;
-	case 56: return 1300;
-	case 57: return 1109;
-	case 58: return 1302;
-	case 59: return 1000;
-	case 60: return 1201;
-	case 61: return 1001;
-	case 62: return 1002;
-	case 63: return 1200;
-	case 64: return 1101;
-	case 65: return 1240;
-	case 66: return 1239;
-	case 67: return 91101;
-	case 68: return 444678;
-	case _map_id_custom:
-		match_vassert(THIS_FILE, 324, false, "_map_id_custom should not be used");
-		return k_legacy_map_use_scenario_path;
-	case _map_id_none:
-		return k_legacy_map_none;
-	default:
-		return k_legacy_map_none;
-	}
-}
-
-e_campaign_id campaign_id_from_guid(s_halo_guid const &campaign)
+e_campaign_id GameEngineHelpers::HaloCampaignIdToLocalCampaignId(i343::HaloMapId const &campaign)
 {
 	if (campaign.data3 == 0x1111 && !campaign.tail() && campaign.data2 == 1 && campaign.data1 <= 6)
 	{
@@ -201,38 +181,37 @@ e_campaign_id campaign_id_from_guid(s_halo_guid const &campaign)
 	return _campaign_id_none;
 }
 
-__declspec(noinline) bool s_halo_guid::is_valid() const
+__declspec(noinline) bool i343::HaloMapId::is_valid() const
 {
 	return data1 != 0 || data2 != 0 || data3 != 0 || tail() != 0;
 }
 
-long legacy_map_id_from_guid(s_halo_guid const &map)
+e_map_id GameEngineHelpers::HaloMapIdToLocalMapId(i343::HaloMapId const &map)
 {
-	long map_id = k_legacy_map_none;
+	e_map_id map_id = _map_id_none;
 	if (map.is_valid())
 	{
 		if (!map.is_custom_map())
 		{
-			s_map_and_insertion_point pair;
-			get_builtin_map_and_insertion_point(&map, &pair);
-			map_id = mcc_map_id_to_legacy((e_mcc_map_id)pair.map_id);
+			i343::BuiltInMapAndInsertionPointPair pair = map.GetBuiltInMapAndInsertionPointPair();
+			map_id = GetLocalMapIDFromInterfaceMapID((halo_interface::e_map_id)pair.map_id);
 		}
 		else
 		{
-			map_id = k_legacy_map_use_scenario_path;
+			map_id = _map_id_use_scenario_path;
 		}
 	}
 	return map_id;
 }
 
-s_halo_guid const &campaign_id_to_guid(e_campaign_id campaign_id)
+i343::HaloMapId const &GameEngineHelpers::LocalCampaignIdToHaloCampaignId(e_campaign_id campaign_id)
 {
 	match_assert(THIS_FILE, 476, campaign_id == _campaign_id_none || campaign_id == _campaign_id_default);
 	return campaign_id == _campaign_id_default ? g_default_campaign_id : k_empty_campaign_id;
 }
 
-s_halo_guid legacy_map_id_to_guid(long map_id)
+i343::HaloMapId GameEngineHelpers::LocalMapIdToHaloMapId(e_map_id map_id)
 {
-	e_mcc_map_id mcc_map_id = map_id > k_legacy_map_none ? legacy_map_id_to_mcc(map_id, false) : _map_id_none;
-	return mcc_map_id != _map_id_none ? s_halo_guid(mcc_map_id) : k_empty_map_id;
+	halo_interface::e_map_id mcc_map_id = map_id > _map_id_none ? GetInterfaceMapIDFromLocalMapID(map_id, false) : halo_interface::_map_id_none;
+	return mcc_map_id != halo_interface::_map_id_none ? i343::HaloMapId(mcc_map_id) : k_empty_map_id;
 }

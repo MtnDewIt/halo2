@@ -24,6 +24,7 @@ NETWORK_GAME_DEFINITIONS.CPP
 #include "networking/transport/transport.h"
 #include "saved_games/game_variant.h"
 #include "saved_games/player_profile.h"
+#include "shell/gameenginehelpers.h"
 #include "text/unicode.h"
 
 /* ---------- constants */
@@ -48,7 +49,6 @@ enum
 /* ---------- prototypes */
 
 long bit_count_from_max_count(long max_count);
-long legacy_map_id_from_guid(s_halo_guid const &mcc_map_id);
 
 /* ---------- public code */
 
@@ -130,7 +130,7 @@ void squad_status_encode(c_bitstream *packet, s_network_squad_status_data const 
 
 	for (long game_index = 0; game_index < games_encoded; game_index++)
 	{
-		s_halo_guid mcc_map_id = status_data->games[game_index].mcc_map_id;
+		i343::HaloMapId mcc_map_id = status_data->games[game_index].mcc_map_id;
 		packet->write_uuid("mcc-map-id", (s_uuid const *)&mcc_map_id);
 		if (status_data->games[game_index].mcc_map_id.is_empty())
 		{
@@ -273,12 +273,12 @@ bool squad_status_decode(c_bitstream *packet, s_network_squad_status_data *statu
 
 	for (long game_index = 0; game_index < games_encoded; game_index++)
 	{
-		s_halo_guid uuid;
+		i343::HaloMapId uuid;
 		packet->read_uuid("mcc-map-id", (s_uuid *)&uuid);
-		s_halo_guid mcc_map_id = uuid;
+		i343::HaloMapId mcc_map_id = uuid;
 		status_data->games[game_index].mcc_map_id = mcc_map_id;
-		status_data->games[game_index].map_id = (e_map_id)legacy_map_id_from_guid(mcc_map_id);
-		if (status_data->games[game_index].mcc_map_id.IsNull())
+		status_data->games[game_index].map_id = GameEngineHelpers::HaloMapIdToLocalMapId(mcc_map_id);
+		if (status_data->games[game_index].mcc_map_id.is_null())
 		{
 			packet->read_secure_map_id(&status_data->games[game_index].custom_map_id);
 		}

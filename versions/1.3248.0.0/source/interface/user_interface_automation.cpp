@@ -26,6 +26,7 @@ USER_INTERFACE_AUTOMATION.CPP
 #include "saved_games/game_variant.h"
 #include "saved_games/player_profile.h"
 #include "saved_games/saved_game_files.h"
+#include "shell/gameenginehelpers.h"
 #include "text/unicode.h"
 
 /* ---------- constants */
@@ -52,7 +53,7 @@ struct s_automation_settings
 	e_user_interface_automation_mode desired_mode;
 	e_user_interface_automation_mode mode;
 	e_game_variant_type desired_variant_type;
-	s_halo_guid desired_variant_map_id;
+	i343::HaloMapId desired_variant_map_id;
 	short desired_local_user_count;
 	short desired_network_game_player_count;
 	long desired_network_game_length_seconds;
@@ -63,7 +64,6 @@ struct s_automation_settings
 
 /* ---------- prototypes */
 
-extern s_halo_guid legacy_map_id_to_guid(long map_id);
 void user_interface_sign_in_controllers_automatically(short count);
 
 /* ---------- globals */
@@ -143,7 +143,7 @@ void user_interface_set_automation_variant_type_and_map(short variant_type, unsi
 	if (variant_type >= 0 && variant_type <= k_game_variant_type_count)
 	{
 		g_user_interface_automation_globals.desired_variant_type = (e_game_variant_type)variant_type;
-		s_halo_guid map_guid = legacy_map_id_to_guid(map_id);
+		i343::HaloMapId map_guid = GameEngineHelpers::LocalMapIdToHaloMapId((e_map_id)map_id);
 		g_user_interface_automation_globals.desired_variant_map_id = map_guid;
 	}
 	else
@@ -369,7 +369,7 @@ short user_interface_get_automation_desired_network_game_player_count(void)
 	return g_user_interface_automation_globals.desired_network_game_player_count;
 }
 
-s_halo_guid user_interface_get_automation_variant_map_guid(void)
+i343::HaloMapId user_interface_get_automation_variant_map_guid(void)
 {
 	return g_user_interface_automation_globals.desired_variant_map_id;
 }

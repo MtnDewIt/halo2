@@ -51,6 +51,9 @@
 #include <windows.h>
 
 #include "architect/h2alang/h2alang.h"
+#include "shell/gameevents.h"
+#include "shell/haloshellinterface.h"
+#include "shell/shell_halo_interface.h"
 
 #ifndef TAG_BUILD
 #include "achievements/achievement_manager.h"
@@ -134,70 +137,6 @@ public:
 	~c_main_thread();
 };
 
-class c_localization_override_sub
-{
-public:
-	virtual void pad_00(void) = 0; virtual void pad_01(void) = 0; virtual void pad_02(void) = 0; virtual void pad_03(void) = 0; virtual void pad_04(void) = 0;
-	virtual void pad_05(void) = 0; virtual void pad_06(void) = 0; virtual void pad_07(void) = 0; virtual void pad_08(void) = 0; virtual void pad_09(void) = 0;
-	virtual void pad_0a(void) = 0; virtual void pad_0b(void) = 0; virtual void pad_0c(void) = 0; virtual void pad_0d(void) = 0; virtual void pad_0e(void) = 0;
-	virtual void pad_0f(void) = 0; virtual void pad_10(void) = 0; virtual void pad_11(void) = 0; virtual void pad_12(void) = 0; virtual void pad_13(void) = 0;
-	virtual void pad_14(void) = 0; virtual void pad_15(void) = 0; virtual void pad_16(void) = 0; virtual void pad_17(void) = 0; virtual void pad_18(void) = 0;
-	virtual void pad_19(void) = 0; virtual void pad_1a(void) = 0; virtual void pad_1b(void) = 0; virtual void pad_1c(void) = 0; virtual void pad_1d(void) = 0;
-	virtual void pad_1e(void) = 0; virtual void pad_1f(void) = 0; virtual void pad_20(void) = 0; virtual void pad_21(void) = 0; virtual void pad_22(void) = 0;
-	virtual void pad_23(void) = 0; virtual void pad_24(void) = 0; virtual void pad_25(void) = 0; virtual void pad_26(void) = 0; virtual void pad_27(void) = 0;
-	virtual void pad_28(void) = 0; virtual void pad_29(void) = 0; virtual void pad_2a(void) = 0; virtual void pad_2b(void) = 0; virtual void pad_2c(void) = 0;
-	virtual void pad_2d(void) = 0; virtual void pad_2e(void) = 0; virtual void pad_2f(void) = 0; virtual void pad_30(void) = 0; virtual void pad_31(void) = 0;
-	virtual void pad_32(void) = 0; virtual void pad_33(void) = 0; virtual void pad_34(void) = 0; virtual void pad_35(void) = 0; virtual void pad_36(void) = 0;
-	virtual void pad_37(void) = 0; virtual void pad_38(void) = 0; virtual void pad_39(void) = 0; virtual void pad_3a(void) = 0; virtual void pad_3b(void) = 0;
-	virtual void pad_3c(void) = 0; virtual void pad_3d(void) = 0; virtual void pad_3e(void) = 0; virtual void pad_3f(void) = 0; virtual void pad_40(void) = 0;
-	virtual void pad_41(void) = 0; virtual void pad_42(void) = 0; virtual void pad_43(void) = 0; virtual void pad_44(void) = 0; virtual void pad_45(void) = 0;
-	virtual void pad_46(void) = 0; virtual void pad_47(void) = 0; virtual void pad_48(void) = 0; virtual void pad_49(void) = 0; virtual void pad_4a(void) = 0;
-	virtual void pad_4b(void) = 0; virtual void pad_4c(void) = 0; virtual void pad_4d(void) = 0; virtual void pad_4e(void) = 0; virtual void pad_4f(void) = 0;
-	virtual void pad_50(void) = 0; virtual void pad_51(void) = 0; virtual void pad_52(void) = 0; virtual void pad_53(void) = 0; virtual void pad_54(void) = 0;
-	virtual void pad_55(void) = 0; virtual void pad_56(void) = 0; virtual void pad_57(void) = 0; virtual void pad_58(void) = 0; virtual void pad_59(void) = 0;
-	virtual void pad_5a(void) = 0; virtual void pad_5b(void) = 0; virtual void pad_5c(void) = 0; virtual void pad_5d(void) = 0; virtual void pad_5e(void) = 0;
-	virtual void pad_5f(void) = 0; virtual void pad_60(void) = 0; virtual void pad_61(void) = 0; virtual void pad_62(void) = 0; virtual void pad_63(void) = 0;
-	virtual void pad_64(void) = 0; virtual void pad_65(void) = 0; virtual void pad_66(void) = 0; virtual void pad_67(void) = 0; virtual void pad_68(void) = 0;
-	virtual void pad_69(void) = 0; virtual void pad_6a(void) = 0; virtual void pad_6b(void) = 0; virtual void pad_6c(void) = 0; virtual void pad_6d(void) = 0;
-	virtual void pad_6e(void) = 0; virtual void pad_6f(void) = 0; virtual void pad_70(void) = 0; virtual void pad_71(void) = 0; virtual void pad_72(void) = 0;
-	virtual void pad_73(void) = 0; virtual void pad_74(void) = 0; virtual void pad_75(void) = 0; virtual void pad_76(void) = 0; virtual void pad_77(void) = 0;
-	virtual void pad_78(void) = 0; virtual void pad_79(void) = 0; virtual void pad_7a(void) = 0; virtual void pad_7b(void) = 0; virtual void pad_7c(void) = 0;
-	virtual void pad_7d(void) = 0; virtual void pad_7e(void) = 0; virtual void pad_7f(void) = 0; virtual void pad_80(void) = 0; virtual void pad_81(void) = 0;
-	virtual void pad_82(void) = 0; virtual void pad_83(void) = 0; virtual void pad_84(void) = 0; virtual void pad_85(void) = 0; virtual void pad_86(void) = 0;
-	virtual void pad_87(void) = 0; virtual void pad_88(void) = 0; virtual void pad_89(void) = 0; virtual void pad_8a(void) = 0; virtual void pad_8b(void) = 0;
-	virtual void pad_8c(void) = 0; virtual void pad_8d(void) = 0; virtual void pad_8e(void) = 0; virtual void pad_8f(void) = 0; virtual void pad_90(void) = 0;
-	virtual void pad_91(void) = 0; virtual void pad_92(void) = 0; virtual void pad_93(void) = 0; virtual void pad_94(void) = 0;
-	virtual void call_4a8(void) = 0;
-};
-
-class c_localization_override
-{
-public:
-	virtual void pad_00(void) = 0; virtual void pad_01(void) = 0; virtual void pad_02(void) = 0;
-	virtual void on_event(long event_id) = 0;
-	virtual void pad_04(void) = 0; virtual void pad_05(void) = 0; virtual void pad_06(void) = 0; virtual void pad_07(void) = 0; virtual void pad_08(void) = 0; virtual void pad_09(void) = 0;
-	virtual c_localization_override_sub *get_sub(void) = 0;
-	virtual void pad_0b(void) = 0; virtual void pad_0c(void) = 0; virtual void pad_0d(void) = 0; virtual void pad_0e(void) = 0; virtual void pad_0f(void) = 0;
-	virtual void pad_10(void) = 0; virtual void pad_11(void) = 0; virtual void pad_12(void) = 0; virtual void pad_13(void) = 0; virtual void pad_14(void) = 0;
-	virtual void pad_15(void) = 0; virtual void pad_16(void) = 0; virtual void pad_17(void) = 0; virtual void pad_18(void) = 0; virtual void pad_19(void) = 0;
-	virtual void pad_1a(void) = 0; virtual void pad_1b(void) = 0; virtual void pad_1c(void) = 0; virtual void pad_1d(void) = 0; virtual void pad_1e(void) = 0;
-	virtual void pad_1f(void) = 0; virtual void pad_20(void) = 0; virtual void pad_21(void) = 0; virtual void pad_22(void) = 0; virtual void pad_23(void) = 0;
-	virtual void pad_24(void) = 0; virtual void pad_25(void) = 0; virtual void pad_26(void) = 0; virtual void pad_27(void) = 0; virtual void pad_28(void) = 0;
-	virtual void pad_29(void) = 0; virtual void pad_2a(void) = 0; virtual void pad_2b(void) = 0; virtual void pad_2c(void) = 0; virtual void pad_2d(void) = 0;
-	virtual void pad_2e(void) = 0; virtual void pad_2f(void) = 0; virtual void pad_30(void) = 0; virtual void pad_31(void) = 0; virtual void pad_32(void) = 0;
-	virtual void pad_33(void) = 0; virtual void pad_34(void) = 0; virtual void pad_35(void) = 0; virtual void pad_36(void) = 0; virtual void pad_37(void) = 0;
-	virtual void pad_38(void) = 0; virtual void pad_39(void) = 0; virtual void pad_3a(void) = 0; virtual void pad_3b(void) = 0; virtual void pad_3c(void) = 0;
-	virtual void pad_3d(void) = 0; virtual void pad_3e(void) = 0; virtual void pad_3f(void) = 0; virtual void pad_40(void) = 0; virtual void pad_41(void) = 0;
-	virtual void pad_42(void) = 0; virtual void pad_43(void) = 0; virtual void pad_44(void) = 0; virtual void pad_45(void) = 0; virtual void pad_46(void) = 0;
-	virtual void pad_47(void) = 0; virtual void pad_48(void) = 0; virtual void pad_49(void) = 0; virtual void pad_4a(void) = 0; virtual void pad_4b(void) = 0;
-	virtual void pad_4c(void) = 0; virtual void pad_4d(void) = 0; virtual void pad_4e(void) = 0; virtual void pad_4f(void) = 0; virtual void pad_50(void) = 0;
-	virtual void pad_51(void) = 0; virtual void pad_52(void) = 0; virtual void pad_53(void) = 0; virtual void pad_54(void) = 0; virtual void pad_55(void) = 0;
-	virtual void pad_56(void) = 0; virtual void pad_57(void) = 0; virtual void pad_58(void) = 0; virtual void pad_59(void) = 0; virtual void pad_5a(void) = 0;
-	virtual void call_2d8(long a, long b) = 0;
-	virtual void pad_5c(void) = 0; virtual void pad_5d(void) = 0;
-	virtual void call_2f0(void) = 0;
-};
-
 extern void (*g_async_profile_begin)(char const *name);
 extern void (*g_async_profile_end)(void);
 
@@ -243,8 +182,6 @@ unsigned long network_time_get(void);
 void player_control_update(real world_seconds_elapsed, real game_seconds_elapsed, long game_ticks_elapsed);
 void game_state_save(bool a, bool b);
 void shell_idle_and_update(void);
-void *shell_get_game_engine(void);
-bool shell_has_external_host(void);
 void game_state_unknown_180cf80f0(void);
 void h2a2_sub_180cd6d50(void);
 void ice_cream_flavor_update(void);
@@ -367,7 +304,7 @@ void main_loop_enter(void)
 	console_execute_initial_commands();
 	system_debug_memory_internal("after console_execute_initial_commands()", THIS_FILE, 233);
 
-	if (!shell_get_game_engine())
+	if (!shell_get_external_host())
 	{
 		g_map_manager.initialize();
 		g_map_manager.start_map_synchronize();
@@ -389,7 +326,7 @@ void main_loop_body(void)
 		if ((real)(unsigned long)(system_milliseconds() - main_globals.load_complete_start_time) / 1000.0f > 2.0f)
 		{
 			main_globals.load_complete_pending = false;
-			((c_localization_override *)shell_get_game_engine())->on_event(1);
+			shell_get_external_host()->GameEngineEvent(halo_interface::GameEngineEvent_LoadCompleted);
 			scripted_player_effect_screen_fade_in(0.0f, 0.0f, 0.0f, 20);
 		}
 	}
@@ -597,7 +534,7 @@ void main_loop_body(void)
 			{
 				g_async_profile_begin("network_update");
 			}
-			if (shell_get_game_engine() && network_initialized() && network_check_181049660())
+			if (shell_get_external_host() && network_initialized() && network_check_181049660())
 			{
 				static unsigned long last_log_milliseconds = system_milliseconds();
 				if (system_milliseconds() - last_log_milliseconds > 1000)
@@ -834,10 +771,10 @@ void main_loop_blocking_load(real progress)
 void main_exit_game(void)
 {
 	main_globals.exit_game = true;
-	c_localization_override *override_interface = (c_localization_override *)shell_get_game_engine();
-	if (override_interface != NULL)
+	halo_interface::IGameEngineHost *host = shell_get_external_host();
+	if (host != NULL)
 	{
-		override_interface->on_event(10);
+		host->GameEngineEvent(halo_interface::GameEngineEvent_ExitRequested);
 	}
 }
 
@@ -992,11 +929,11 @@ static void main_reset_map_private(void)
 	if (game_in_progress() && !game_time_get_paused())
 	{
 		h2a2_sub_180cd6d50();
-		c_localization_override *override_interface = (c_localization_override *)shell_get_game_engine();
-		if (override_interface != NULL)
+		halo_interface::IGameEngineHost *host = shell_get_external_host();
+		if (host != NULL)
 		{
-			override_interface->call_2f0();
-			override_interface->call_2d8(0, 0);
+			host->ClearSubtitleText();
+			host->SetSubtitleText(NULL, 0);
 		}
 		main_game_reset_map();
 		main_globals.reset_map = false;
@@ -1114,11 +1051,11 @@ static void main_events_process(void)
 		game_state_revert(revert_flags);
 		game_state_unknown_180cf80f0();
 		h2a2_sub_180cd6d50();
-		c_localization_override *override_interface = (c_localization_override *)shell_get_game_engine();
-		if (override_interface != NULL)
+		halo_interface::IGameEngineHost *host = shell_get_external_host();
+		if (host != NULL)
 		{
-			override_interface->call_2f0();
-			override_interface->call_2d8(0, 0);
+			host->ClearSubtitleText();
+			host->SetSubtitleText(NULL, 0);
 		}
 
 		main_globals.reverted_by_scripting = false;
@@ -1143,9 +1080,9 @@ static void main_events_process(void)
 		c_telemetry_zone save_zone("main_save_map_private");
 		if (game_in_progress())
 		{
-			if (shell_get_game_engine() != NULL)
+			if (shell_get_external_host() != NULL)
 			{
-				((c_localization_override *)shell_get_game_engine())->get_sub()->call_4a8();
+				shell_get_external_host()->GetGameEvents()->CheckpointSave();
 			}
 			game_state_save(main_globals.save_map_silently, true);
 			main_globals.save_map_silently = false;
@@ -1361,7 +1298,7 @@ void main_unknown_bb_set(bool value)
 void main_unknown_bb_begin(void)
 {
 	main_globals.debug_no_drawing_active = true;
-	((c_localization_override *)shell_get_game_engine())->on_event(3);
+	shell_get_external_host()->GameEngineEvent(halo_interface::GameShellEvent_PLM_SuspendCompleted);
 }
 
 void main_unknown_bb_end(void)
@@ -1371,7 +1308,7 @@ void main_unknown_bb_end(void)
 		input_on_resume();
 		online_on_resume();
 		main_globals.debug_no_drawing_active = false;
-		((c_localization_override *)shell_get_game_engine())->on_event(4);
+		shell_get_external_host()->GameEngineEvent(halo_interface::GameShellEvent_PLM_ResumeCompleted);
 	}
 }
 

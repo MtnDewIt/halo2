@@ -47,8 +47,10 @@
 #include "saved_games/player_profile.h"
 #include "saved_games/saved_game_files.h"
 #include "scenario/scenario.h"
+#include "shell/gameenginehelpers.h"
 #include "shell/shell.h"
 #include "shell/halo_guid.h"
+#include "shell/shell_halo_interface.h"
 #include "shell/shell_xbox.h"
 #include "sound/sound_manager.h"
 #include "tag_files/string_ids.h"
@@ -131,10 +133,7 @@ struct s_user_interface_controller_globals
 
 bool online_get_controller_xuid(e_controller_index controller_index, unsigned __int64 *xuid); /* online.cpp */
 extern "C" __declspec(dllimport) unsigned long __stdcall GetFullPathNameW(wchar_t const *lpFileName, unsigned long nBufferLength, wchar_t *lpBuffer, wchar_t **lpFilePart);
-void *shell_get_game_engine(void); /* shell/shell.cpp */
-long legacy_map_id_from_guid(s_halo_guid const &map); /* shell/gameenginehelpers.cpp */
-s_halo_guid legacy_map_id_to_guid(long map_id);
-extern s_halo_guid g_first_campaign_map_id; /* the name is ours */
+extern i343::HaloMapId g_first_campaign_map_id; /* the name is ours */
 bool interface_can_pause_game(void); /* user_interface.cpp, the name is ours */
 void user_interface_controller_disconnected_update(void);
 static void user_interface_controller_detached(e_controller_index controller_index);
@@ -252,7 +251,7 @@ wchar_t const *user_interface_controller_get_player_profile_name(e_controller_in
 	return player_name;
 }
 
-void user_interface_controller_set_last_campaign_level(e_controller_index controller_index, s_halo_guid const &map_id)
+void user_interface_controller_set_last_campaign_level(e_controller_index controller_index, i343::HaloMapId const &map_id)
 {
 	if (map_id.is_not_empty())
 	{
@@ -263,7 +262,7 @@ void user_interface_controller_set_last_campaign_level(e_controller_index contro
 
 		if (profile_index != NONE)
 		{
-			e_map_id legacy_map_id = (e_map_id)legacy_map_id_from_guid(map_id);
+			e_map_id legacy_map_id = GameEngineHelpers::HaloMapIdToLocalMapId(map_id);
 
 			if (profile.last_campaign_level != legacy_map_id)
 			{
@@ -274,7 +273,7 @@ void user_interface_controller_set_last_campaign_level(e_controller_index contro
 	}
 }
 
-void user_interface_set_last_campaign_level(s_halo_guid const &map_id)
+void user_interface_set_last_campaign_level(i343::HaloMapId const &map_id)
 {
 	for (e_controller_index controller_index = first_controller();
 		controller_index != k_no_controller;
@@ -286,9 +285,9 @@ void user_interface_set_last_campaign_level(s_halo_guid const &map_id)
 	global_preferences_set_last_campaign_level(map_id);
 }
 
-s_halo_guid user_interface_controller_get_last_campaign_level(e_controller_index controller_index)
+i343::HaloMapId user_interface_controller_get_last_campaign_level(e_controller_index controller_index)
 {
-	s_halo_guid result = g_first_campaign_map_id;
+	i343::HaloMapId result = g_first_campaign_map_id;
 	s_player_profile profile;
 	long profile_index;
 
@@ -296,15 +295,15 @@ s_halo_guid user_interface_controller_get_last_campaign_level(e_controller_index
 
 	if (profile_index != NONE)
 	{
-		result = legacy_map_id_to_guid(profile.last_campaign_level);
+		result = GameEngineHelpers::LocalMapIdToHaloMapId(profile.last_campaign_level);
 	}
 
 	return result;
 }
 
-s_halo_guid user_interface_get_last_campaign_level(void)
+i343::HaloMapId user_interface_get_last_campaign_level(void)
 {
-	s_halo_guid last_level = k_empty_map_id;
+	i343::HaloMapId last_level = k_empty_map_id;
 
 	for (e_controller_index controller_index = first_controller();
 		controller_index != k_no_controller;
@@ -317,12 +316,12 @@ s_halo_guid user_interface_get_last_campaign_level(void)
 		}
 	}
 
-	if (last_level.IsNull())
+	if (last_level.is_null())
 	{
 		last_level = global_preferences_get_last_campaign_level();
 	}
 
-	if (last_level.IsNull())
+	if (last_level.is_null())
 	{
 		last_level = g_first_campaign_map_id;
 	}
@@ -625,7 +624,7 @@ void user_interface_controller_update(void)
 			has_gamepad = false;
 		}
 
-		if (shell_get_game_engine() == NULL)
+		if (shell_get_external_host() == NULL)
 		{
 			if (!has_gamepad)
 			{
@@ -883,7 +882,7 @@ void user_interface_controller_update_and_save_player_profile(e_controller_index
 		{
 			user_interface_controller_set_player_profile(controller_index, profile, profile_index, false);
 
-			if (profile_index != NONE && !shell_get_game_engine())
+			if (profile_index != NONE && !shell_get_external_host())
 			{
 				user_interface_storage_save_player_profile(controller_index, profile_index, profile, NULL);
 			}

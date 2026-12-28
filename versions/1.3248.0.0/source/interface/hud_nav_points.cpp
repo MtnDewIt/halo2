@@ -26,6 +26,8 @@ HUD_NAV_POINTS.CPP
 #include "render/render.h"
 #include "saved_games/game_state.h"
 #include "scenario/scenario.h"
+#include "shell/haloshellinterface.h"
+#include "shell/shell_halo_interface.h"
 #include "tag_files/tag_groups.h"
 #include "units/units.h"
 
@@ -47,12 +49,6 @@ enum
 };
 
 /* ---------- types */
-
-struct s_host_input_override
-{
-	char pad0[0x40];
-	long nav_point_mode;
-};
 
 struct hud_nav_point_datum
 {
@@ -79,8 +75,6 @@ struct hud_nav_point_player_datum
 
 /* ---------- prototypes */
 
-s_host_input_override *get_host_input_override(void);
-void *shell_get_game_engine(void);
 void hud_print_message_from_buffer(long user_index, wchar_t const *message);
 unsigned long string_hash(char const *string);
 
@@ -201,9 +195,9 @@ void hud_dispose_nav_points(
 bool breadcrumbs_enabled(
 	void)
 {
-	if (get_host_input_override())
+	if (shell_get_launch_parameters())
 	{
-		return get_host_input_override()->nav_point_mode != 0;
+		return shell_get_launch_parameters()->scripted_event_permission_level != 0;
 	}
 
 	return g_breadcrumbs_enabled;
@@ -664,8 +658,8 @@ void hud_nav_points_check_no_navpoints_message(
 	long player_index)
 {
 	if (game_is_campaign() &&
-		get_host_input_override() &&
-		get_host_input_override()->nav_point_mode == 2 &&
+		shell_get_launch_parameters() &&
+		shell_get_launch_parameters()->scripted_event_permission_level == 2 &&
 		!g_no_navpoints_message_shown)
 	{
 		g_no_navpoints_message_shown = true;
@@ -683,13 +677,11 @@ void hud_nav_points_check_no_navpoints_message(
 				}
 			}
 
-			if (shell_get_game_engine())
+			if (shell_get_external_host())
 			{
 				wchar_t buffer[64];
-				typedef bool(__fastcall *t_get_string)(void *, char const *, long, long, wchar_t *, size_t);
-				void *engine = shell_get_game_engine();
 
-				if (((t_get_string)(*(void ***)engine)[0x1d0 / sizeof(void *)])(engine, "ui\\hud\\hud_messages_no_navpoints", 0, 0, buffer, NUMBEROF(buffer) - 1))
+				if (shell_get_external_host()->GetSubtitleString("ui\\hud\\hud_messages_no_navpoints", NULL, 0, buffer, NUMBEROF(buffer) - 1))
 				{
 					hud_print_message_from_buffer(user_index, buffer);
 				}
@@ -803,8 +795,8 @@ void hud_render_nav_points(
 	long user_index)
 {
 	if (game_is_campaign() &&
-		get_host_input_override() &&
-		get_host_input_override()->nav_point_mode == 2 &&
+		shell_get_launch_parameters() &&
+		shell_get_launch_parameters()->scripted_event_permission_level == 2 &&
 		!g_no_navpoints_message_shown)
 	{
 		return;

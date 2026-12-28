@@ -21,6 +21,8 @@
 #include "rasterizer/xbox/rasterizer_xbox_targets.h"
 #include "render/render.h"
 #include "shaders/shader_definitions.h"
+#include "shell/haloshellinterface.h"
+#include "shell/shell_halo_interface.h"
 #include "tag_files/files.h"
 #include "text/draw_string.h"
 #include "text/font_cache.h"
@@ -197,8 +199,8 @@ void rasterizer_draw_utf32_string_scaled(rectangle2d const *bounds, rectangle2d 
 
 				memset(&parameters, 0, sizeof(parameters));
 				bool enabled = false;
-				s_text_game_engine *engine = static_cast<s_text_game_engine *>(shell_get_game_engine());
-				if (engine && engine->get_setting(6, &enabled, 0) && enabled)
+				halo_interface::IGameEngineHost *host = shell_get_external_host();
+				if (host && host->GetGameSetting(_game_setting_new_font_package, &enabled, NULL) && enabled)
 				{
 					parameters.map_texture_scale[0].i = 1.0f / 1024;
 					parameters.map_texture_scale[0].j = 1.0f / 1024;

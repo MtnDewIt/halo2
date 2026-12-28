@@ -46,6 +46,8 @@
 #include "shaders/shader_definitions.h"
 #include "shaders/shader_postprocess_definitions.h"
 #include "shaders/shaders.h"
+#include "shell/haloshellinterface.h"
+#include "shell/shell_halo_interface.h"
 #include "structures/structure_lightmap_definitions.h"
 #include "tag_files/string_ids.h"
 #include "tag_files/tag_files.h"
@@ -279,34 +281,6 @@ struct s_shader_submit_record_globals
 	long level_of_detail_counts[k_shader_submit_record_level_of_detail_count];
 	long shader_change_count;
 	long implementation_change_count;
-};
-
-/* The interface of the program around the game. Only the place of this function is known; its name is a guess. */
-struct s_shader_game_engine
-{
-#define SHADER_ENGINE_SLOT(n) virtual void unknown_##n() = 0
-#define SHADER_ENGINE_SLOTS(n) \
-	SHADER_ENGINE_SLOT(n##0); SHADER_ENGINE_SLOT(n##1); SHADER_ENGINE_SLOT(n##2); SHADER_ENGINE_SLOT(n##3); SHADER_ENGINE_SLOT(n##4); \
-	SHADER_ENGINE_SLOT(n##5); SHADER_ENGINE_SLOT(n##6); SHADER_ENGINE_SLOT(n##7); SHADER_ENGINE_SLOT(n##8); SHADER_ENGINE_SLOT(n##9)
-	SHADER_ENGINE_SLOTS(0);
-	SHADER_ENGINE_SLOTS(1);
-	SHADER_ENGINE_SLOTS(2);
-	SHADER_ENGINE_SLOTS(3);
-	SHADER_ENGINE_SLOTS(4);
-	SHADER_ENGINE_SLOTS(5);
-	SHADER_ENGINE_SLOTS(6);
-	SHADER_ENGINE_SLOTS(7);
-	SHADER_ENGINE_SLOTS(8);
-	SHADER_ENGINE_SLOT(90);
-	SHADER_ENGINE_SLOT(91);
-	SHADER_ENGINE_SLOT(92);
-	SHADER_ENGINE_SLOT(93);
-	SHADER_ENGINE_SLOT(94);
-	SHADER_ENGINE_SLOT(95);
-	SHADER_ENGINE_SLOT(96);
-	virtual unsigned long override_color(long user_index, unsigned long color) = 0;
-#undef SHADER_ENGINE_SLOTS
-#undef SHADER_ENGINE_SLOT
 };
 
 /* ---------- prototypes */
@@ -804,7 +778,6 @@ void c_shader_submission_interface_new::submit_vertex_constants(s_tag_block_inde
 }
 
 bool render_layer_is_current(long layer_index);
-void *shell_get_game_engine(void);
 
 void c_shader_submission_interface_new::submit_pixel_constants(s_tag_block_index const &pixel_constants)
 {
@@ -824,11 +797,11 @@ void c_shader_submission_interface_new::submit_pixel_constants(s_tag_block_index
 
 			if (render_layer_is_current(24))
 			{
-				s_shader_game_engine *game_engine = (s_shader_game_engine *)shell_get_game_engine();
-				if (game_engine != NULL)
+				halo_interface::IGameEngineHost *host = shell_get_external_host();
+				if (host != NULL)
 				{
 					long user_index = render.user_index;
-					constant = game_engine->override_color(user_index, constant);
+					constant = host->ChudBlendColor((halo_interface::e_controller_index)user_index, constant);
 				}
 			}
 
@@ -976,11 +949,11 @@ void c_shader_submission_interface_new::submit_volatile_pixel_constants(s_tag_bl
 
 			if (render_layer_is_current(24))
 			{
-				s_shader_game_engine *game_engine = (s_shader_game_engine *)shell_get_game_engine();
-				if (game_engine != NULL)
+				halo_interface::IGameEngineHost *host = shell_get_external_host();
+				if (host != NULL)
 				{
 					long user_index = render.user_index;
-					unsigned long packed = game_engine->override_color(user_index, 0xFF000000 | ((unsigned long)(constant.i * 255.0f) << 16) | ((unsigned long)(constant.j * 255.0f) << 8) | (unsigned long)(constant.k * 255.0f));
+					unsigned long packed = host->ChudBlendColor((halo_interface::e_controller_index)user_index, 0xFF000000 | ((unsigned long)(constant.i * 255.0f) << 16) | ((unsigned long)(constant.j * 255.0f) << 8) | (unsigned long)(constant.k * 255.0f));
 					constant.i = (real)((packed >> 16) & 0xFF) / 255.0f;
 					constant.j = (real)((packed >> 8) & 0xFF) / 255.0f;
 					constant.k = (real)(packed & 0xFF) / 255.0f;

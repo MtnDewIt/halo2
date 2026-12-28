@@ -198,33 +198,6 @@ struct s_new_hud_global_shader_data
 	real user_alpha[k_number_of_users];
 };
 
-/* the program that hosts the game, as far as the hud needs it; the names are ours */
-struct s_new_hud_host
-{
-	virtual void unknown0(void) = 0, unknown1(void) = 0, unknown2(void) = 0, unknown3(void) = 0, unknown4(void) = 0, unknown5(void) = 0;
-	virtual void unknown6(void) = 0, unknown7(void) = 0, unknown8(void) = 0, unknown9(void) = 0, unknown10(void) = 0, unknown11(void) = 0;
-	virtual void unknown12(void) = 0, unknown13(void) = 0, unknown14(void) = 0, unknown15(void) = 0, unknown16(void) = 0, unknown17(void) = 0;
-	virtual void unknown18(void) = 0, unknown19(void) = 0, unknown20(void) = 0, unknown21(void) = 0, unknown22(void) = 0, unknown23(void) = 0;
-	virtual void unknown24(void) = 0, unknown25(void) = 0, unknown26(void) = 0, unknown27(void) = 0, unknown28(void) = 0, unknown29(void) = 0;
-	virtual void unknown30(void) = 0, unknown31(void) = 0, unknown32(void) = 0, unknown33(void) = 0, unknown34(void) = 0, unknown35(void) = 0;
-	virtual void unknown36(void) = 0, unknown37(void) = 0, unknown38(void) = 0, unknown39(void) = 0, unknown40(void) = 0, unknown41(void) = 0;
-	virtual void unknown42(void) = 0, unknown43(void) = 0, unknown44(void) = 0, unknown45(void) = 0, unknown46(void) = 0, unknown47(void) = 0;
-	virtual void unknown48(void) = 0, unknown49(void) = 0, unknown50(void) = 0;
-	virtual bool get_option(long option, bool *out_value, long unknown) = 0;
-	virtual void unknown52(void) = 0, unknown53(void) = 0, unknown54(void) = 0, unknown55(void) = 0, unknown56(void) = 0, unknown57(void) = 0;
-	virtual void unknown58(void) = 0, unknown59(void) = 0, unknown60(void) = 0, unknown61(void) = 0, unknown62(void) = 0, unknown63(void) = 0;
-	virtual void unknown64(void) = 0, unknown65(void) = 0, unknown66(void) = 0, unknown67(void) = 0, unknown68(void) = 0, unknown69(void) = 0;
-	virtual void unknown70(void) = 0, unknown71(void) = 0;
-	virtual void draw_emblem(__int64 player_identifier, long player_index, real x0, real x1, real y0, real y1, real alpha) = 0;
-	virtual void unknown73(void) = 0, unknown74(void) = 0, unknown75(void) = 0, unknown76(void) = 0, unknown77(void) = 0, unknown78(void) = 0;
-	virtual void unknown79(void) = 0, unknown80(void) = 0, unknown81(void) = 0, unknown82(void) = 0, unknown83(void) = 0, unknown84(void) = 0;
-	virtual void unknown85(void) = 0, unknown86(void) = 0, unknown87(void) = 0, unknown88(void) = 0, unknown89(void) = 0, unknown90(void) = 0;
-	virtual void unknown91(void) = 0, unknown92(void) = 0, unknown93(void) = 0;
-	virtual bool uses_own_layout(void) = 0;
-	virtual bool get_widget_anchor(long widget_index, long *out_anchor) = 0;
-	virtual bool get_widget_transform(long widget_index, real *out_x, real *out_y, real *out_scale) = 0;
-};
-
 /* where the program that hosts the game wants a widget of the hud; the names are guesses */
 struct s_new_hud_widget_placement
 {

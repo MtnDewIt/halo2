@@ -1,4 +1,4 @@
-struct s_halo_guid;
+namespace i343 { struct HaloMapId; }
 #ifndef __USER_INTERFACE_NETWORKING_H__
 #define __USER_INTERFACE_NETWORKING_H__
 #pragma once
@@ -199,7 +199,7 @@ bool user_interface_game_settings_set_game_variant(s_game_variant const *variant
 bool user_interface_game_settings_set_campaign_difficulty(short difficulty);
 bool user_interface_squad_start_countdown_timer(e_controller_index controller_index, long countdown_timer, long accelerate_countdown_timer);
 bool user_interface_squad_stop_countdown_timer(e_controller_index controller_index, long countdown_timer);
-bool user_interface_game_settings_get_map(s_halo_guid *mcc_campaign_id, s_halo_guid *mcc_map_id, s_map_id const **custom_map_id);
+bool user_interface_game_settings_get_map(i343::HaloMapId *mcc_campaign_id, i343::HaloMapId *mcc_map_id, s_map_id const **custom_map_id);
 bool user_interface_game_settings_restore_preferred_map_and_game();
 bool user_interface_game_settings_set_default_game_variant();
 s_game_variant const *user_interface_game_settings_get_game_variant();

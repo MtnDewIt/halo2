@@ -16,10 +16,10 @@
 #include "rasterizer/rasterizer_settings.h"
 #endif
 #include "render/render.h"
+#include "shell/shell_halo_interface.h"
 
 #include <math.h>
 
-bool shell_has_external_host(void);
 
 /* ---------- constants */
 

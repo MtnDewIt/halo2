@@ -20,6 +20,8 @@
 #include "objects/object_types.h"
 #include "objects/objects.h"
 #include "saved_games/player_profile.h"
+#include "shell/haloshellinterface.h"
+#include "shell/shell_halo_interface.h"
 #include "shell/shell.h"
 #include "tag_files/tag_group_tags.h"
 #include "tag_files/tag_groups.h"
@@ -839,7 +841,6 @@ void input_abstraction_initialize(void)
 	input_abstraction_globals.initialized = true;
 }
 
-void *shell_get_game_engine(void);
 long mcc_action_to_game_control(byte action);
 
 // These flags use 64 bits for the 60 controls. The Vista test macro shifts a 32-bit value.
@@ -907,55 +908,6 @@ s_game_control_mask pick_up_secondary_controls =
 	FLAG_64(_button_pick_up_secondary_multiplayer_weapon)
 };
 
-// Only the three input callbacks are identified. The signatures are inferred.
-struct s_input_game_engine
-{
-#define UNKNOWN_ENGINE_SLOT(n) virtual void unknown##n() = 0
-#define UNKNOWN_ENGINE_SLOTS(n) \
-	UNKNOWN_ENGINE_SLOT(n##0); UNKNOWN_ENGINE_SLOT(n##1); UNKNOWN_ENGINE_SLOT(n##2); UNKNOWN_ENGINE_SLOT(n##3); \
-	UNKNOWN_ENGINE_SLOT(n##4); UNKNOWN_ENGINE_SLOT(n##5); UNKNOWN_ENGINE_SLOT(n##6); UNKNOWN_ENGINE_SLOT(n##7); \
-	UNKNOWN_ENGINE_SLOT(n##8); UNKNOWN_ENGINE_SLOT(n##9)
-
-	UNKNOWN_ENGINE_SLOTS(0);
-	UNKNOWN_ENGINE_SLOTS(1);
-	UNKNOWN_ENGINE_SLOTS(2);
-	UNKNOWN_ENGINE_SLOTS(3);
-	UNKNOWN_ENGINE_SLOTS(4);
-	UNKNOWN_ENGINE_SLOTS(5);
-	UNKNOWN_ENGINE_SLOTS(6);
-	UNKNOWN_ENGINE_SLOTS(7);
-	UNKNOWN_ENGINE_SLOT(80);
-	UNKNOWN_ENGINE_SLOT(81);
-	UNKNOWN_ENGINE_SLOT(82);
-	UNKNOWN_ENGINE_SLOT(83);
-	UNKNOWN_ENGINE_SLOT(84);
-	UNKNOWN_ENGINE_SLOT(85);
-	UNKNOWN_ENGINE_SLOT(86);
-	UNKNOWN_ENGINE_SLOT(87);
-	virtual bool get_gamepad_mapping(unsigned __int64 *mapping, long, long, long controller_index) = 0;
-	UNKNOWN_ENGINE_SLOT(89);
-	UNKNOWN_ENGINE_SLOT(90);
-	UNKNOWN_ENGINE_SLOT(91);
-	UNKNOWN_ENGINE_SLOT(92);
-	UNKNOWN_ENGINE_SLOT(93);
-	UNKNOWN_ENGINE_SLOT(94);
-	UNKNOWN_ENGINE_SLOT(95);
-	UNKNOWN_ENGINE_SLOT(96);
-	UNKNOWN_ENGINE_SLOT(97);
-	UNKNOWN_ENGINE_SLOT(98);
-	virtual bool get_unknown318() = 0;
-	UNKNOWN_ENGINE_SLOTS(10);
-	UNKNOWN_ENGINE_SLOT(110);
-	UNKNOWN_ENGINE_SLOT(111);
-	UNKNOWN_ENGINE_SLOT(112);
-	UNKNOWN_ENGINE_SLOT(113);
-	UNKNOWN_ENGINE_SLOT(114);
-	UNKNOWN_ENGINE_SLOT(115);
-	virtual signed char const *get_action_buttons(unsigned __int64 id) = 0;
-#undef UNKNOWN_ENGINE_SLOT
-#undef UNKNOWN_ENGINE_SLOTS
-};
-
 void input_abstraction_controller_settings_to_preferences(gamepad_input_preferences *preferences, s_controller_settings const *controller_settings)
 {
 	match_assert(THIS_FILE, 2674, preferences);
@@ -974,7 +926,7 @@ void input_abstraction_controller_settings_to_preferences(gamepad_input_preferen
 	}
 
 	preferences->mouse_toggle_crouch = controller_settings->flags.test(_controller_settings_flag_unknown14);
-	if (shell_get_game_engine() && static_cast<s_input_game_engine *>(shell_get_game_engine())->get_unknown318())
+	if (shell_get_external_host() && shell_get_external_host()->IsXcloudProfileOverrideActive())
 	{
 		preferences->toggle_crouch = true;
 	}
@@ -1562,7 +1514,6 @@ void input_abstraction_read_control_file(FILE *f, gamepad_input_preferences *pre
 	match_free(THIS_FILE, 1368, file_data);
 }
 
-bool shell_has_external_host(void);
 bool input_host_is_using_gamepad(e_controller_index controller_index);
 
 void update_input_state(e_controller_index controller_index, gamepad_input_preferences *preferences, gamepad_state const *gamepad,
@@ -1978,14 +1929,14 @@ bool input_abstraction_get_default_preferences(gamepad_input_preferences *prefer
 	}
 
 	long const held_msec = k_gamepad_hold_msec;
-	s_input_game_engine *engine = static_cast<s_input_game_engine *>(shell_get_game_engine());
-	bool use_standard = engine && engine->get_unknown318();
+	halo_interface::IGameEngineHost *host = shell_get_external_host();
+	bool use_standard = host && host->IsXcloudProfileOverrideActive();
 	if (use_standard)
 	{
 		button_preset = _button_preset_standard;
 	}
 
-	if (engine)
+	if (host)
 	{
 		long buttons[NUMBER_OF_GAMEPAD_BUTTONS] =
 		{
@@ -1998,10 +1949,10 @@ bool input_abstraction_get_default_preferences(gamepad_input_preferences *prefer
 			_gamepad_analog_button_a, _gamepad_analog_button_b,
 			_gamepad_analog_button_x, _gamepad_analog_button_y
 		};
-		unsigned __int64 mapping = 0;
-		if (!engine->get_gamepad_mapping(&mapping, 0, 0, controller_index))
+		unsigned __int64 xuid = 0;
+		if (!host->GetPlayerXUID(&xuid, NULL, 0, (halo_interface::e_controller_index)controller_index))
 		{
-			engine->get_gamepad_mapping(&mapping, 0, 0, 0);
+			host->GetPlayerXUID(&xuid, NULL, 0, halo_interface::_controller0);
 		}
 
 		if (!use_standard)
@@ -2036,7 +1987,7 @@ bool input_abstraction_get_default_preferences(gamepad_input_preferences *prefer
 			}
 		}
 
-		signed char const *actions = engine->get_action_buttons(mapping);
+		signed char const *actions = (signed char const *)host->GetPlayerGamepadMapping(xuid);
 		long fire = NONE;
 		long vehicle_secondary_fire = NONE;
 		long pick_up_primary = NONE;

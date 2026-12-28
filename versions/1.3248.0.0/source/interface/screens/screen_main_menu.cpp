@@ -64,8 +64,8 @@ enum
 
 extern "C" unsigned long __stdcall XShowGuideUI(unsigned long user_index); /* xlive.dll, ordinal 5215 */
 
-void user_interface_set_selected_campaign_id(s_halo_guid const &campaign_id);
-void user_interface_set_selected_campaign_map_id(s_halo_guid const &map_id);
+void user_interface_set_selected_campaign_id(i343::HaloMapId const &campaign_id);
+void user_interface_set_selected_campaign_map_id(i343::HaloMapId const &map_id);
 bool main_menu_sign_out_confirmed(e_controller_index controller);
 bool browse_system_link_games(e_controller_index controller);
 bool install_message_closed(e_controller_index controller);

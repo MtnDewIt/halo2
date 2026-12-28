@@ -46,8 +46,8 @@ struct s_game_options_player
 struct game_options
 {
 	alignas(8) byte unknown0[0x80];
-	s_halo_guid campaign_id;
-	s_halo_guid map_id;
+	i343::HaloMapId campaign_id;
+	i343::HaloMapId map_id;
 	byte unknownA0[0x2BA - 0xA0];
 	short game_playback;
 	bool unknown2BC;

@@ -73,6 +73,7 @@ NETWORK_GLOBALS.CPP
 #include "physics/collision_usage.h"
 #include "saved_games/game_variant.h"
 #include "saved_games/player_profile.h"
+#include "shell/gameenginehelpers.h"
 #include "shell/shell.h"
 #include "simulation/game_interface/simulation_game_action.h"
 #include "simulation/simulation.h"
@@ -144,8 +145,7 @@ extern "C" int memcmp(void const *a, void const *b, size_t size);
 #define csmemcmp memcmp
 extern bool global_panorama_initialized;
 extern void (*main_game_update_callback)(char const *);
-extern s_halo_guid legacy_map_id_to_guid(long map_id);
-bool network_squad_session_set_map(s_halo_guid const &campaign_id, s_halo_guid const &map_id, wchar_t const *scenario_path);
+bool network_squad_session_set_map(i343::HaloMapId const &campaign_id, i343::HaloMapId const &map_id, wchar_t const *scenario_path);
 
 /* ---------- globals */
 
@@ -1562,7 +1562,7 @@ void network_test_set_map_name(char const *map_name)
 	}
 	else
 	{
-		s_halo_guid map_id = legacy_map_id_to_guid(_map_id_use_scenario_path);
+		i343::HaloMapId map_id = GameEngineHelpers::LocalMapIdToHaloMapId(_map_id_use_scenario_path);
 		if (network_squad_session_set_map(k_empty_campaign_id, map_id, wide_map_name))
 		{
 			console_printf("set %s successfully", map_name);

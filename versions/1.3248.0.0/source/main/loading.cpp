@@ -27,6 +27,7 @@
 #include "input/input_xbox.h"
 #include "interface/user_interface_controller.h"
 #include "interface/user_interface_networking.h"
+#include "shell/gameenginehelpers.h"
 
 /* ---------- constants */
 
@@ -64,13 +65,11 @@ struct s_loading_globals
 char const *get_next_scenario_path(void);
 
 /* in interface/user_interface_networking.cpp */
-struct s_halo_guid;
-bool user_interface_game_settings_get_map(s_halo_guid *campaign_id, s_halo_guid *map_id, s_map_id const **custom_map_id);
-bool levels_get_campaign_from_map(s_halo_guid const &map_id, s_halo_guid *campaign_id);
-s_halo_guid levels_get_campaign_next_map(s_halo_guid const &campaign_id, s_halo_guid const &map_id);
-char const *levels_get_path(s_halo_guid const &campaign_id, s_halo_guid const &map_id);
-e_campaign_id campaign_id_from_guid(s_halo_guid const &campaign_id);
-long legacy_map_id_from_guid(s_halo_guid const &map_id);
+namespace i343 { struct HaloMapId; }
+bool user_interface_game_settings_get_map(i343::HaloMapId *campaign_id, i343::HaloMapId *map_id, s_map_id const **custom_map_id);
+bool levels_get_campaign_from_map(i343::HaloMapId const &map_id, i343::HaloMapId *campaign_id);
+i343::HaloMapId levels_get_campaign_next_map(i343::HaloMapId const &campaign_id, i343::HaloMapId const &map_id);
+char const *levels_get_path(i343::HaloMapId const &campaign_id, i343::HaloMapId const &map_id);
 void main_loading_progress_new(char const *description, void *user_data);
 void main_loading_progress_update(char const *description, char const *optional_description, long progress, void *user_data);
 void main_loading_progress_done(char const *description, void *user_data);
@@ -91,11 +90,11 @@ struct s_external_save_data
 };
 
 extern s_external_save_data g_external_save_data;
-extern bool (*g_shell_get_host_map)(s_halo_guid *map_id, short *insertion_point, wchar_t const **path, long *path_length);
+extern bool (*g_shell_get_host_map)(i343::HaloMapId *map_id, short *insertion_point, byte **campaign_save_data, unsigned long *campaign_save_data_length);
 
 /* ---------- private code */
 
-static inline bool map_id_is_built_in(s_halo_guid const &map_id)
+static inline bool map_id_is_built_in(i343::HaloMapId const &map_id)
 {
 	return map_id.data3 == 0x8888 && !map_id.tail();
 }
@@ -428,8 +427,8 @@ char const *get_next_scenario_path(void)
 
 	if (options && options->game_mode == _game_mode_campaign)
 	{
-		s_halo_guid campaign_id = options->campaign_guid;
-		s_halo_guid const &map_id = options->map_guid;
+		i343::HaloMapId campaign_id = options->campaign_guid;
+		i343::HaloMapId const &map_id = options->map_guid;
 
 		if (campaign_id.is_empty())
 		{
@@ -438,21 +437,21 @@ char const *get_next_scenario_path(void)
 
 		if (campaign_id.IsNotNull())
 		{
-			s_halo_guid next_map_id = levels_get_campaign_next_map(campaign_id, map_id);
+			i343::HaloMapId next_map_id = levels_get_campaign_next_map(campaign_id, map_id);
 
 			if (g_shell_get_host_map)
 			{
-				s_halo_guid external_map_id;
+				i343::HaloMapId external_map_id;
 				short insertion_point;
-				wchar_t const *save_data;
-				long save_data_size;
+				byte *save_data;
+				unsigned long save_data_size;
 
 				if (g_shell_get_host_map(&external_map_id, &insertion_point, &save_data, &save_data_size))
 				{
 					next_map_id = external_map_id;
 					if (save_data && save_data_size)
 					{
-						g_external_save_data.data = (void *)save_data;
+						g_external_save_data.data = save_data;
 						g_external_save_data.size = save_data_size;
 					}
 				}
@@ -460,7 +459,7 @@ char const *get_next_scenario_path(void)
 
 			if (map_id_is_built_in(next_map_id))
 			{
-				s_campaign_runtime_level_definition const *level_data = levels_get_runtime_campaign_map(campaign_id_from_guid(campaign_id), (e_map_id)legacy_map_id_from_guid(next_map_id));
+				s_campaign_runtime_level_definition const *level_data = levels_get_runtime_campaign_map(GameEngineHelpers::HaloCampaignIdToLocalCampaignId(campaign_id), GameEngineHelpers::HaloMapIdToLocalMapId(next_map_id));
 
 				if (level_data)
 				{

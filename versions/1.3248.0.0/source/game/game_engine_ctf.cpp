@@ -127,7 +127,7 @@ public:
 
 void game_engine_send_medal_event(long cause_player_index, long effect_player_index, e_game_results_medal medal);
 void game_engine_send_medal_event_with_effect(long cause_player_index, long effect_player_index, e_game_results_medal medal);
-bool game_incidents_notify_99(long player_index);
+bool game_incidents_notify_flag_captured(long player_index);
 static bool flag_emblems_enabled(void);
 
 bool assault(void);
@@ -1559,7 +1559,7 @@ void player_score(long player_index, long scored_upon_team_index)
 	event_data.effect_team_index = scored_upon_team_index;
 	game_engine_send_event(&event_data);
 
-	game_incidents_notify_99(player_index);
+	game_incidents_notify_flag_captured(player_index);
 }
 
 

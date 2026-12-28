@@ -16,6 +16,9 @@
 #include "game/game_time.h"
 #include "interface/user_interface_controller.h"
 #include "cutscene/cinematics.h"
+#include "shell/gameevents.h"
+#include "shell/haloshellinterface.h"
+#include "shell/shell_halo_interface.h"
 #include <stdio.h>
 
 #define THIS_FILE "c:\\mcc\\main\\h2\\prjh2a2\\original\\source\\game\\game_incidents.cpp"
@@ -26,33 +29,31 @@ long game_incidents_get_map_id(wchar_t const *scenario_path)
 	return levels_constants_get_mcc_map_id_from_path(scenario_path);
 }
 
-bool game_is_mcc_map_48(void)
+bool game_is_beaver_creek(void)
 {
-	return game_incidents_get_map_id(game_options_get()->scenario_path) == 48;
+	return game_incidents_get_map_id(game_options_get()->scenario_path) == halo_interface::_map_id_halo2_beaver_creek;
 }
 
-bool game_is_mcc_map_52(void)
+bool game_is_coagulation(void)
 {
-	return game_incidents_get_map_id(game_options_get()->scenario_path) == 52;
+	return game_incidents_get_map_id(game_options_get()->scenario_path) == halo_interface::_map_id_halo2_coagulation;
 }
 
-bool game_is_mcc_map_53(void)
+bool game_is_headlong(void)
 {
-	return game_incidents_get_map_id(game_options_get()->scenario_path) == 53;
+	return game_incidents_get_map_id(game_options_get()->scenario_path) == halo_interface::_map_id_halo2_headlong;
 }
 
 game_options *shell_get_game_options(void);
-bool shell_has_external_host(void);
-bool shell_flag_4(void);
 
-bool game_is_mcc_map_42(void)
+bool game_is_high_charity(void)
 {
 	game_options const *options = shell_get_game_options();
 	if (!options)
 	{
 		return false;
 	}
-	return game_incidents_get_map_id(options->scenario_path) == 42;
+	return game_incidents_get_map_id(options->scenario_path) == halo_interface::_map_id_halo2_high_charity;
 }
 
 bool game_has_external_host_flag_4(void)
@@ -61,10 +62,10 @@ bool game_has_external_host_flag_4(void)
 	{
 		return false;
 	}
-	return shell_flag_4();
+	return shell_is_matchmade_game();
 }
 
-long game_incidents_get_game_type(void)
+halo_interface::EGameCategoryIndex game_incidents_get_game_category_index(void)
 {
 	game_options const *current_game_options = game_options_get();
 	match_assert(THIS_FILE, 350, current_game_options);
@@ -74,19 +75,19 @@ long game_incidents_get_game_type(void)
 	bool const special_mode = (game_variant->game_engine_flags.get_unsafe() >> 19) & 1;
 	if (special_mode)
 	{
-		return 26;
+		return halo_interface::GameCategory_PreGameWarmUp;
 	}
 
 	switch (game_variant->game_engine_index)
 	{
-	case _game_engine_type_slayer: return 1;
-	case _game_engine_type_oddball: return 2;
-	case _game_engine_type_juggernaut: return 4;
-	case _game_engine_type_king: return 3;
-	case _game_engine_type_ctf: return 0;
-	case _game_engine_type_assault: return 16;
-	case _game_engine_type_territories: return 15;
-	default: return NONE;
+	case _game_engine_type_slayer: return halo_interface::GameCategory_Slayer;
+	case _game_engine_type_oddball: return halo_interface::GameCategory_Oddball;
+	case _game_engine_type_juggernaut: return halo_interface::GameCategory_Juggernaut;
+	case _game_engine_type_king: return halo_interface::GameCategory_KOTH;
+	case _game_engine_type_ctf: return halo_interface::GameCategory_CTF;
+	case _game_engine_type_assault: return halo_interface::GameCategory_Assault;
+	case _game_engine_type_territories: return halo_interface::GameCategory_Territories;
+	default: return halo_interface::GameCategory_NONE;
 	}
 }
 
@@ -96,85 +97,76 @@ long game_incidents_get_team_index(short team_index)
 	{
 		switch (team_index)
 		{
-		case 0: return 0;
-		case 1: return 1;
-		case 2: return 2;
-		case 3: return 3;
-		case 4: return 4;
-		case 5: return 5;
-		case 6: return 6;
-		case 7: return 7;
+		case 0: return halo_interface::_multiplayer_team_game_team_0;
+		case 1: return halo_interface::_multiplayer_team_game_team_1;
+		case 2: return halo_interface::_multiplayer_team_game_team_2;
+		case 3: return halo_interface::_multiplayer_team_game_team_3;
+		case 4: return halo_interface::_multiplayer_team_game_team_4;
+		case 5: return halo_interface::_multiplayer_team_game_team_5;
+		case 6: return halo_interface::_multiplayer_team_game_team_6;
+		case 7: return halo_interface::_multiplayer_team_game_team_7;
 		}
 	}
 	return team_index;
 }
 
-long game_incidents_translate_index(byte index)
+long game_incidents_translate_damage_reporting_type(byte index)
 {
 	switch (index)
 	{
-	case 0: return 1;
-	case 1: return 73;
-	case 2: return 74;
-	case 3: return 75;
-	case 4: return 76;
-	case 5: return 12;
-	case 6: return 24;
-	case 7: return 25;
-	case 10: return 16;
-	case 11: return 29;
-	case 12: return 15;
-	case 13: return 17;
-	case 14: return 30;
-	case 15: return 18;
-	case 20: return 27;
-	case 21: return 20;
-	case 22: return 28;
-	case 23: return 79;
-	case 24: return 80;
-	case 25: return 81;
-	case 26: return 82;
-	case 27: return 86;
-	case 28: return 89;
-	case 29: return 39;
-	case 30: return 34;
-	case 31: return 46;
-	case 32: return 51;
-	case 35: return 47;
-	case 36: return 48;
-	case 37: return 37;
-	case 38: return 92;
-	case 41: return 83;
-	case 8: return 106;
-	case 9: return 98;
-	case 16: return 33;
-	case 17: return 101;
-	case 18: return 102;
-	case 19: return 99;
-	case 39: return 103;
-	case 33: return 104;
-	case 34: return 105;
-	case 42: return 49;
-	case 43: return 50;
-	default: return 0;
+	case 0: return halo_interface::_damage_reporting_type_known_guardians;
+	case 1: return halo_interface::_damage_reporting_type_falling_damage;
+	case 2: return halo_interface::_damage_reporting_type_collision_damage;
+	case 3: return halo_interface::_damage_reporting_type_melee;
+	case 4: return halo_interface::_damage_reporting_type_explosion;
+	case 5: return halo_interface::_damage_reporting_type_magnum_pistol;
+	case 6: return halo_interface::_damage_reporting_type_plasma_pistol;
+	case 7: return halo_interface::_damage_reporting_type_needler;
+	case 10: return halo_interface::_damage_reporting_type_battle_rifle;
+	case 11: return halo_interface::_damage_reporting_type_carbine;
+	case 12: return halo_interface::_damage_reporting_type_shotgun;
+	case 13: return halo_interface::_damage_reporting_type_sniper_rifle;
+	case 14: return halo_interface::_damage_reporting_type_beam_rifle;
+	case 15: return halo_interface::_damage_reporting_type_rocket_launcher;
+	case 20: return halo_interface::_damage_reporting_type_energy_blade;
+	case 21: return halo_interface::_damage_reporting_type_frag_grenade;
+	case 22: return halo_interface::_damage_reporting_type_plasma_grenade;
+	case 23: return halo_interface::_damage_reporting_type_flag;
+	case 24: return halo_interface::_damage_reporting_type_bomb;
+	case 25: return halo_interface::_damage_reporting_type_bomb_explosion;
+	case 26: return halo_interface::_damage_reporting_type_ball;
+	case 27: return halo_interface::_damage_reporting_type_human_turret;
+	case 28: return halo_interface::_damage_reporting_type_plasma_turret;
+	case 29: return halo_interface::_damage_reporting_type_banshee;
+	case 30: return halo_interface::_damage_reporting_type_ghost;
+	case 31: return halo_interface::_damage_reporting_type_mongoose;
+	case 32: return halo_interface::_damage_reporting_type_scorpion;
+	case 35: return halo_interface::_damage_reporting_type_warthog_driver;
+	case 36: return halo_interface::_damage_reporting_type_warthog_gunner;
+	case 37: return halo_interface::_damage_reporting_type_wraith;
+	case 38: return halo_interface::_damage_reporting_type_tank;
+	case 41: return halo_interface::_damage_reporting_type_teleporter;
+	case 8: return halo_interface::_damage_reporting_type_smg;
+	case 9: return halo_interface::_damage_reporting_type_plasma_rifle;
+	case 16: return halo_interface::_damage_reporting_type_fuel_rod_cannon;
+	case 17: return halo_interface::_damage_reporting_type_brute_shot;
+	case 18: return halo_interface::_damage_reporting_type_disintegrator;
+	case 19: return halo_interface::_damage_reporting_type_brute_plasma_rifle;
+	case 39: return halo_interface::_damage_reporting_type_sentinel_beam;
+	case 33: return halo_interface::_damage_reporting_type_spectre_driver;
+	case 34: return halo_interface::_damage_reporting_type_spectre_gunner;
+	case 42: return halo_interface::_damage_reporting_type_warthog_gunner_gauss;
+	case 43: return halo_interface::_damage_reporting_type_warthog_gunner_rocket;
+	default: return halo_interface::_damage_reporting_type_invalid;
 	}
 }
 
-// Only the launch map id and mode flag are accessed here.
-struct s_shell_launch_parameters
-{
-	byte unknown00[0x0c];
-	long unknown0C;
-	long mcc_map_id;
-};
-
-s_shell_launch_parameters const *shell_get_launch_parameters(void);
 wchar_t const *main_game_change_get_pending_or_current_map_name(void);
 
 real game_incidents_get_progress_bar_time(void)
 {
 	long map_id = NONE;
-	s_shell_launch_parameters const *parameters = shell_get_launch_parameters();
+	halo_interface::s_game_options const *parameters = shell_get_launch_parameters();
 	wchar_t const *scenario_path = main_game_change_get_pending_or_current_map_name();
 	if (scenario_path)
 	{
@@ -182,52 +174,52 @@ real game_incidents_get_progress_bar_time(void)
 	}
 	if (map_id == NONE && parameters)
 	{
-		map_id = parameters->mcc_map_id;
+		map_id = parameters->legacy_map_id;
 	}
 
 	real seconds;
 	switch (map_id)
 	{
-	case 29: seconds = 10.0f; break;
-	case 30: seconds = 12.0f; break;
-	case 31: seconds = 34.0f; break;
-	case 32: seconds = 41.0f; break;
-	case 33:
-	case 35: seconds = 30.0f; break;
-	case 34: seconds = 25.0f; break;
-	case 36: seconds = 43.0f; break;
-	case 37: seconds = 38.0f; break;
-	case 38: seconds = 31.0f; break;
-	case 39: seconds = 29.0f; break;
-	case 40: seconds = 27.0f; break;
-	case 41: seconds = 36.0f; break;
-	case 42: seconds = 17.0f; break;
-	case 43: seconds = 37.0f; break;
-	case 44: seconds = 15.0f; break;
-	case 45: seconds = 15.0f; break;
-	case 46: seconds = 15.0f; break;
-	case 47: seconds = 16.0f; break;
-	case 48: seconds = 15.0f; break;
-	case 49: seconds = 15.0f; break;
-	case 50: seconds = 15.0f; break;
-	case 51: seconds = 15.0f; break;
-	case 52: seconds = 15.0f; break;
-	case 53: seconds = 15.0f; break;
-	case 54: seconds = 15.0f; break;
-	case 55: seconds = 16.0f; break;
-	case 56: seconds = 15.0f; break;
-	case 57: seconds = 15.0f; break;
-	case 58: seconds = 15.0f; break;
-	case 59: seconds = 15.0f; break;
-	case 60: seconds = 15.0f; break;
-	case 61: seconds = 15.0f; break;
-	case 62: seconds = 15.0f; break;
-	case 63: seconds = 15.0f; break;
-	case 64: seconds = 16.0f; break;
-	case 65: seconds = 15.0f; break;
-	case 66: seconds = 15.0f; break;
-	case 67: seconds = 15.0f; break;
-	case 68: seconds = 15.0f; break;
+	case halo_interface::_map_id_halo2_the_heretic: seconds = 10.0f; break;
+	case halo_interface::_map_id_halo2_the_armory: seconds = 12.0f; break;
+	case halo_interface::_map_id_halo2_cairo_station: seconds = 34.0f; break;
+	case halo_interface::_map_id_halo2_outskirts: seconds = 41.0f; break;
+	case halo_interface::_map_id_halo2_metropolis:
+	case halo_interface::_map_id_halo2_the_oracle: seconds = 30.0f; break;
+	case halo_interface::_map_id_halo2_the_arbiter: seconds = 25.0f; break;
+	case halo_interface::_map_id_halo2_delta_halo: seconds = 43.0f; break;
+	case halo_interface::_map_id_halo2_regret: seconds = 38.0f; break;
+	case halo_interface::_map_id_halo2_sacred_icon: seconds = 31.0f; break;
+	case halo_interface::_map_id_halo2_quarantine_zone: seconds = 29.0f; break;
+	case halo_interface::_map_id_halo2_gravemind: seconds = 27.0f; break;
+	case halo_interface::_map_id_halo2_uprising: seconds = 36.0f; break;
+	case halo_interface::_map_id_halo2_high_charity: seconds = 17.0f; break;
+	case halo_interface::_map_id_halo2_the_great_journey: seconds = 37.0f; break;
+	case halo_interface::_map_id_halo2_lockout: seconds = 15.0f; break;
+	case halo_interface::_map_id_halo2_ascension: seconds = 15.0f; break;
+	case halo_interface::_map_id_halo2_midship: seconds = 15.0f; break;
+	case halo_interface::_map_id_halo2_ivory_tower: seconds = 16.0f; break;
+	case halo_interface::_map_id_halo2_beaver_creek: seconds = 15.0f; break;
+	case halo_interface::_map_id_halo2_burial_mounds: seconds = 15.0f; break;
+	case halo_interface::_map_id_halo2_colossus: seconds = 15.0f; break;
+	case halo_interface::_map_id_halo2_zanzibar: seconds = 15.0f; break;
+	case halo_interface::_map_id_halo2_coagulation: seconds = 15.0f; break;
+	case halo_interface::_map_id_halo2_headlong: seconds = 15.0f; break;
+	case halo_interface::_map_id_halo2_waterworks: seconds = 15.0f; break;
+	case halo_interface::_map_id_halo2_foundation: seconds = 16.0f; break;
+	case halo_interface::_map_id_halo2_containment: seconds = 15.0f; break;
+	case halo_interface::_map_id_halo2_warlock: seconds = 15.0f; break;
+	case halo_interface::_map_id_halo2_sanctuary: seconds = 15.0f; break;
+	case halo_interface::_map_id_halo2_turf: seconds = 15.0f; break;
+	case halo_interface::_map_id_halo2_backwash: seconds = 15.0f; break;
+	case halo_interface::_map_id_halo2_elongation: seconds = 15.0f; break;
+	case halo_interface::_map_id_halo2_gemini: seconds = 15.0f; break;
+	case halo_interface::_map_id_halo2_relic: seconds = 15.0f; break;
+	case halo_interface::_map_id_halo2_terminal: seconds = 16.0f; break;
+	case halo_interface::_map_id_halo2_desolation: seconds = 15.0f; break;
+	case halo_interface::_map_id_halo2_tombstone: seconds = 15.0f; break;
+	case halo_interface::_map_id_halo2_district: seconds = 15.0f; break;
+	case halo_interface::_map_id_halo2_uplift: seconds = 15.0f; break;
 	default:
 		seconds = 13.0f;
 		break;
@@ -256,12 +248,12 @@ void game_incidents_initialize(void)
 
 /* the names of these two are ours */
 
-bool game_incidents_can_notify_44(void)
+bool game_incidents_can_notify_doll_found(void)
 {
 	return !game_incidents_globals->incident_44_notified;
 }
 
-void game_incidents_disable_notify_44(void)
+void game_incidents_disable_notify_doll_found(void)
 {
 	game_incidents_globals->incident_44_notified = true;
 }
@@ -281,115 +273,6 @@ void game_incidents_dispose_from_old_map(void)
 	g_game_incidents_map_index = NONE;
 }
 
-// The game engine exposes the incident service through slot 10.
-#define INCIDENT_SLOT(n) virtual void unknown_##n() = 0
-#define INCIDENT_SLOTS(n) \
-	INCIDENT_SLOT(n##0); INCIDENT_SLOT(n##1); INCIDENT_SLOT(n##2); INCIDENT_SLOT(n##3); INCIDENT_SLOT(n##4); \
-	INCIDENT_SLOT(n##5); INCIDENT_SLOT(n##6); INCIDENT_SLOT(n##7); INCIDENT_SLOT(n##8); INCIDENT_SLOT(n##9)
-
-struct s_incident_listener
-{
-	virtual void award(wchar_t const *user, void *session, wchar_t const *game, long achievement) = 0;
-	INCIDENT_SLOT(01);
-	virtual void notify_02(wchar_t const *user, long map_id, void *session, wchar_t const *empty, long game_mode, long difficulty, void *session2, long is_elite, long weapon_id, long killer_type, long flags, real x, real y, real z, long zero1, wchar_t const *game, long map_id2, long victim_type, long game_type, long zero2) = 0;
-	INCIDENT_SLOT(03); INCIDENT_SLOT(04);
-	virtual void notify_05(wchar_t const *user, long map_id, void *session, wchar_t const *empty, long game_mode, long difficulty, void *session2, long is_elite, long weapon_id, long killer_type, long flags, real x, real y, real z, long zero1, wchar_t const *game, long map_id2, long victim_type, long game_type, long zero2) = 0;
-	INCIDENT_SLOT(06); INCIDENT_SLOT(07); INCIDENT_SLOT(08); INCIDENT_SLOT(09);
-	INCIDENT_SLOT(10); INCIDENT_SLOT(11); INCIDENT_SLOT(12); INCIDENT_SLOT(13); INCIDENT_SLOT(14);
-	INCIDENT_SLOT(15); INCIDENT_SLOT(16); INCIDENT_SLOT(17);
-	virtual void notify_18(wchar_t const *user, void *session, unsigned __int64 timestamp, long assists) = 0;
-	virtual void notify_19(wchar_t const *user, void *session, unsigned __int64 timestamp, wchar_t const *user2, long victim_team, wchar_t const *other_user, long killer_team, wchar_t const *empty, long weapon_id, long zero1, long zero2, long flags, long deaths) = 0;
-	INCIDENT_SLOT(20);
-	virtual void notify_21(wchar_t const *user, void *session, unsigned __int64 timestamp, wchar_t const *other_user, long victim_team, wchar_t const *user2, long killer_team, wchar_t const *empty, long weapon_id, long zero1, long zero2, long flags, long kills) = 0;
-	virtual void game_exit(wchar_t const *user, void *session, unsigned __int64 timestamp) = 0;
-	virtual void notify_23(wchar_t const *user, void *session, unsigned __int64 timestamp) = 0;
-	virtual void round_start(wchar_t const *user, void *session, unsigned __int64 timestamp, long round_index) = 0;
-	virtual void match_start(wchar_t const *user, void *session, unsigned __int64 timestamp, long map_id, long game_type, void *context) = 0;
-	virtual void medal(wchar_t const *user, void *session, unsigned __int64 timestamp, long medal) = 0;
-	INCIDENT_SLOT(27);
-	INCIDENT_SLOT(28);
-	virtual void player_spawned(wchar_t const *user, void *session, unsigned __int64 timestamp) = 0;
-	virtual void notify_30(wchar_t const *user, void *session, unsigned __int64 timestamp, long team_index, void *context) = 0;
-	virtual void notify_31(wchar_t const *user, void *session, long controller_index, unsigned __int64 timestamp, long player_stat0, long player_stat1, long team_stat0, long team_stat1) = 0;
-	INCIDENT_SLOT(32);
-	INCIDENT_SLOT(33);
-	INCIDENT_SLOT(34);
-	virtual void notify_35(wchar_t const *user, void *session, long map_id) = 0;
-	INCIDENT_SLOT(36);
-	INCIDENT_SLOT(37);
-	INCIDENT_SLOT(38);
-	INCIDENT_SLOT(39); INCIDENT_SLOT(40);
-	INCIDENT_SLOT(41);
-	INCIDENT_SLOT(42);
-	virtual void notify_43(wchar_t const *user, long map_id, void *session, wchar_t const *empty, long game_mode, long difficulty, void *session2, long is_elite, long zero0, long killer_type, long flags, real x, real y, real z, long weapon_id, wchar_t const *game, long map_id2, long victim_type, long game_type, long zero1, long zero2) = 0;
-	virtual void notify_44(wchar_t const *user, void *session, long map_id) = 0;
-	INCIDENT_SLOT(45);
-	INCIDENT_SLOT(46);
-	virtual void notify_47(wchar_t const *user, long map_id, void *session, wchar_t const *empty, long game_mode, long difficulty, void *session2, long is_elite, long weapon_id, long killer_type, long flags, real x, real y, real z, long zero0, wchar_t const *game, long map_id2, long victim_type, long game_type, long zero1, long zero2) = 0;
-	INCIDENT_SLOT(48);
-	INCIDENT_SLOT(49);
-	INCIDENT_SLOTS(5); INCIDENT_SLOTS(6); INCIDENT_SLOTS(7); INCIDENT_SLOTS(8);
-	INCIDENT_SLOT(90);
-	INCIDENT_SLOT(91);
-	INCIDENT_SLOT(92);
-	INCIDENT_SLOT(93);
-	INCIDENT_SLOT(94);
-	INCIDENT_SLOT(95);
-	INCIDENT_SLOT(96);
-	INCIDENT_SLOT(97);
-	INCIDENT_SLOT(98);
-	virtual void notify_99(wchar_t const *user, void *session, wchar_t const *game, long map_id, long value) = 0;
-	virtual void medal_detail(wchar_t const *user, void *session, wchar_t const *game, long map_id, long game_type, long mode, long value, long medal, long count) = 0;
-	virtual void vehicle_travel(wchar_t const *user, void *session, wchar_t const *game, long map_id, long zero, long vehicle_type, __int64 time_ms, long distance) = 0;
-	INCIDENT_SLOT(102);
-	virtual void mission_segment_end(wchar_t const *user, long segment_index, void *session, wchar_t const *user2, long game_mode, long difficulty, long zero, long map_id) = 0;
-	virtual void mission_segment_start(wchar_t const *user, long segment_index, void *session, wchar_t const *user2, long game_mode, long difficulty, long map_id) = 0;
-	INCIDENT_SLOT(105); INCIDENT_SLOT(106); INCIDENT_SLOT(107); INCIDENT_SLOT(108);
-	virtual void skull(wchar_t const *user, void *session, wchar_t const *game, long skull_id, long difficulty) = 0;
-	INCIDENT_SLOT(110);
-	INCIDENT_SLOT(111);
-	INCIDENT_SLOT(112);
-	INCIDENT_SLOT(113);
-	INCIDENT_SLOT(114);
-	virtual void notify_115(wchar_t const *user, void *session, long map_id) = 0;
-	INCIDENT_SLOT(116);
-	INCIDENT_SLOT(117);
-	INCIDENT_SLOT(118);
-	INCIDENT_SLOT(119);
-	INCIDENT_SLOT(120); INCIDENT_SLOT(121); INCIDENT_SLOT(122); INCIDENT_SLOT(123); INCIDENT_SLOT(124);
-	virtual void notify_125(wchar_t const *user, void *session, long value) = 0;
-	INCIDENT_SLOT(126); INCIDENT_SLOT(127); INCIDENT_SLOT(128); INCIDENT_SLOT(129);
-	INCIDENT_SLOT(130); INCIDENT_SLOT(131); INCIDENT_SLOT(132); INCIDENT_SLOT(133); INCIDENT_SLOT(134);
-	INCIDENT_SLOT(135); INCIDENT_SLOT(136); INCIDENT_SLOT(137); INCIDENT_SLOT(138);
-	virtual void cinematic_begin(void) = 0;
-	virtual void cinematic_end(void) = 0;
-	INCIDENT_SLOT(141);
-	virtual void set_display_option(long index, bool enabled) = 0;
-	virtual void set_elapsed_seconds(real seconds) = 0;
-	INCIDENT_SLOT(144);
-	virtual void set_postgame_in_progress(bool active) = 0;
-	virtual bool get_display_option_0(void) = 0;
-	virtual void *get_session(void) = 0;
-	virtual long get_mission_segment_index(char const *segment) = 0;
-	INCIDENT_SLOT(149);
-	virtual void notify_checkpoint_revert(void) = 0;
-};
-
-struct s_incident_host
-{
-	INCIDENT_SLOT(0); INCIDENT_SLOT(1); INCIDENT_SLOT(2);
-	virtual void set_game_state(long state) = 0;
-	INCIDENT_SLOT(4); INCIDENT_SLOT(5); INCIDENT_SLOT(6); INCIDENT_SLOT(7); INCIDENT_SLOT(8); INCIDENT_SLOT(9);
-	virtual s_incident_listener *get_listener(void) = 0;
-	INCIDENT_SLOT(11); INCIDENT_SLOT(12); INCIDENT_SLOT(13); INCIDENT_SLOT(14); INCIDENT_SLOT(15);
-	INCIDENT_SLOT(16); INCIDENT_SLOT(17); INCIDENT_SLOT(18); INCIDENT_SLOT(19); INCIDENT_SLOT(20);
-	virtual void notify_21(long map_id) = 0;
-};
-
-#undef INCIDENT_SLOT
-#undef INCIDENT_SLOTS
-
-void *shell_get_game_engine(void);
 
 long game_time_get_rally_point(void);
 
@@ -399,11 +282,11 @@ void game_incidents_update(void)
 	{
 		g_game_incidents_counter++;
 		long elapsed_ticks = g_game_incidents_counter - game_time_get_rally_point();
-		s_incident_host *host = (s_incident_host *)shell_get_game_engine();
-		if (host && host->get_listener())
+		halo_interface::IGameEngineHost *host = shell_get_external_host();
+		if (host && host->GetGameEvents())
 		{
-			s_incident_listener *listener = host->get_listener();
-			listener->set_elapsed_seconds(game_ticks_to_seconds((real)elapsed_ticks));
+			GameEvents *events = host->GetGameEvents();
+			events->UpdateCampaignTime(game_ticks_to_seconds((real)elapsed_ticks));
 		}
 	}
 }
@@ -416,48 +299,48 @@ static inline long game_incidents_translate_achievement_index(long achievement_i
 {
 	switch (achievement_index)
 	{
-	case 0: return 82;
-	case 1: return 84;
-	case 2: return 53;
-	case 3: return 83;
-	case 4: return 85;
-	case 5: return 80;
-	case 6: return 81;
-	case 7: return 59;
-	case 8: return 60;
-	case 9: return 66;
-	case 10: return 51;
-	case 11: return 50;
-	case 12: return 52;
-	case 13: return 86;
-	case 14: return 88;
-	case 15: return 70;
-	case 17: return 67;
-	case 18: return 76;
-	case 16: return 63;
-	case 19: return 64;
-	case 20: return 65;
-	case 22: return 69;
-	case 23: return 75;
-	case 24: return 61;
-	case 25: return 204;
-	case 26: return 73;
-	case 27: return 72;
-	case 28: return 74;
-	case 29: return 71;
-	case 30: return 89;
-	case 31: return 90;
-	case 32: return 91;
-	case 33: return 92;
-	case 34: return 78;
+	case 0: return halo_interface::AchievementToken_King_of_the_Scarab;
+	case 1: return halo_interface::AchievementToken_Demon_;
+	case 2: return halo_interface::AchievementToken_Blown_Out_of_the_Sky;
+	case 3: return halo_interface::AchievementToken_Silent_but_Deadly;
+	case 4: return halo_interface::AchievementToken_Go_Ape_Shiv;
+	case 5: return halo_interface::AchievementToken_Commuter;
+	case 6: return halo_interface::AchievementToken_He_Never_Gets_Me_Anything;
+	case 7: return halo_interface::AchievementToken_Six_Pedals_Four_Directions;
+	case 8: return halo_interface::AchievementToken_Betcha_cant_stick_it;
+	case 9: return halo_interface::AchievementToken_Rex_Sword;
+	case 10: return halo_interface::AchievementToken_Sword_Shatterer;
+	case 11: return halo_interface::AchievementToken_Grand_Theft_Halo;
+	case 12: return halo_interface::AchievementToken_Shut_Down;
+	case 13: return halo_interface::AchievementToken_Killing_Spree;
+	case 14: return halo_interface::AchievementToken_Air_Traffic_Control;
+	case 15: return halo_interface::AchievementToken_HI_BEN;
+	case 17: return halo_interface::AchievementToken_10_Minutes_Too_Early;
+	case 18: return halo_interface::AchievementToken_Field_Goal;
+	case 16: return halo_interface::AchievementToken_Cowardly_Grunt;
+	case 19: return halo_interface::AchievementToken_Siege_of_the_Madrigal_2;
+	case 20: return halo_interface::AchievementToken_Chips_Dubbo;
+	case 22: return halo_interface::AchievementToken_Hes_Running_a_Marathon;
+	case 23: return halo_interface::AchievementToken_Why_Am_I_Here;
+	case 24: return halo_interface::AchievementToken_The_return_of_Megg;
+	case 25: return halo_interface::AchievementToken_Flying_Heretic;
+	case 26: return halo_interface::AchievementToken_E_E_E;
+	case 27: return halo_interface::AchievementToken_Sid_Graffiti;
+	case 28: return halo_interface::AchievementToken_Smiling_Face_on_Coagulation;
+	case 29: return halo_interface::AchievementToken_Hippo_2;
+	case 30: return halo_interface::AchievementToken_Decorated_Soldier;
+	case 31: return halo_interface::AchievementToken_Ninja;
+	case 32: return halo_interface::AchievementToken_Flaming_Ninja;
+	case 33: return halo_interface::AchievementToken_Hired_Gun;
+	case 34: return halo_interface::AchievementToken_Like_Peanut_Butter_and_Chocolate;
 	}
 	return achievement_index;
 }
 
 bool player_award_achievement(long player_index, long achievement_index)
 {
-	s_incident_host *engine = static_cast<s_incident_host *>(shell_get_game_engine());
-	if (engine && engine->get_listener())
+	halo_interface::IGameEngineHost *host = shell_get_external_host();
+	if (host && host->GetGameEvents())
 	{
 		player_datum *player = (player_datum *)datum_try_and_get(player_data, player_index);
 		unsigned __int64 xuid;
@@ -465,8 +348,8 @@ bool player_award_achievement(long player_index, long achievement_index)
 		{
 			_ui64tow_s(xuid, incident_user_id, NUMBEROF(incident_user_id), 10);
 			long const host_index = game_incidents_translate_achievement_index(achievement_index);
-			void *session = engine->get_listener()->get_session();
-			engine->get_listener()->award(incident_user_id, session, L"Halo2", host_index);
+			_GUID const *session = host->GetGameEvents()->GetSessionID();
+			host->GetGameEvents()->EventWriteAchievementEarned(incident_user_id, session, L"Halo2", host_index);
 			return true;
 		}
 	}
@@ -475,50 +358,50 @@ bool player_award_achievement(long player_index, long achievement_index)
 
 void cinematic_set_unknown_display_option(bool enabled)
 {
-	s_incident_host *engine = static_cast<s_incident_host *>(shell_get_game_engine());
-	if (engine && engine->get_listener())
+	halo_interface::IGameEngineHost *host = shell_get_external_host();
+	if (host && host->GetGameEvents())
 	{
-		if (!enabled || game_incidents_get_map_id(game_options_get()->scenario_path) != 30)
+		if (!enabled || game_incidents_get_map_id(game_options_get()->scenario_path) != halo_interface::_map_id_halo2_the_armory)
 		{
-			engine->get_listener()->set_display_option(0, enabled);
+			host->GetGameEvents()->SetHudElementVisible((halo_interface::HudScriptElement)0, enabled);
 		}
 	}
 }
 
 void game_state_notify_checkpoint_revert(void)
 {
-	s_incident_host *engine = static_cast<s_incident_host *>(shell_get_game_engine());
-	if (engine && engine->get_listener())
+	halo_interface::IGameEngineHost *host = shell_get_external_host();
+	if (host && host->GetGameEvents())
 	{
-		engine->get_listener()->notify_checkpoint_revert();
+		host->GetGameEvents()->CheckpointRevert();
 	}
 }
 
 void game_incidents_cinematic_end(void)
 {
-	s_incident_host *engine = static_cast<s_incident_host *>(shell_get_game_engine());
-	if (engine && engine->get_listener())
+	halo_interface::IGameEngineHost *host = shell_get_external_host();
+	if (host && host->GetGameEvents())
 	{
-		engine->get_listener()->cinematic_end();
+		host->GetGameEvents()->CinematicStop();
 	}
 }
 
 void h2a2_sub_180cf8190(void)
 {
-	s_incident_host *engine = static_cast<s_incident_host *>(shell_get_game_engine());
-	if (engine && engine->get_listener())
+	halo_interface::IGameEngineHost *host = shell_get_external_host();
+	if (host && host->GetGameEvents())
 	{
-		engine->get_listener()->cinematic_begin();
+		host->GetGameEvents()->CinematicStart();
 		cinematic_set_unknown_display_option(false);
 	}
 }
 
 void h2a2_sub_180cf8210(bool enabled)
 {
-	s_incident_host *engine = static_cast<s_incident_host *>(shell_get_game_engine());
-	if (engine && engine->get_listener())
+	halo_interface::IGameEngineHost *host = shell_get_external_host();
+	if (host && host->GetGameEvents())
 	{
-		engine->get_listener()->cinematic_end();
+		host->GetGameEvents()->CinematicStop();
 		if (enabled)
 		{
 			cinematic_set_unknown_display_option(true);
@@ -531,14 +414,14 @@ bool game_incidents_set_mission_segment(char const *segment);
 
 void main_game_unknown_180cf7fc0(void)
 {
-	s_incident_host *engine = static_cast<s_incident_host *>(shell_get_game_engine());
-	if (engine && engine->get_listener())
+	halo_interface::IGameEngineHost *host = shell_get_external_host();
+	if (host && host->GetGameEvents())
 	{
 		game_campaign_postgame_update();
 		game_incidents_set_mission_segment(NULL);
-		engine->get_listener()->set_postgame_in_progress(true);
+		host->GetGameEvents()->SetPostgameInProgress(true);
 		NETWORK_EVENT(_network_event_level_message, ("h2a2: SetPostgameInProgress"));
-		engine->set_game_state(2);
+		host->GameEngineEvent(halo_interface::GameEngineEvent_CampaignLevelComplete);
 		cinematic_set_unknown_display_option(false);
 	}
 }
@@ -634,7 +517,7 @@ unsigned __int64 game_incidents_get_timestamp(void)
 
 bool game_incidents_player_profile_enabled(long player_index)
 {
-	if (!shell_get_game_engine())
+	if (!shell_get_external_host())
 	{
 		return true;
 	}
@@ -652,19 +535,19 @@ bool game_incidents_player_profile_enabled(long player_index)
 
 void game_incidents_cinematic_begin(void)
 {
-	s_incident_host *engine = static_cast<s_incident_host *>(shell_get_game_engine());
-	if (engine && engine->get_listener())
+	halo_interface::IGameEngineHost *host = shell_get_external_host();
+	if (host && host->GetGameEvents())
 	{
-		engine->get_listener()->cinematic_begin();
+		host->GetGameEvents()->CinematicStart();
 	}
 }
 
 bool h2a2_notify_game_exit(void)
 {
-	s_incident_host *engine = static_cast<s_incident_host *>(shell_get_game_engine());
-	if (engine && engine->get_listener())
+	halo_interface::IGameEngineHost *host = shell_get_external_host();
+	if (host && host->GetGameEvents())
 	{
-		void *session = engine->get_listener()->get_session();
+		_GUID const *session = host->GetGameEvents()->GetSessionID();
 		unsigned __int64 timestamp = game_incidents_get_timestamp();
 		c_data_iterator<player_datum> players;
 		players.begin(player_data);
@@ -674,7 +557,7 @@ bool h2a2_notify_game_exit(void)
 			if (online_get_controller_xuid(players.get_datum()->controller_index, &xuid))
 			{
 				_ui64tow_s(xuid, incident_user_id, NUMBEROF(incident_user_id), 10);
-				engine->get_listener()->game_exit(incident_user_id, session, timestamp);
+				host->GetGameEvents()->EventWriteBroadcastingMatchEnd(incident_user_id, session, timestamp);
 			}
 		}
 		return true;
@@ -682,12 +565,12 @@ bool h2a2_notify_game_exit(void)
 	return false;
 }
 
-bool game_incidents_notify_23(void)
+bool game_incidents_notify_round_end(void)
 {
-	s_incident_host *engine = static_cast<s_incident_host *>(shell_get_game_engine());
-	if (engine && engine->get_listener())
+	halo_interface::IGameEngineHost *host = shell_get_external_host();
+	if (host && host->GetGameEvents())
 	{
-		void *session = engine->get_listener()->get_session();
+		_GUID const *session = host->GetGameEvents()->GetSessionID();
 		unsigned __int64 timestamp = game_incidents_get_timestamp();
 		c_data_iterator<player_datum> players;
 		players.begin(player_data);
@@ -697,7 +580,7 @@ bool game_incidents_notify_23(void)
 			if (online_get_controller_xuid(players.get_datum()->controller_index, &xuid))
 			{
 				_ui64tow_s(xuid, incident_user_id, NUMBEROF(incident_user_id), 10);
-				engine->get_listener()->notify_23(incident_user_id, session, timestamp);
+				host->GetGameEvents()->EventWriteBroadcastingMatchRoundEnd(incident_user_id, session, timestamp);
 			}
 		}
 		return true;
@@ -705,12 +588,12 @@ bool game_incidents_notify_23(void)
 	return false;
 }
 
-bool game_incidents_notify_44(long event_index)
+bool game_incidents_notify_doll_found(long event_index)
 {
-	s_incident_host *engine = static_cast<s_incident_host *>(shell_get_game_engine());
-	if (engine && engine->get_listener())
+	halo_interface::IGameEngineHost *host = shell_get_external_host();
+	if (host && host->GetGameEvents())
 	{
-		void *session = engine->get_listener()->get_session();
+		_GUID const *session = host->GetGameEvents()->GetSessionID();
 		long map_id = game_incidents_get_map_id(game_options_get()->scenario_path);
 		c_data_iterator<player_datum> players;
 		players.begin(player_data);
@@ -720,7 +603,7 @@ bool game_incidents_notify_44(long event_index)
 			if (online_get_controller_xuid(players.get_datum()->controller_index, &xuid))
 			{
 				_ui64tow_s(xuid, incident_user_id, NUMBEROF(incident_user_id), 10);
-				engine->get_listener()->notify_44(incident_user_id, session, map_id);
+				host->GetGameEvents()->EventWriteDollFound(incident_user_id, session, map_id);
 			}
 		}
 		return true;
@@ -730,27 +613,27 @@ bool game_incidents_notify_44(long event_index)
 
 bool mcc_notify_player_spawned(long player_index)
 {
-	s_incident_host *engine = static_cast<s_incident_host *>(shell_get_game_engine());
-	if (engine && engine->get_listener())
+	halo_interface::IGameEngineHost *host = shell_get_external_host();
+	if (host && host->GetGameEvents())
 	{
-		void *session = engine->get_listener()->get_session();
+		_GUID const *session = host->GetGameEvents()->GetSessionID();
 		unsigned __int64 timestamp = game_incidents_get_timestamp();
 		player_datum *player = (player_datum *)datum_try_and_get(player_data, player_index);
 		unsigned __int64 xuid;
 		if (player && online_get_controller_xuid(player->controller_index, &xuid))
 		{
 			_ui64tow_s(xuid, incident_user_id, NUMBEROF(incident_user_id), 10);
-			engine->get_listener()->player_spawned(incident_user_id, session, timestamp);
+			host->GetGameEvents()->EventWriteBroadcastingPlayerSpawn(incident_user_id, session, timestamp);
 			return true;
 		}
 	}
 	return false;
 }
 
-bool game_incidents_notify_35(long player_index)
+bool game_incidents_notify_classic_mode_switched(long player_index)
 {
-	s_incident_host *engine = static_cast<s_incident_host *>(shell_get_game_engine());
-	if (engine && engine->get_listener())
+	halo_interface::IGameEngineHost *host = shell_get_external_host();
+	if (host && host->GetGameEvents())
 	{
 		player_datum *player = (player_datum *)datum_try_and_get(player_data, player_index);
 		unsigned __int64 xuid;
@@ -758,37 +641,37 @@ bool game_incidents_notify_35(long player_index)
 		{
 			_ui64tow_s(xuid, incident_user_id, NUMBEROF(incident_user_id), 10);
 			long map_id = game_incidents_get_map_id(game_options_get()->scenario_path);
-			void *session = engine->get_listener()->get_session();
-			engine->get_listener()->notify_35(incident_user_id, session, map_id);
+			_GUID const *session = host->GetGameEvents()->GetSessionID();
+			host->GetGameEvents()->EventWriteClassicModeSwitched(incident_user_id, session, map_id);
 			return true;
 		}
 	}
 	return false;
 }
 
-bool game_incidents_notify_99(long player_index)
+bool game_incidents_notify_flag_captured(long player_index)
 {
-	s_incident_host *engine = static_cast<s_incident_host *>(shell_get_game_engine());
-	if (engine && engine->get_listener())
+	halo_interface::IGameEngineHost *host = shell_get_external_host();
+	if (host && host->GetGameEvents())
 	{
-		void *session = engine->get_listener()->get_session();
+		_GUID const *session = host->GetGameEvents()->GetSessionID();
 		player_datum *player = (player_datum *)datum_try_and_get(player_data, player_index);
 		unsigned __int64 xuid;
 		if (player && online_get_controller_xuid(player->controller_index, &xuid))
 		{
 			long map_id = game_incidents_get_map_id(game_options_get()->scenario_path);
 			_ui64tow_s(xuid, incident_user_id, NUMBEROF(incident_user_id), 10);
-			engine->get_listener()->notify_99(incident_user_id, session, L"Halo2", map_id, 0);
+			host->GetGameEvents()->EventWriteRealtimeFlagCaptured(incident_user_id, session, L"Halo2", map_id, 0);
 			return true;
 		}
 	}
 	return false;
 }
 
-bool game_incidents_notify_115(long player_index, long event_index)
+bool game_incidents_notify_terminal_found(long player_index, long event_index)
 {
-	s_incident_host *engine = static_cast<s_incident_host *>(shell_get_game_engine());
-	if (engine && engine->get_listener())
+	halo_interface::IGameEngineHost *host = shell_get_external_host();
+	if (host && host->GetGameEvents())
 	{
 		player_datum *player = (player_datum *)datum_try_and_get(player_data, player_index);
 		unsigned __int64 xuid;
@@ -796,8 +679,8 @@ bool game_incidents_notify_115(long player_index, long event_index)
 		{
 			_ui64tow_s(xuid, incident_user_id, NUMBEROF(incident_user_id), 10);
 			long map_id = game_incidents_get_map_id(game_options_get()->scenario_path);
-			void *session = engine->get_listener()->get_session();
-			engine->get_listener()->notify_115(incident_user_id, session, map_id);
+			_GUID const *session = host->GetGameEvents()->GetSessionID();
+			host->GetGameEvents()->EventWriteTerminalFound(incident_user_id, session, map_id);
 			return true;
 		}
 	}
@@ -806,14 +689,14 @@ bool game_incidents_notify_115(long player_index, long event_index)
 
 bool game_incidents_notify_round_start(void)
 {
-	s_incident_host *engine = static_cast<s_incident_host *>(shell_get_game_engine());
-	if (engine && engine->get_listener())
+	halo_interface::IGameEngineHost *host = shell_get_external_host();
+	if (host && host->GetGameEvents())
 	{
-		void *session = engine->get_listener()->get_session();
+		_GUID const *session = host->GetGameEvents()->GetSessionID();
 		unsigned __int64 timestamp = game_incidents_get_timestamp();
 		long round_index = current_game_engine() ? game_engine_globals->round_index : 0;
 		long map_id = game_incidents_get_map_id(game_options_get()->scenario_path);
-		long game_type = game_incidents_get_game_type();
+		long game_type = game_incidents_get_game_category_index();
 
 		c_data_iterator<player_datum> players;
 		players.begin(player_data);
@@ -825,9 +708,9 @@ bool game_incidents_notify_round_start(void)
 				_ui64tow_s(xuid, incident_user_id, NUMBEROF(incident_user_id), 10);
 				if (round_index == 0)
 				{
-					engine->get_listener()->match_start(incident_user_id, session, timestamp, map_id, game_type, NULL);
+					host->GetGameEvents()->EventWriteBroadcastingMatchStart(incident_user_id, session, timestamp, map_id, game_type, NULL);
 				}
-				engine->get_listener()->round_start(incident_user_id, session, timestamp, round_index);
+				host->GetGameEvents()->EventWriteBroadcastingMatchRoundStart(incident_user_id, session, timestamp, round_index);
 			}
 		}
 		return true;
@@ -836,113 +719,113 @@ bool game_incidents_notify_round_start(void)
 }
 
 // Convert the original game's medal index to the id expected by the host.
-long game_incidents_translate_medal(e_game_results_medal medal)
+halo_interface::e_game_medal game_incidents_translate_medal(e_game_results_medal medal)
 {
 	switch ((long)medal)
 	{
-	case 0: return 62;
-	case 1: return 224;
-	case 2: return 162;
-	case 3: return 140;
-	case 4: return 142;
-	case 5: return 134;
-	case 6: return 136;
-	case 7: return 135;
-	case 8: return 189;
-	case 9: return 173;
-	case 10: return 231;
-	case 11: return 266;
-	case 12: return 212;
-	case 13: return 156;
-	case 14: return 29;
-	case 15: return 105;
-	case 16: return 114;
-	case 17: return 233;
-	case 18: return 78;
-	case 19: return 86;
-	case 20: return 84;
-	case 21: return 33;
-	case 22: return 38;
-	case 23: return 141;
-	case 24: return 139;
-	case 25: return 137;
-	case 26: return 127;
-	case 27: return 210;
-	case 28: return 197;
-	case 29: return 199;
-	case 30: return 159;
-	case 31: return 220;
-	case 32: return 206;
-	case 33: return 213;
-	case 34: return 236;
-	case 35: return 205;
-	case 36: return 69;
-	case 37: return 44;
-	case 38: return 216;
-	case 39: return 130;
-	case 40: return 138;
-	case 41: return 239;
-	case 42: return 77;
-	case 43: return 108;
-	case 44: return 16;
-	case 45: return 132;
-	case 46: return 128;
-	case 47: return 120;
-	case 48: return 150;
-	case 49: return 124;
-	case 50: return 157;
-	case 51: return 241;
-	case 52: return 112;
-	case 53: return 167;
-	case 54: return 55;
-	case 55: return 129;
-	case 56: return 111;
-	case 57: return 123;
-	case 58: return 229;
-	case 59: return 187;
-	case 60: return 98;
-	case 61: return 219;
-	case 63: return 43;
-	case 64: return 228;
-	case 65: return 217;
-	case 66: return 235;
-	case 67: return 119;
-	case 68: return 104;
-	case 69: return 169;
-	case 70: return 180;
-	case 71: return 184;
-	case 72: return 9;
-	case 73: return 171;
-	case 74: return 54;
-	case 75: return 208;
-	case 76: return 8;
-	case 77: return 232;
-	case 78: return 85;
-	case 79: return 79;
-	case 80: return 117;
-	case 81: return 234;
-	case 82: return 73;
-	case 83: return 116;
-	case 84: return 118;
-	case 85: return 14;
-	case 86: return 15;
-	case 87: return 17;
-	case 88: return 13;
-	case 89: return 155;
-	case 90: return 10;
-	case 91: return 75;
-	case 92: return 35;
-	case 93: return 60;
-	case 94: return 48;
-	case 95: return 221;
-	case 96: return 225;
-	case 97: return 151;
-	case 98: return 74;
-	case 99: return 223;
-	case 100: return 83;
-	case 101: return 207;
-	case 102: return 238;
-	default: return NONE;
+	case 0: return halo_interface::medal_double_kill;
+	case 1: return halo_interface::medal_triple_of_each_kill;
+	case 2: return halo_interface::medal_overkill;
+	case 3: return halo_interface::medal_killtacular;
+	case 4: return halo_interface::medal_killtrocity;
+	case 5: return halo_interface::medal_killimanjaro;
+	case 6: return halo_interface::medal_killing_spree;
+	case 7: return halo_interface::medal_killing_frenzy;
+	case 8: return halo_interface::medal_running_riot;
+	case 9: return halo_interface::medal_rampage;
+	case 10: return halo_interface::medal_untouchable_row_wit_untouchable;
+	case 11: return halo_interface::medal_campaign_grenade_stick;
+	case 12: return halo_interface::medal_splatter_with_a__splatter;
+	case 13: return halo_interface::medal_melee_kill;
+	case 14: return halo_interface::medal_beat_down;
+	case 15: return halo_interface::medal_grenade_stick;
+	case 16: return halo_interface::medal_hijack;
+	case 17: return halo_interface::medal_vehicle_killing_destroyed;
+	case 18: return halo_interface::medal_flag_carrier_kill;
+	case 19: return halo_interface::medal_flag_taken;
+	case 20: return halo_interface::medal_flag_returned;
+	case 21: return halo_interface::medal_bomb_carrier_kill;
+	case 22: return halo_interface::medal_bomb_planted;
+	case 23: return halo_interface::medal_killtastrophe;
+	case 24: return halo_interface::medal_killpocalypse;
+	case 25: return halo_interface::medal_killionaire;
+	case 26: return halo_interface::medal_invincible;
+	case 27: return halo_interface::medal_sniper_rifle_w_spree;
+	case 28: return halo_interface::medal_sharpshooter_rifle_w_sharpshooter;
+	case 29: return halo_interface::medal_shotgun_shotgun_spree;
+	case 30: return halo_interface::medal_open_season;
+	case 31: return halo_interface::medal_sword_sword_w_spree;
+	case 32: return halo_interface::medal_slice_sword_w_dice;
+	case 33: return halo_interface::medal_splatter_row_wit_spree;
+	case 34: return halo_interface::medal_vehicle_row_wit_manslaughter;
+	case 35: return halo_interface::medal_skyjack;
+	case 36: return halo_interface::medal_extermination;
+	case 37: return halo_interface::medal_bulltrue;
+	case 38: return halo_interface::medal_steaktacular;
+	case 39: return halo_interface::medal_kill_from_the_grave;
+	case 40: return halo_interface::medal_killjoy;
+	case 41: return halo_interface::medal_wheelman_kill_an_wheelman;
+	case 42: return halo_interface::medal_flag_captured;
+	case 43: return halo_interface::medal_hail_to_the_king;
+	case 44: return halo_interface::medal_ball_kill;
+	case 45: return halo_interface::medal_killed_juggernaut;
+	case 46: return halo_interface::medal_juggernaut_spree;
+	case 47: return halo_interface::medal_immovable_object;
+	case 48: return halo_interface::medal_last_man_standing;
+	case 49: return halo_interface::medal_infection_spree;
+	case 50: return halo_interface::medal_mmmm_brains;
+	case 51: return halo_interface::medal_zombie_killing_spree;
+	case 52: return halo_interface::medal_hells_janitor;
+	case 53: return halo_interface::medal_perfection;
+	case 54: return halo_interface::medal_comeback_kill;
+	case 55: return halo_interface::medal_kill;
+	case 56: return halo_interface::medal_headshot;
+	case 57: return halo_interface::medal_inconceivable;
+	case 58: return halo_interface::medal_unfriggenbelievable_row_wit_unfriggenbelievable;
+	case 59: return halo_interface::medal_rocket_kill;
+	case 60: return halo_interface::medal_fuel_rod_cannon_kill;
+	case 61: return halo_interface::medal_sword_kill;
+	case 63: return halo_interface::medal_brute_shot_kill;
+	case 64: return halo_interface::medal_turret_with_a__kill;
+	case 65: return halo_interface::medal_supercombine_using_a_supercombine;
+	case 66: return halo_interface::medal_vehicle_a_vehic_kill;
+	case 67: return halo_interface::medal_i_see_you;
+	case 68: return halo_interface::medal_grenade_kill;
+	case 69: return halo_interface::medal_plasma_kill;
+	case 70: return halo_interface::medal_reload_this;
+	case 71: return halo_interface::medal_revenge;
+	case 72: return halo_interface::medal_avenger;
+	case 73: return halo_interface::medal_protector;
+	case 74: return halo_interface::medal_close_call;
+	case 75: return halo_interface::medal_snapshot;
+	case 76: return halo_interface::medal_assist;
+	case 77: return halo_interface::medal_vehicle_destroy_assist;
+	case 78: return halo_interface::medal_flag_runner;
+	case 79: return halo_interface::medal_flag_champion;
+	case 80: return halo_interface::medal_hill_dominance;
+	case 81: return halo_interface::medal_vehicle_dominance;
+	case 82: return halo_interface::medal_first_poiint;
+	case 83: return halo_interface::medal_hill_defense;
+	case 84: return halo_interface::medal_hill_offense;
+	case 85: return halo_interface::medal_ball_holder;
+	case 86: return halo_interface::medal_ball_keeper;
+	case 87: return halo_interface::medal_ball_master;
+	case 88: return halo_interface::medal_ball_hog;
+	case 89: return halo_interface::medal_magic_hands;
+	case 90: return halo_interface::medal_ball_carrier_kill;
+	case 91: return halo_interface::medal_first_touch;
+	case 92: return halo_interface::medal_bomb_defused;
+	case 93: return halo_interface::medal_disarmed;
+	case 94: return halo_interface::medal_captured_territory;
+	case 95: return halo_interface::medal_territorial_a_terri_territorial;
+	case 96: return halo_interface::medal_triumverate;
+	case 97: return halo_interface::medal_last_strike;
+	case 98: return halo_interface::medal_first_strike;
+	case 99: return halo_interface::medal_triple_double;
+	case 100: return halo_interface::medal_flag_kill;
+	case 101: return halo_interface::medal_smooth_with_th_moves;
+	case 102: return halo_interface::medal_visiting;
+	default: return (halo_interface::e_game_medal)NONE;
 	}
 }
 
@@ -950,19 +833,19 @@ static __forceinline long game_incidents_get_game_mode(void)
 {
 	switch (game_options_get()->game_mode)
 	{
-	case _game_mode_campaign: return 1;
-	case _game_mode_multiplayer: return 3;
-	case _game_mode_ui_shell: return 4;
-	default: return 0;
+	case _game_mode_campaign: return halo_interface::_game_mode_campaign;
+	case _game_mode_multiplayer: return halo_interface::_game_mode_multiplayer;
+	case _game_mode_ui_shell: return halo_interface::_game_mode_ui_shell;
+	default: return halo_interface::_game_mode_none;
 	}
 }
 
 bool game_incidents_notify_medal(long player_index, e_game_results_medal medal)
 {
-	s_incident_host *engine = static_cast<s_incident_host *>(shell_get_game_engine());
-	if (engine && engine->get_listener())
+	halo_interface::IGameEngineHost *host = shell_get_external_host();
+	if (host && host->GetGameEvents())
 	{
-		void *session = engine->get_listener()->get_session();
+		_GUID const *session = host->GetGameEvents()->GetSessionID();
 		unsigned __int64 timestamp = game_incidents_get_timestamp();
 		player_datum *player = (player_datum *)datum_try_and_get(player_data, player_index);
 		unsigned __int64 xuid;
@@ -970,11 +853,11 @@ bool game_incidents_notify_medal(long player_index, e_game_results_medal medal)
 		{
 			_ui64tow_s(xuid, incident_user_id, NUMBEROF(incident_user_id), 10);
 			long map_id = game_incidents_get_map_id(game_options_get()->scenario_path);
-			long game_type = game_incidents_get_game_type();
+			long game_type = game_incidents_get_game_category_index();
 			long game_mode = game_incidents_get_game_mode();
 			long host_medal = game_incidents_translate_medal(medal);
-			engine->get_listener()->medal(incident_user_id, session, timestamp, host_medal);
-			engine->get_listener()->medal_detail(incident_user_id, session, L"Halo2", map_id, game_type, game_mode, 0, host_medal, 1);
+			host->GetGameEvents()->EventWriteBroadcastingMedal(incident_user_id, session, timestamp, host_medal);
+			host->GetGameEvents()->EventWriteRealtimeMedal(incident_user_id, session, L"Halo2", map_id, game_type, game_mode, 0, host_medal, 1);
 			return true;
 		}
 	}
@@ -1069,15 +952,6 @@ int swprintf_s(wchar_t (&buffer)[k_buffer_count], wchar_t const *format, ...)
 extern long g_simulated_controller_index;
 
 bool user_interface_process_one_event(s_event_record *event);
-
-namespace halo_interface
-{
-	enum
-	{
-		_campaign_metagame_bucket_type_brute = 0,
-		_campaign_metagame_bucket_type_none = NONE
-	};
-}
 
 void game_incidents_track_boss_attacker(long player_index, long object_index, byte flag)
 {
@@ -1234,15 +1108,15 @@ long game_incidents_get_team_stat(long team_index, bool total_score)
 	return 0;
 }
 
-bool game_incidents_get_display_option_0(void)
+bool game_incidents_get_postgame_in_progress(void)
 {
-	s_incident_host *engine = static_cast<s_incident_host *>(shell_get_game_engine());
-	if (!engine || !engine->get_listener())
+	halo_interface::IGameEngineHost *host = shell_get_external_host();
+	if (!host || !host->GetGameEvents())
 	{
 		return false;
 	}
-	bool result = engine->get_listener()->get_display_option_0();
-	if (result && game_globals_unknown_180c84f60() && game_incidents_get_map_id(game_options_get()->scenario_path) == 30)
+	bool result = host->GetGameEvents()->GetPostgameInProgress();
+	if (result && game_globals_unknown_180c84f60() && game_incidents_get_map_id(game_options_get()->scenario_path) == halo_interface::_map_id_halo2_the_armory)
 	{
 		result = false;
 	}
@@ -1281,17 +1155,17 @@ static inline long game_incidents_get_damage_flags(s_incident_damage_info const 
 	case 23:
 	case 24:
 	case 26:
-		return modifier == 2 ? 4 : 0x40;
+		return modifier == 2 ? halo_interface::_incident_special_kill_type_assassination : halo_interface::_incident_special_kill_type_melee;
 	default:
 		if (type == 2 || modifier == 3)
 		{
-			return 0x80;
+			return halo_interface::_incident_special_kill_type_collision;
 		}
 		if (type == 22 && modifier == 2)
 		{
-			return 2;
+			return halo_interface::_incident_special_kill_type_grenade_stick;
 		}
-		return modifier == 1 ? 1 : 0;
+		return modifier == 1 ? halo_interface::_incident_special_kill_type_headshot : 0;
 	}
 }
 
@@ -1300,15 +1174,15 @@ static inline long game_incidents_get_simple_damage_flags(s_incident_damage_info
 	byte const modifier = info.get_modifier();
 	if (modifier == 3)
 	{
-		return 0x40;
+		return halo_interface::_incident_special_kill_type_melee;
 	}
-	return modifier != 2 ? 0 : 0x80;
+	return modifier != 2 ? 0 : halo_interface::_incident_special_kill_type_collision;
 }
 
-bool game_incidents_notify_02(long player_index, long victim_player_index, byte damage_info)
+bool game_incidents_notify_assist(long player_index, long victim_player_index, byte damage_info)
 {
-	s_incident_host *engine = static_cast<s_incident_host *>(shell_get_game_engine());
-	if (engine && engine->get_listener())
+	halo_interface::IGameEngineHost *host = shell_get_external_host();
+	if (host && host->GetGameEvents())
 	{
 		player_datum *player = (player_datum *)datum_try_and_get(player_data, player_index);
 		unsigned __int64 xuid;
@@ -1316,14 +1190,14 @@ bool game_incidents_notify_02(long player_index, long victim_player_index, byte 
 		{
 			_ui64tow_s(xuid, incident_user_id, NUMBEROF(incident_user_id), 10);
 			wchar_t const *user = incident_user_id;
-			void *session = engine->get_listener()->get_session();
+			_GUID const *session = host->GetGameEvents()->GetSessionID();
 			long map_id = game_incidents_get_map_id(game_options_get()->scenario_path);
 			byte difficulty = *(byte const *)((byte const *)game_options_get() + 0x2be);
 			long game_mode = game_incidents_get_game_mode();
 			s_incident_damage_info info(damage_info);
-			long weapon_id = game_incidents_translate_index(info.get_type());
+			long weapon_id = game_incidents_translate_damage_reporting_type(info.get_type());
 			long flags = game_incidents_get_damage_flags(info);
-			long game_type = game_incidents_get_game_type();
+			long game_type = game_incidents_get_game_category_index();
 			long killer_type = NONE;
 			long victim_type = NONE;
 			if (game_is_campaign())
@@ -1331,31 +1205,31 @@ bool game_incidents_notify_02(long player_index, long victim_player_index, byte 
 				killer_type = 5;
 				victim_type = 2;
 			}
-			engine->get_listener()->notify_02(user, map_id, session, L"", game_mode, (char)difficulty, session, game_incidents_player_is_elite(player_index), weapon_id, killer_type, flags, 0.0f, 0.0f, 0.0f, 0, L"Halo2", map_id, victim_type, game_type, 0);
+			host->GetGameEvents()->EventWriteAssist(user, map_id, session, L"", game_mode, (char)difficulty, session, game_incidents_player_is_elite(player_index), weapon_id, killer_type, flags, 0.0f, 0.0f, 0.0f, 0, L"Halo2", map_id, victim_type, game_type, 0);
 			return true;
 		}
 	}
 	return false;
 }
 
-bool game_incidents_notify_05(long player_index, long unused, byte damage_info, long victim_object_index)
+bool game_incidents_notify_betrayal(long player_index, long unused, byte damage_info, long victim_object_index)
 {
-	s_incident_host *engine = static_cast<s_incident_host *>(shell_get_game_engine());
-	if (engine && engine->get_listener())
+	halo_interface::IGameEngineHost *host = shell_get_external_host();
+	if (host && host->GetGameEvents())
 	{
 		player_datum *player = (player_datum *)datum_try_and_get(player_data, player_index);
 		unsigned __int64 xuid;
 		if (player && online_get_controller_xuid(player->controller_index, &xuid))
 		{
 			_ui64tow_s(xuid, incident_user_id, NUMBEROF(incident_user_id), 10);
-			void *session = engine->get_listener()->get_session();
+			_GUID const *session = host->GetGameEvents()->GetSessionID();
 			long map_id = game_incidents_get_map_id(game_options_get()->scenario_path);
 			byte difficulty = *(byte const *)((byte const *)game_options_get() + 0x2be);
 			long game_mode = game_incidents_get_game_mode();
 			s_incident_damage_info info(damage_info);
-			long weapon_id = game_incidents_translate_index(info.get_type());
+			long weapon_id = game_incidents_translate_damage_reporting_type(info.get_type());
 			long flags = game_incidents_get_simple_damage_flags(info);
-			long game_type = game_incidents_get_game_type();
+			long game_type = game_incidents_get_game_category_index();
 			long killer_type = NONE;
 			long victim_type = NONE;
 			if (game_is_campaign())
@@ -1372,36 +1246,36 @@ bool game_incidents_notify_05(long player_index, long unused, byte damage_info, 
 					victim_type = bucket->class_type;
 				}
 			}
-			engine->get_listener()->notify_05(incident_user_id, map_id, session, L"", game_mode, (char)difficulty, session, game_incidents_player_is_elite(player_index), weapon_id, killer_type, flags, 0.0f, 0.0f, 0.0f, 0, L"Halo2", map_id, victim_type, game_type, 0);
+			host->GetGameEvents()->EventWriteBetrayal(incident_user_id, map_id, session, L"", game_mode, (char)difficulty, session, game_incidents_player_is_elite(player_index), weapon_id, killer_type, flags, 0.0f, 0.0f, 0.0f, 0, L"Halo2", map_id, victim_type, game_type, 0);
 			return true;
 		}
 	}
 	return false;
 }
 
-bool game_incidents_notify_assists(long player_index)
+bool game_incidents_broadcast_assist(long player_index)
 {
-	s_incident_host *engine = static_cast<s_incident_host *>(shell_get_game_engine());
-	if (engine && engine->get_listener())
+	halo_interface::IGameEngineHost *host = shell_get_external_host();
+	if (host && host->GetGameEvents())
 	{
 		player_datum *player = (player_datum *)datum_try_and_get(player_data, player_index);
 		unsigned __int64 xuid;
 		if (player && online_get_controller_xuid(player->controller_index, &xuid))
 		{
 			_ui64tow_s(xuid, incident_user_id, NUMBEROF(incident_user_id), 10);
-			void *session = engine->get_listener()->get_session();
+			_GUID const *session = host->GetGameEvents()->GetSessionID();
 			unsigned __int64 timestamp = game_incidents_get_timestamp();
-			engine->get_listener()->notify_18(incident_user_id, session, timestamp, game_engine_get_player_assists(player_index));
+			host->GetGameEvents()->EventWriteBroadcastingAssist(incident_user_id, session, timestamp, game_engine_get_player_assists(player_index));
 			return true;
 		}
 	}
 	return false;
 }
 
-bool game_incidents_notify_deaths(long killer_player_index, long victim_player_index, byte damage_info)
+bool game_incidents_broadcast_death(long killer_player_index, long victim_player_index, byte damage_info)
 {
-	s_incident_host *engine = static_cast<s_incident_host *>(shell_get_game_engine());
-	if (!engine || !engine->get_listener())
+	halo_interface::IGameEngineHost *host = shell_get_external_host();
+	if (!host || !host->GetGameEvents())
 	{
 		return false;
 	}
@@ -1418,23 +1292,23 @@ bool game_incidents_notify_deaths(long killer_player_index, long victim_player_i
 	}
 	_ui64tow_s(xuid, incident_user_id, NUMBEROF(incident_user_id), 10);
 	wchar_t const *user = incident_user_id;
-	void *session = engine->get_listener()->get_session();
+	_GUID const *session = host->GetGameEvents()->GetSessionID();
 	long victim_team = game_incidents_get_team_index(victim->configuration.team_index);
 	long killer_team = game_incidents_get_team_index(killer->configuration.team_index);
 	s_incident_damage_info info(damage_info);
-	long weapon_id = game_incidents_translate_index(info.get_type());
+	long weapon_id = game_incidents_translate_damage_reporting_type(info.get_type());
 	long flags = game_incidents_get_simple_damage_flags(info);
 	wchar_t killer_buf[32] = { 0 };
 	swprintf_s(killer_buf, L"%I64d", *(unsigned __int64 *)&killer->player_identifier);
 	unsigned __int64 timestamp = game_incidents_get_timestamp();
-	engine->get_listener()->notify_19(user, session, timestamp, user, victim_team, killer_buf, killer_team, L"", weapon_id, 0, 0, flags, game_engine_get_player_deaths(killer_player_index));
+	host->GetGameEvents()->EventWriteBroadcastingDeath(user, session, timestamp, user, victim_team, killer_buf, killer_team, L"", weapon_id, 0, 0, flags, game_engine_get_player_deaths(killer_player_index));
 	return true;
 }
 
-bool game_incidents_notify_kills(long killer_player_index, long victim_player_index, byte damage_info)
+bool game_incidents_broadcast_kill(long killer_player_index, long victim_player_index, byte damage_info)
 {
-	s_incident_host *engine = static_cast<s_incident_host *>(shell_get_game_engine());
-	if (!engine || !engine->get_listener())
+	halo_interface::IGameEngineHost *host = shell_get_external_host();
+	if (!host || !host->GetGameEvents())
 	{
 		return false;
 	}
@@ -1451,23 +1325,23 @@ bool game_incidents_notify_kills(long killer_player_index, long victim_player_in
 	}
 	_ui64tow_s(xuid, incident_user_id, NUMBEROF(incident_user_id), 10);
 	wchar_t const *user = incident_user_id;
-	void *session = engine->get_listener()->get_session();
+	_GUID const *session = host->GetGameEvents()->GetSessionID();
 	long victim_team = game_incidents_get_team_index(victim->configuration.team_index);
 	long killer_team = game_incidents_get_team_index(killer->configuration.team_index);
 	s_incident_damage_info info(damage_info);
-	long weapon_id = game_incidents_translate_index(info.get_type());
+	long weapon_id = game_incidents_translate_damage_reporting_type(info.get_type());
 	long flags = game_incidents_get_damage_flags(info);
 	wchar_t victim_buf[32] = { 0 };
 	swprintf_s(victim_buf, L"%I64d", *(unsigned __int64 *)&victim->player_identifier);
 	unsigned __int64 timestamp = game_incidents_get_timestamp();
-	engine->get_listener()->notify_21(user, session, timestamp, victim_buf, victim_team, user, killer_team, L"", weapon_id, 0, 0, flags, game_engine_get_player_kills(killer_player_index));
+	host->GetGameEvents()->EventWriteBroadcastingKill(user, session, timestamp, victim_buf, victim_team, user, killer_team, L"", weapon_id, 0, 0, flags, game_engine_get_player_kills(killer_player_index));
 	return true;
 }
 
-bool game_incidents_notify_43(long killer_object_index, long victim_object_index, long player_index, byte damage_info)
+bool game_incidents_notify_death(long killer_object_index, long victim_object_index, long player_index, byte damage_info)
 {
-	s_incident_host *engine = static_cast<s_incident_host *>(shell_get_game_engine());
-	if (!engine || !engine->get_listener())
+	halo_interface::IGameEngineHost *host = shell_get_external_host();
+	if (!host || !host->GetGameEvents())
 	{
 		return false;
 	}
@@ -1478,14 +1352,14 @@ bool game_incidents_notify_43(long killer_object_index, long victim_object_index
 		return false;
 	}
 	_ui64tow_s(xuid, incident_user_id, NUMBEROF(incident_user_id), 10);
-	void *session = engine->get_listener()->get_session();
+	_GUID const *session = host->GetGameEvents()->GetSessionID();
 	long map_id = game_incidents_get_map_id(game_options_get()->scenario_path);
 	byte difficulty = *(byte const *)((byte const *)game_options_get() + 0x2be);
 	long game_mode = game_incidents_get_game_mode();
 	s_incident_damage_info info(damage_info);
-	long weapon_id = game_incidents_translate_index(info.get_type());
+	long weapon_id = game_incidents_translate_damage_reporting_type(info.get_type());
 	long flags = game_incidents_get_damage_flags(info);
-	long game_type = game_incidents_get_game_type();
+	long game_type = game_incidents_get_game_category_index();
 	long killer_type = 8;
 	long victim_type = NONE;
 	if (game_is_campaign())
@@ -1515,7 +1389,7 @@ bool game_incidents_notify_43(long killer_object_index, long victim_object_index
 	{
 		object_get_origin(player->unit_index, &origin);
 	}
-	engine->get_listener()->notify_43(incident_user_id, map_id, session, L"", game_mode, (char)difficulty, session, game_incidents_player_is_elite(player_index), 0, killer_type, flags, origin.x, origin.y, origin.z, weapon_id, L"Halo2", map_id, victim_type, game_type, 0, 0);
+	host->GetGameEvents()->EventWriteDeath(incident_user_id, map_id, session, L"", game_mode, (char)difficulty, session, game_incidents_player_is_elite(player_index), 0, killer_type, flags, origin.x, origin.y, origin.z, weapon_id, L"Halo2", map_id, victim_type, game_type, 0, 0);
 	return true;
 }
 
@@ -1528,8 +1402,8 @@ static inline bool game_incidents_is_needler_super_detonation(long damage_effect
 
 bool game_incidents_report_damage_kill_internal(long player_index, long victim_object_index, byte damage_info, long damage_effect_tag_index, bool suppress_flags)
 {
-	s_incident_host *engine = static_cast<s_incident_host *>(shell_get_game_engine());
-	if (!engine || !engine->get_listener())
+	halo_interface::IGameEngineHost *host = shell_get_external_host();
+	if (!host || !host->GetGameEvents())
 	{
 		return false;
 	}
@@ -1550,7 +1424,7 @@ bool game_incidents_report_damage_kill_internal(long player_index, long victim_o
 	long game_mode = game_incidents_get_game_mode();
 	byte difficulty = *(byte const *)((byte const *)game_options_get() + 0x2be);
 	byte const type = damage_info & 0x3f;
-	long weapon_id = game_incidents_translate_index(type);
+	long weapon_id = game_incidents_translate_damage_reporting_type(type);
 	long flags = game_incidents_get_damage_flags(damage_info);
 	if (game_is_campaign())
 	{
@@ -1621,15 +1495,15 @@ bool game_incidents_report_damage_kill_internal(long player_index, long victim_o
 			object_get_origin(victim_player->unit_index, &origin);
 		}
 	}
-	long game_type = game_incidents_get_game_type();
-	void *session = engine->get_listener()->get_session();
-	engine->get_listener()->notify_47(user, map_id, session, L"", game_mode, (char)difficulty, session, game_incidents_player_is_elite(player_index), weapon_id, killer_type, effective_flags, origin.x, origin.y, origin.z, 0, L"Halo2", map_id, victim_type, game_type, 0, 0);
+	long game_type = game_incidents_get_game_category_index();
+	_GUID const *session = host->GetGameEvents()->GetSessionID();
+	host->GetGameEvents()->EventWriteEnemyDefeated(user, map_id, session, L"", game_mode, (char)difficulty, session, game_incidents_player_is_elite(player_index), weapon_id, killer_type, effective_flags, origin.x, origin.y, origin.z, 0, L"Halo2", map_id, victim_type, game_type, 0, 0);
 	return true;
 }
 
 bool game_incidents_report_damage_kill(long player_index, long attacker_unit_index, long victim_unit_index, byte damage_info, long damage_effect_tag_index)
 {
-	if (!shell_get_game_engine())
+	if (!shell_get_external_host())
 	{
 		return false;
 	}
@@ -1670,8 +1544,8 @@ bool game_incidents_report_damage_kill(long player_index, long attacker_unit_ind
 
 void game_incidents_notify_load_completed(void)
 {
-	s_incident_host *engine = static_cast<s_incident_host *>(shell_get_game_engine());
-	if (!engine)
+	halo_interface::IGameEngineHost *host = shell_get_external_host();
+	if (!host)
 	{
 		shell_unknown_18061b4c0();
 		return;
@@ -1684,25 +1558,25 @@ void game_incidents_notify_load_completed(void)
 	NETWORK_EVENT(_network_event_level_message, ("h2a2: GameEngineEvent_LoadCompleted"));
 	if (game_is_campaign())
 	{
-		engine->set_game_state(1);
+		host->GameEngineEvent(halo_interface::GameEngineEvent_LoadCompleted);
 	}
 	else
 	{
-		engine->set_game_state(7);
+		host->GameEngineEvent(halo_interface::GameEngineEvent_MultiplayerLoadCompleted);
 		main_set_load_complete_pending(true);
 	}
 	sound_set_active(true);
 	shell_unknown_18061b4c0();
-	if (game_globals_unknown_180c84f60() && game_incidents_get_map_id(game_options_get()->scenario_path) == 30)
+	if (game_globals_unknown_180c84f60() && game_incidents_get_map_id(game_options_get()->scenario_path) == halo_interface::_map_id_halo2_the_armory)
 	{
-		s_incident_host *e = static_cast<s_incident_host *>(shell_get_game_engine());
-		if (e && e->get_listener())
+		halo_interface::IGameEngineHost *game_engine_host = shell_get_external_host();
+		if (game_engine_host && game_engine_host->GetGameEvents())
 		{
-			e->get_listener()->set_display_option(0, false);
+			game_engine_host->GetGameEvents()->SetHudElementVisible((halo_interface::HudScriptElement)0, false);
 		}
 	}
-	s_shell_launch_parameters const *parameters = shell_get_launch_parameters();
-	if (parameters && parameters->unknown0C == 1)
+	halo_interface::s_game_options const *parameters = shell_get_launch_parameters();
+	if (parameters && parameters->game_mode == halo_interface::_game_mode_campaign)
 	{
 		main_save_map_unknown_set(true);
 		main_save_map();
@@ -1711,19 +1585,19 @@ void game_incidents_notify_load_completed(void)
 
 void game_incidents_notify_load_started(void)
 {
-	s_incident_host *engine = static_cast<s_incident_host *>(shell_get_game_engine());
-	if (engine && !g_game_incidents_loading)
+	halo_interface::IGameEngineHost *host = shell_get_external_host();
+	if (host && !g_game_incidents_loading)
 	{
 		NETWORK_EVENT(_network_event_level_message, ("h2a2: GameEngineEvent_LoadStarted"));
 		shell_unknown_18061b3d0();
 		g_game_incidents_loading = true;
 		if (game_engine_is_special_variant())
 		{
-			engine->set_game_state(13);
+			host->GameEngineEvent(halo_interface::GameEngineEvent_PreGameLoadStarted);
 		}
 		else
 		{
-			engine->set_game_state(0);
+			host->GameEngineEvent(halo_interface::GameEngineEvent_LoadStarted);
 		}
 		sound_set_active(false);
 		sound_manager_prepare_for_tag_reload();
@@ -1732,10 +1606,10 @@ void game_incidents_notify_load_started(void)
 
 bool game_incident_vehicle_travel(long player_index, long vehicle_object_index, long time_seconds, real distance)
 {
-	s_incident_host *engine = static_cast<s_incident_host *>(shell_get_game_engine());
-	if (engine && engine->get_listener())
+	halo_interface::IGameEngineHost *host = shell_get_external_host();
+	if (host && host->GetGameEvents())
 	{
-		void *session = engine->get_listener()->get_session();
+		_GUID const *session = host->GetGameEvents()->GetSessionID();
 		player_datum *player = (player_datum *)datum_try_and_get(player_data, player_index);
 		unsigned __int64 xuid;
 		if (player && online_get_controller_xuid(player->controller_index, &xuid))
@@ -1756,7 +1630,7 @@ bool game_incident_vehicle_travel(long player_index, long vehicle_object_index, 
 				long time_ms = time_seconds >= 0 ? time_seconds * 1000 : time_seconds;
 				long dist_int = time_ms >= 0 ? (long)distance : NONE;
 				_ui64tow_s(xuid, incident_user_id, NUMBEROF(incident_user_id), 10);
-				engine->get_listener()->vehicle_travel(incident_user_id, session, L"Halo2", map_id, 0, vehicle_type, time_ms, dist_int);
+				host->GetGameEvents()->EventWriteRealtimePilotedVehicle(incident_user_id, session, L"Halo2", map_id, 0, vehicle_type, time_ms, dist_int);
 				return true;
 			}
 		}
@@ -1766,10 +1640,10 @@ bool game_incident_vehicle_travel(long player_index, long vehicle_object_index, 
 
 bool game_incidents_update_statistics(void)
 {
-	s_incident_host *engine = static_cast<s_incident_host *>(shell_get_game_engine());
-	if (engine && engine->get_listener())
+	halo_interface::IGameEngineHost *host = shell_get_external_host();
+	if (host && host->GetGameEvents())
 	{
-		void *session = engine->get_listener()->get_session();
+		_GUID const *session = host->GetGameEvents()->GetSessionID();
 		unsigned __int64 timestamp = game_incidents_get_timestamp();
 		c_data_iterator<player_datum> players;
 		players.begin(player_data);
@@ -1794,9 +1668,9 @@ bool game_incidents_update_statistics(void)
 					long team_index = game_incidents_get_team_index(player->configuration.team_index);
 					team_stat0 = game_incidents_get_team_stat(team_index, false);
 					team_stat1 = game_incidents_get_team_stat(team_index, true);
-					engine->get_listener()->notify_30(user, session, timestamp, team_index, NULL);
+					host->GetGameEvents()->EventWriteBroadcastingPlayerSwitchedTeams(user, session, timestamp, team_index, 0);
 				}
-				engine->get_listener()->notify_31(user, session, controller_index, timestamp, player_stat, player_score, team_stat0, team_stat1);
+				host->GetGameEvents()->EventWriteBroadcastingScore(user, session, controller_index, timestamp, player_stat, player_score, team_stat0, team_stat1);
 			}
 		}
 		return true;
@@ -1806,14 +1680,14 @@ bool game_incidents_update_statistics(void)
 
 bool game_incidents_set_mission_segment(char const *segment)
 {
-	s_incident_host *engine = static_cast<s_incident_host *>(shell_get_game_engine());
-	if (!engine || !engine->get_listener())
+	halo_interface::IGameEngineHost *host = shell_get_external_host();
+	if (!host || !host->GetGameEvents())
 	{
 		return false;
 	}
 	long map_id = game_incidents_get_map_id(game_options_get()->scenario_path);
-	long segment_index = segment ? engine->get_listener()->get_mission_segment_index(segment) : NONE;
-	void *session = engine->get_listener()->get_session();
+	long segment_index = segment ? host->GetGameEvents()->CalcSectionID(const_cast<char *>(segment)) : NONE;
+	_GUID const *session = host->GetGameEvents()->GetSessionID();
 	long game_mode = game_incidents_get_game_mode();
 	char difficulty = (char)game_options_get()->campaign_difficulty;
 	if (g_game_incidents_map_index != NONE && g_game_incidents_map_index != segment_index)
@@ -1827,7 +1701,7 @@ bool game_incidents_set_mission_segment(char const *segment)
 			{
 				_ui64tow_s(xuid, incident_user_id, NUMBEROF(incident_user_id), 10);
 				wchar_t const *user = incident_user_id;
-				engine->get_listener()->mission_segment_end(user, g_game_incidents_map_index, session, user, game_mode, difficulty, 0, map_id);
+				host->GetGameEvents()->EventWriteSectionEnd(user, g_game_incidents_map_index, session, user, game_mode, difficulty, 0, map_id);
 			}
 		}
 	}
@@ -1842,7 +1716,7 @@ bool game_incidents_set_mission_segment(char const *segment)
 			{
 				_ui64tow_s(xuid, incident_user_id, NUMBEROF(incident_user_id), 10);
 				wchar_t const *user = incident_user_id;
-				engine->get_listener()->mission_segment_start(user, segment_index, session, user, game_mode, difficulty, map_id);
+				host->GetGameEvents()->EventWriteSectionStart(user, segment_index, session, user, game_mode, difficulty, map_id);
 			}
 		}
 	}
@@ -1852,8 +1726,8 @@ bool game_incidents_set_mission_segment(char const *segment)
 
 bool game_incident_skull_unlocked(long player_index, long skull_index)
 {
-	s_incident_host *engine = static_cast<s_incident_host *>(shell_get_game_engine());
-	if (engine && engine->get_listener())
+	halo_interface::IGameEngineHost *host = shell_get_external_host();
+	if (host && host->GetGameEvents())
 	{
 		player_datum *player = (player_datum *)datum_try_and_get(player_data, player_index);
 		unsigned __int64 xuid;
@@ -1885,8 +1759,8 @@ bool game_incident_skull_unlocked(long player_index, long skull_index)
 				skull_id = NONE;
 				break;
 			}
-			void *session = engine->get_listener()->get_session();
-			engine->get_listener()->skull(user_id, session, L"Halo2", skull_id, (char)difficulty);
+			_GUID const *session = host->GetGameEvents()->GetSessionID();
+			host->GetGameEvents()->EventWriteSkullClaimed(user_id, session, L"Halo2", skull_id, (char)difficulty);
 			return true;
 		}
 	}
@@ -1895,10 +1769,10 @@ bool game_incident_skull_unlocked(long player_index, long skull_index)
 
 void game_incidents_cinematic_end_180cfa440(void)
 {
-	s_incident_host *engine = static_cast<s_incident_host *>(shell_get_game_engine());
-	if (engine && engine->get_listener())
+	halo_interface::IGameEngineHost *host = shell_get_external_host();
+	if (host && host->GetGameEvents())
 	{
-		engine->get_listener()->cinematic_end();
+		host->GetGameEvents()->CinematicStop();
 	}
 }
 
@@ -1928,19 +1802,19 @@ void game_incidents_report_phantom_turret_kill(long player_index, long attacker_
 	}
 }
 
-bool game_incidents_notify_map_51(long player_index, long value)
+bool game_incidents_notify_zanzibar_sign(long player_index, long value)
 {
-	s_incident_host *engine = static_cast<s_incident_host *>(shell_get_game_engine());
-	if (engine && engine->get_listener())
+	halo_interface::IGameEngineHost *host = shell_get_external_host();
+	if (host && host->GetGameEvents())
 	{
 		player_datum *player = (player_datum *)datum_try_and_get(player_data, player_index);
 		unsigned __int64 xuid;
 		if (player && online_get_controller_xuid(player->controller_index, &xuid))
 		{
-			if (game_incidents_get_map_id(game_options_get()->scenario_path) == 51)
+			if (game_incidents_get_map_id(game_options_get()->scenario_path) == halo_interface::_map_id_halo2_zanzibar)
 			{
 				_ui64tow_s(xuid, incident_user_id, NUMBEROF(incident_user_id), 10);
-				void *session = engine->get_listener()->get_session();
+				_GUID const *session = host->GetGameEvents()->GetSessionID();
 				long mapped;
 				switch (value)
 				{
@@ -1950,7 +1824,7 @@ bool game_incidents_notify_map_51(long player_index, long value)
 				case 4: mapped = 5; break;
 				default: mapped = NONE; break;
 				}
-				engine->get_listener()->notify_125(incident_user_id, session, mapped);
+				host->GetGameEvents()->EventWriteZanzibarSign(incident_user_id, session, mapped);
 				return true;
 			}
 		}
@@ -1960,13 +1834,13 @@ bool game_incidents_notify_map_51(long player_index, long value)
 
 bool game_incidents_movie_stop_notify(void)
 {
-	s_incident_host *engine = static_cast<s_incident_host *>(shell_get_game_engine());
-	if (!engine)
+	halo_interface::IGameEngineHost *host = shell_get_external_host();
+	if (!host)
 	{
 		return false;
 	}
 	long map_id = game_incidents_get_map_id(game_options_get()->scenario_path);
-	if (map_id == 30)
+	if (map_id == halo_interface::_map_id_halo2_the_armory)
 	{
 		return true;
 	}
@@ -1977,6 +1851,6 @@ bool game_incidents_movie_stop_notify(void)
 	event.event_value = 0xff;
 	user_interface_process_one_event(&event);
 	movie_set_unknown_180100070(true);
-	engine->notify_21(map_id);
+	host->PlayTerminalVideo((halo_interface::e_map_id)map_id);
 	return true;
 }

@@ -58,6 +58,8 @@ NEW_HUD.CPP
 #include "saved_games/game_state.h"
 #include "saved_games/player_profile.h"
 #include "scenario/scenario.h"
+#include "shell/haloshellinterface.h"
+#include "shell/shell_halo_interface.h"
 #include "tag_files/tag_groups.h"
 #include "text/text_group.h"
 #include "text/unicode.h"
@@ -140,7 +142,7 @@ struct s_new_hud_internal_globals
 
 /* ---------- prototypes */
 
-bool new_hud_host_uses_own_layout(void);
+bool new_hud_clear_subtitle_text(void);
 void new_hud_build_temporary_user_state_flags(long user_index, s_new_hud_temporary_user_state *temporary_user_state);
 void new_hud_clear_all_last_known_good(void);
 void new_hud_clear_user_last_known_good(long user_index);
@@ -167,8 +169,6 @@ void new_hud_get_anchor_position_ex(long anchor, long user_index, real_point2d *
 static bool ice_cream_flavor_should_draw_widget(long user_index, long anchor, s_new_hud_temporary_weapon_state *weapon_state, s_hud_widget_state_definition *state, word unit_flags, word extra_flags, word weapon_flags, word game_engine_flags);
 long ice_cream_flavor_get_random_value(void);
 extern bool ice_cream_flavor_available(long flavor);
-extern bool shell_has_external_host(void);
-extern void *shell_get_game_engine(void);
 extern bool mcc_camera_use_centered_crosshair(long user_index);
 extern real new_hud_scale;
 static void new_hud_build_text_chat_state(s_new_hud_temporary_user_state *temp_state);
@@ -603,12 +603,12 @@ void new_hud_get_anchor_position(long anchor, real_point2d *position, bool ignor
 bool new_hud_get_widget_placement(long widget_index, s_new_hud_widget_placement *out_placement)
 {
 	bool valid = false;
-	s_new_hud_host *host = (s_new_hud_host *)shell_get_game_engine();
+	halo_interface::IGameEngineHost *host = shell_get_external_host();
 
 	if (host != NULL)
 	{
-		valid = host->get_widget_anchor(widget_index, &out_placement->anchor);
-		valid &= valid && host->get_widget_transform(widget_index, &out_placement->offset.x, &out_placement->offset.y, &out_placement->scale);
+		valid = host->GetXcloudUiAnchor(widget_index, &out_placement->anchor);
+		valid &= valid && host->GetXcloudUiOffsetAndScale(widget_index, &out_placement->offset.x, &out_placement->offset.y, &out_placement->scale);
 	}
 
 	return valid;
@@ -2096,15 +2096,13 @@ static void new_hud_render_text_chat(s_new_hud_persistent_user_state *user_state
 }
 
 /* nothing calls it, the name is ours */
-bool new_hud_host_uses_own_layout(void)
+bool new_hud_clear_subtitle_text(void)
 {
 	bool result = false;
 
-	if (shell_get_game_engine() != NULL)
+	if (shell_get_external_host() != NULL)
 	{
-		s_new_hud_host *host = (s_new_hud_host *)shell_get_game_engine();
-
-		result = host->uses_own_layout();
+		result = shell_get_external_host()->ClearSubtitleText();
 	}
 
 	return result;

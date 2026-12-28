@@ -39,6 +39,9 @@
 #include "cache/geometry_cache.h"
 #include "cache/predicted_resources.h"
 #include "cseries/debug_memory.h"
+#include "shell/gameenginehelpers.h"
+#include "shell/haloshellinterface.h"
+#include "shell/shell_halo_interface.h"
 #include "tag_files/tag_groups.h"
 
 #define THIS_FILE "c:\\mcc\\main\\h2\\prjh2a2\\original\\source\\main\\main_game.cpp"
@@ -145,8 +148,8 @@ struct s_mcc_game_options
 	unsigned char pad_1d; // +0x1d
 	s_mcc_secure_map_id secure_map_id; // +0x1e
 	unsigned char pad_7e[2]; // +0x7e
-	s_halo_guid campaign_id; // +0x80
-	s_halo_guid map_id; // +0x90
+	i343::HaloMapId campaign_id; // +0x80
+	i343::HaloMapId map_id; // +0x90
 	long local_campaign_id; // +0xa0
 	long local_map_id; // +0xa4
 	wchar_t scenario_path[260]; // +0xa8
@@ -390,12 +393,6 @@ struct s_mcc_weapon_definition
 	tag_block barrels; // +0x2d0
 };
 
-struct s_shell_launch_parameters
-{
-	unsigned char pad_00[0x0c];
-	long value;
-};
-
 struct s_mcc_tags_working_set
 {
 	unsigned char *base_address;
@@ -419,7 +416,7 @@ struct s_external_save_data
 
 extern s_external_save_data g_external_save_data;
 extern e_map_id const k_01a_tutorial_map_id;
-extern s_halo_guid const k_empty_map_id;
+extern i343::HaloMapId const k_empty_map_id;
 
 extern "C" int strcmp_debug(char const *a, char const *b);
 long ascii_to_wide(char const *src, long src_length, wchar_t *dest, long dest_length);
@@ -434,8 +431,6 @@ void debug_free(void *ptr, char const *file, long line);
 void input_flush(void);
 void movie_stop(void);
 void shell_idle_while_loading(void);
-bool shell_has_external_host(void);
-void *shell_get_game_engine(void);
 bool is_dedicated_server(void);
 void player_control_update_host_weapon_state(void);
 char *shell_get_command_line(void);
@@ -504,7 +499,7 @@ extern "C" unsigned long __stdcall XNotifyDelayUI(unsigned long milliseconds);
 e_life_cycle_state network_life_cycle_get_state(void);
 bool network_life_cycle_game_is_in_progress(void);
 void network_life_cycle_end(void);
-bool game_incidents_get_display_option_0(void);
+bool game_incidents_get_postgame_in_progress(void);
 bool user_interface_active_map_switch_preventing_dialog(void);
 bool user_interface_reset_networking_to_pregame(void);
 bool user_interface_storage_io_in_progress(void);
@@ -515,9 +510,9 @@ bool cache_file_suppresses_weather_callback(void);
 bool online_connection_established(void);
 long game_get_return_to_menu_reason(void);
 bool game_is_server(void);
-void shell_set_restart_override(long reason, void *context);
-void shell_ready_to_restart(long reason, void *context);
-long shell_get_restart_override(void);
+void shell_set_restart_override(halo_interface::EGameRestartReason reason, char const *restart_string);
+void shell_ready_to_restart(halo_interface::EGameRestartReason reason, char const *restart_string);
+halo_interface::EGameRestartReason shell_get_restart_override(void);
 bool user_interface_squad_is_leader(void);
 bool network_loading_initialized(void);
 void network_loading_initialize(void);
@@ -531,23 +526,21 @@ void determinism_debug_manager_log_end(void);
 void panorama_presence_set_campaign_map(e_map_id map_id);
 void panorama_presence_set_campaign_difficulty(short difficulty);
 void panorama_presence_set(long value);
-void user_interface_set_last_campaign_level(s_halo_guid const &map_id);
+void user_interface_set_last_campaign_level(i343::HaloMapId const &map_id);
 bool user_interface_get_reload_from_persistent_storage(void);
 long user_interface_get_solo_campaign_player_profile_index(void);
 void game_state_try_and_load_from_persistent_storage(long value);
 c_panorama_user_history *panorama_user_history_get(void);
 char const *game_engine_type_get_name(long game_engine_type);
 short user_interface_controller_get_signed_in_controllers_mask(void);
-s_shell_launch_parameters const *shell_get_launch_parameters(void);
 bool network_webstats_submit_campaign_level_complete_results(game_options const *options);
-s_halo_guid levels_get_campaign_next_map(s_halo_guid const &campaign_id, s_halo_guid const &map_id);
-char const *levels_get_path(s_halo_guid const &campaign_id, s_halo_guid const &map_id);
-bool network_squad_session_set_coop_game_options(s_halo_guid const &campaign_id, s_halo_guid const &next_map_id, wchar_t const *scenario_path, game_player_options const *players);
-static inline s_std_string map_id_to_string(s_halo_guid const &map_id)
+i343::HaloMapId levels_get_campaign_next_map(i343::HaloMapId const &campaign_id, i343::HaloMapId const &map_id);
+char const *levels_get_path(i343::HaloMapId const &campaign_id, i343::HaloMapId const &map_id);
+bool network_squad_session_set_coop_game_options(i343::HaloMapId const &campaign_id, i343::HaloMapId const &next_map_id, wchar_t const *scenario_path, game_player_options const *players);
+static inline s_std_string map_id_to_string(i343::HaloMapId const &map_id)
 {
 	return map_id.to_string();
 }
-long legacy_map_id_from_guid(s_halo_guid const &map_id);
 
 void network_memory_shared_dispose(void);
 void network_memory_shared_initialize(e_map_memory_configuration configuration);
@@ -613,7 +606,7 @@ extern unsigned long g_main_game_exit_start_time;
 extern bool (*g_shell_initialize_session_callback)(void);
 static bool (*g_main_menu_launch_override)(void);
 static void (*g_main_game_level_complete_callback)(void);
-extern bool (*g_shell_get_host_map)(s_halo_guid *map_id, short *insertion_point, wchar_t const **path, long *path_length);
+extern bool (*g_shell_get_host_map)(i343::HaloMapId *map_id, short *insertion_point, byte **campaign_save_data, unsigned long *campaign_save_data_length);
 
 /* ---------- inline helpers */
 
@@ -654,7 +647,7 @@ static inline void *tag_block_get_data_inline(tag_block const *block)
 }
 
 /* the last eight bytes of an identifier, joined in two halves */
-static inline unsigned __int64 map_id_get_tail(s_halo_guid const &map_id)
+static inline unsigned __int64 map_id_get_tail(i343::HaloMapId const &map_id)
 {
 	/* data4[4] is taken out of its whole word, as from a bit field: only that gives the original's load; how it was written is not known */
 	unsigned long const second_word = reinterpret_cast<unsigned long const *>(map_id.data4)[1];
@@ -673,19 +666,19 @@ static inline unsigned __int64 map_id_get_tail(s_halo_guid const &map_id)
 	return low | high;
 }
 
-static inline bool map_id_is_built_in(s_halo_guid const &map_id)
+static inline bool map_id_is_built_in(i343::HaloMapId const &map_id)
 {
 	return map_id.data3 == 0x8888 && map_id_get_tail(map_id) == 0;
 }
 
 /* ---------- constructors & methods */
 
-__declspec(noinline) bool s_halo_guid::is_campaign(void) const
+__declspec(noinline) bool i343::HaloMapId::is_campaign(void) const
 {
 	return data3 == 0x1111 && tail() == 0 && data2 == 1 && data1 <= 6;
 }
 
-bool s_halo_guid::is_built_in_map_id(void) const
+bool i343::HaloMapId::IsBuiltInMapAndInsertionPointPair() const
 {
 	return data3 == 0x8888 && tail() == 0;
 }
@@ -969,7 +962,7 @@ bool main_game_change_update(void)
 
 	rasterizer_get_d3d_device();
 
-	if (main_game_launch_state().unknown_211 && !game_incidents_get_display_option_0())
+	if (main_game_launch_state().unknown_211 && !game_incidents_get_postgame_in_progress())
 	{
 		bool flag;
 		if ((!game_in_progress() || !game_is_campaign() || !main_game_goto_next_level()) &&
@@ -1007,9 +1000,9 @@ bool main_game_change_update(void)
 		change_map = false;
 	}
 
-	if (!(game_in_progress() && game_is_campaign() && !network_squad_session_check_leader(NULL) && game_incidents_get_display_option_0()) && change_map)
+	if (!(game_in_progress() && game_is_campaign() && !network_squad_session_check_leader(NULL) && game_incidents_get_postgame_in_progress()) && change_map)
 	{
-		if (unload_map || !shell_get_game_engine() || shell_interface_s3d_is_ready())
+		if (unload_map || !shell_get_external_host() || shell_interface_s3d_is_ready())
 		{
 			if (!unload_map)
 			{
@@ -1038,7 +1031,7 @@ bool main_game_change_immediate(game_options const *options)
 
 	NETWORK_EVENT(_network_event_level_message, ("h2a2: main_game_change_immediate()"));
 
-	bool external_skip_profile = shell_get_game_engine() &&
+	bool external_skip_profile = shell_get_external_host() &&
 		(!options || (mcc_options->game_mode == _game_mode_ui_shell && mcc_options->main_menu_entry_point == _main_menu_entry_point_postgame));
 
 	main_game_launch_state().multiplayer_load_in_progress = options &&
@@ -1070,7 +1063,7 @@ bool main_game_change_immediate(game_options const *options)
 
 	bool success = false;
 
-	if (shell_get_game_engine())
+	if (shell_get_external_host())
 	{
 		bool should_exit_to_host = options == NULL;
 
@@ -1095,14 +1088,14 @@ bool main_game_change_immediate(game_options const *options)
 		if (should_exit_to_host)
 		{
 			long reason = game_get_return_to_menu_reason();
-			long exit_code = 0;
+			halo_interface::EGameRestartReason exit_code = halo_interface::RestartReason_NormalReturn;
 			if (reason == 11)
 			{
-				exit_code = game_is_server() ? 2 : 1;
+				exit_code = game_is_server() ? halo_interface::RestartReason_TimedOutWaitingForClients : halo_interface::RestartReason_TimedOutWaitingForServer;
 			}
 			else if (reason == 12)
 			{
-				exit_code = 7;
+				exit_code = halo_interface::RestartReason_OutOfSync;
 			}
 			shell_ready_to_restart(exit_code, NULL);
 			NETWORK_EVENT(_network_event_level_message, ("h2a2: main_game_change_immediate() decided should_exit %d", exit_code));
@@ -1115,7 +1108,7 @@ bool main_game_change_immediate(game_options const *options)
 		game_incidents_notify_load_started();
 	}
 
-	if (main_game_launch_state().multiplayer_load_in_progress && shell_get_game_engine() && network_loading_initialized())
+	if (main_game_launch_state().multiplayer_load_in_progress && shell_get_external_host() && network_loading_initialized())
 	{
 		main_game_launch_state().multiplayer_load_in_progress = false;
 	}
@@ -1234,7 +1227,7 @@ bool main_game_change_immediate(game_options const *options)
 			else if (mcc_options->game_mode != _game_mode_ui_shell)
 			{
 				main_menu_build_game_options((e_main_menu_entry_point)mcc_options->main_menu_entry_point, reinterpret_cast<game_options *>(&ui_options));
-				main_game_change_immediate(shell_get_game_engine() ? NULL : reinterpret_cast<game_options const *>(&ui_options));
+				main_game_change_immediate(shell_get_external_host() ? NULL : reinterpret_cast<game_options const *>(&ui_options));
 				e_ui_error error_code = (e_ui_error)(!mcc_options->load_map_securely ? 230 : 192);
 
 				display_error_dialog_ok(_user_interface_channel_game_error, error_code, _console_window, user_interface_controller_get_signed_in_controllers_mask(), NULL, NULL);
@@ -1281,7 +1274,7 @@ done_profile_only:
 	}
 
 	if (shell_has_external_host() &&
-		(shell_get_launch_parameters()->value == 3 || (options && !mcc_options->map_id.is_built_in_map_id() && mcc_options->map_id.IsNotNull())) &&
+		(shell_get_launch_parameters()->game_mode == halo_interface::_game_mode_multiplayer || (options && !mcc_options->map_id.IsBuiltInMapAndInsertionPointPair() && mcc_options->map_id.IsNotNull())) &&
 		!debug_no_drawing_active() &&
 		g_external_game_engine_host_allow_events)
 	{
@@ -1316,7 +1309,7 @@ bool main_game_goto_next_level(void)
 {
 	bool changed = false;
 	s_mcc_game_options options;
-	s_halo_guid next_campaign_map_id = k_empty_map_id;
+	i343::HaloMapId next_campaign_map_id = k_empty_map_id;
 	wchar_t next_campaign_scenario_path_wide[256];
 	next_campaign_scenario_path_wide[0] = L'\0';
 
@@ -1344,17 +1337,17 @@ bool main_game_goto_next_level(void)
 
 		if (g_shell_get_host_map)
 		{
-			s_halo_guid external_map_id;
+			i343::HaloMapId external_map_id;
 			short insertion_point;
-			wchar_t const *save_data;
-			long save_data_size;
+			byte *save_data;
+			unsigned long save_data_size;
 
 			if (g_shell_get_host_map(&external_map_id, &insertion_point, &save_data, &save_data_size))
 			{
 				next_campaign_map_id = external_map_id;
 				if (save_data && save_data_size)
 				{
-					g_external_save_data.data = (void *)save_data;
+					g_external_save_data.data = save_data;
 					g_external_save_data.size = save_data_size;
 				}
 
@@ -1371,7 +1364,7 @@ bool main_game_goto_next_level(void)
 			char const *scenario_file = NULL;
 			if (map_id_is_built_in(next_campaign_map_id))
 			{
-				s_campaign_runtime_level_definition const *level_data = levels_get_runtime_campaign_map((e_campaign_id)options.local_campaign_id, (e_map_id)legacy_map_id_from_guid(next_campaign_map_id));
+				s_campaign_runtime_level_definition const *level_data = levels_get_runtime_campaign_map((e_campaign_id)options.local_campaign_id, GameEngineHelpers::HaloMapIdToLocalMapId(next_campaign_map_id));
 
 				if (level_data)
 				{
@@ -1399,7 +1392,7 @@ bool main_game_goto_next_level(void)
 
 	if (next_campaign_map_id.IsNotNull() && !wide_string_is_null_or_empty(next_campaign_scenario_path_wide))
 	{
-		options.local_map_id = legacy_map_id_from_guid(next_campaign_map_id);
+		options.local_map_id = GameEngineHelpers::HaloMapIdToLocalMapId(next_campaign_map_id);
 		options.map_id = next_campaign_map_id;
 		csstrnzcpy(options.scenario_path, next_campaign_scenario_path_wide, NUMBEROF(options.scenario_path));
 		options.pad_2b5[0x2c1 - 0x2b5] = 0;
@@ -2328,7 +2321,7 @@ void main_game_load_panic(void)
 
 			recursion_lock = true;
 			main_menu_build_game_options(_main_menu_entry_point_default, reinterpret_cast<game_options *>(&options));
-			main_game_change_immediate(shell_get_game_engine() ? NULL : reinterpret_cast<game_options const *>(&options));
+			main_game_change_immediate(shell_get_external_host() ? NULL : reinterpret_cast<game_options const *>(&options));
 
 			match_assert(THIS_FILE, 2566, main_game_loaded_map() || main_game_loaded_pregame());
 
@@ -2533,14 +2526,14 @@ void main_game_launch(char const *map_name)
 }
 
 /* a map that is neither one of the original maps nor missing */
-static inline bool map_id_is_custom(s_halo_guid const &map_id)
+static inline bool map_id_is_custom(i343::HaloMapId const &map_id)
 {
-	return !map_id.is_built_in_map_id() && map_id.IsNotNull();
+	return !map_id.IsBuiltInMapAndInsertionPointPair() && map_id.IsNotNull();
 }
 
 void main_menu_launch(void)
 {
-	if (main_menu_launched_from_startup && (!game_options_valid() || reinterpret_cast<s_mcc_game_options const *>(game_options_get())->map_id.is_built_in_map_id()))
+	if (main_menu_launched_from_startup && (!game_options_valid() || reinterpret_cast<s_mcc_game_options const *>(game_options_get())->map_id.IsBuiltInMapAndInsertionPointPair()))
 	{
 		XNotifyDelayUI(120000);
 		main_menu_launch_internal(_main_menu_entry_point_startup);
@@ -2743,11 +2736,11 @@ bool h2a2_exit_requested(void)
 	long reason = game_get_return_to_menu_reason();
 	if (reason == 11)
 	{
-		shell_set_restart_override(game_is_server() ? 2 : 1, 0);
+		shell_set_restart_override(game_is_server() ? halo_interface::RestartReason_TimedOutWaitingForClients : halo_interface::RestartReason_TimedOutWaitingForServer, NULL);
 	}
 	else if (reason == 12)
 	{
-		shell_set_restart_override(7, 0);
+		shell_set_restart_override(halo_interface::RestartReason_OutOfSync, NULL);
 	}
 	NETWORK_EVENT(_network_event_level_message, ("h2a2: ******************h2a2_exit_requested %d %d*************************", reason, shell_get_restart_override()));
 	g_main_game_exit_requested = true;

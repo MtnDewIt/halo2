@@ -97,6 +97,9 @@ USER_INTERFACE.CPP
 
 #include "cseries/system_headers.h"
 #include "ime/ime_interface.h"
+#include "shell/gameenginehelpers.h"
+#include "shell/haloshellinterface.h"
+#include "shell/shell_halo_interface.h"
 
 #undef memcpy
 #undef memset
@@ -177,8 +180,8 @@ struct s_user_interface_globals
 	s_player_profile edit_player_profile;
 	bool playlist_set;
 	e_network_game_hopper playlist_hopper;
-	s_halo_guid selected_campaign_id;
-	s_halo_guid selected_campaign_map_id;
+	i343::HaloMapId selected_campaign_id;
+	i343::HaloMapId selected_campaign_map_id;
 	long selected_campaign_difficulty;
 	bool reload_from_persistent_storage;
 	bool bungie_news_active;
@@ -190,25 +193,8 @@ struct s_user_interface_globals
 	c_user_interface_text_chat_receiver text_chat_receiver;
 };
 
-/* the interface of the program that hosts the game, as far as this file needs it; the names are ours */
-struct s_game_results_host
-{
-	virtual void unknown_0() = 0;
-	virtual void unknown_1() = 0;
-	virtual void unknown_2() = 0;
-	virtual void unknown_3() = 0;
-	virtual void unknown_4() = 0;
-	virtual void unknown_5() = 0;
-	virtual void unknown_6() = 0;
-	virtual void open_pause_menu(e_controller_index controller_index) = 0;
-	virtual void unknown_8() = 0;
-	virtual void set_objectives(wchar_t const *objectives, long unknown) = 0;
-};
-
 /* ---------- prototypes */
 
-e_campaign_id campaign_id_from_guid(s_halo_guid const &campaign);
-long legacy_map_id_from_guid(s_halo_guid const &map);
 
 bool user_interface_update_mouse_focus(void);
 bool user_interface_active_any_channel_any_window();
@@ -247,13 +233,11 @@ void simulation_queue_game_global_event(long event_type);
 
 /* ---------- globals */
 
-extern s_game_results_host *g_game_results_host;
 extern bool (*g_h2a2_is_cinematic_active)(void);
 extern bool (*g_h2a2_is_classic)(void);
 extern bool g_h2a2_in_outro_transition;
 extern bool g_h2a2_skip_flag_a;
 extern bool g_h2a2_skip_flag_b;
-extern bool g_shell_console_input_suppressed;
 extern bool simulation_global_flag_2;
 
 real g_ui_time_scale = 1.0f;
@@ -667,7 +651,7 @@ static inline bool h2a2_is_remastered_cinematic_active(void)
 
 static inline bool game_should_be_paused(void)
 {
-	return g_h2a2_in_outro_transition || g_shell_console_input_suppressed || simulation_global_flag_2;
+	return g_h2a2_in_outro_transition || g_isExternalUIActive || simulation_global_flag_2;
 }
 
 static void check_for_unpause_game()
@@ -934,38 +918,38 @@ long user_interface_get_player_profile_storage_block_size()
 	return saved_game_files_compute_storage_block_count(_saved_game_file_type_player_profile);
 }
 
-void user_interface_set_selected_campaign_id(s_halo_guid const &campaign_id)
+void user_interface_set_selected_campaign_id(i343::HaloMapId const &campaign_id)
 {
 	g_user_interface_globals.selected_campaign_id = campaign_id;
 }
 
-void user_interface_set_selected_campaign_map_id(s_halo_guid const &map_id)
+void user_interface_set_selected_campaign_map_id(i343::HaloMapId const &map_id)
 {
 	g_user_interface_globals.selected_campaign_map_id = map_id;
 }
 
-s_halo_guid user_interface_get_selected_campaign_guid()
+i343::HaloMapId user_interface_get_selected_campaign_guid()
 {
 	return g_user_interface_globals.selected_campaign_id;
 }
 
-s_halo_guid user_interface_get_selected_campaign_map_guid()
+i343::HaloMapId user_interface_get_selected_campaign_map_guid()
 {
 	return g_user_interface_globals.selected_campaign_map_id;
 }
 
 s_campaign_runtime_level_definition const *levels_get_selected_campaign_map()
 {
-	s_halo_guid mcc_campaign_id = user_interface_get_selected_campaign_guid();
-	s_halo_guid mcc_map_id = user_interface_get_selected_campaign_map_guid();
+	i343::HaloMapId mcc_campaign_id = user_interface_get_selected_campaign_guid();
+	i343::HaloMapId mcc_map_id = user_interface_get_selected_campaign_map_guid();
 
 	match_vassert(THIS_FILE, 2644,
 		(mcc_map_id.data3 == 0x8888 && !mcc_map_id.tail()) ||
 		(!mcc_map_id.data1 && !mcc_map_id.data2 && !mcc_map_id.data3 && !mcc_map_id.tail()),
 		"!mcc_map_id.IsMapGuid()");
 
-	e_campaign_id campaign_id = campaign_id_from_guid(mcc_campaign_id);
-	e_map_id map_id = (e_map_id)legacy_map_id_from_guid(mcc_map_id);
+	e_campaign_id campaign_id = GameEngineHelpers::HaloCampaignIdToLocalCampaignId(mcc_campaign_id);
+	e_map_id map_id = GameEngineHelpers::HaloMapIdToLocalMapId(mcc_map_id);
 	s_campaign_runtime_level_definition const *result = levels_get_runtime_campaign_map(campaign_id, map_id);
 
 	return result;
@@ -1195,21 +1179,21 @@ static void unhandled_event_solo(s_event_record *event)
 		switch (event->component)
 		{
 		case _controller_component_button_start:
-			if (user_interface_is_active() || g_shell_console_input_suppressed)
+			if (user_interface_is_active() || g_isExternalUIActive)
 			{
 				user_interface_play_sound(_user_interface_sound_effect_error);
 			}
-			else if (g_game_results_host != NULL)
+			else if (g_pExternalGameEngineHost != NULL)
 			{
 				if (game_in_progress())
 				{
 					c_static_wchar_string<512> objectives;
 
 					user_interface_objectives_get_string(&objectives);
-					g_game_results_host->set_objectives(objectives.get_string(), 0);
+					g_pExternalGameEngineHost->CampaignSetCurrentObjectiveText(objectives.get_string(), NULL);
 				}
 
-				g_game_results_host->open_pause_menu(event->controller);
+				g_pExternalGameEngineHost->PauseMenuActivated((halo_interface::e_controller_index)event->controller);
 			}
 			else
 			{
@@ -1229,15 +1213,15 @@ static void unhandled_event_multiplayer(s_event_record *event)
 		case _controller_component_button_start:
 			if (user_interface_controller_get_user_index(event->controller) != NONE)
 			{
-				if (user_interface_is_active() || g_shell_console_input_suppressed)
+				if (user_interface_is_active() || g_isExternalUIActive)
 				{
 					user_interface_play_sound(_user_interface_sound_effect_error);
 				}
 				else if (!simulation_starting_up())
 				{
-					if (g_game_results_host != NULL)
+					if (g_pExternalGameEngineHost != NULL)
 					{
-						g_game_results_host->open_pause_menu(event->controller);
+						g_pExternalGameEngineHost->PauseMenuActivated((halo_interface::e_controller_index)event->controller);
 					}
 					else
 					{
@@ -1965,7 +1949,7 @@ void c_screen_widget_setup_parameters::initialize_full(short flags, short contro
 c_screen_widget *c_screen_widget_setup_parameters::load()
 {
 	/* the program that hosts the game has menus of its own */
-	if (g_game_results_host != NULL &&
+	if (g_pExternalGameEngineHost != NULL &&
 		m_load_function != c_screen_network_transition_progress::load &&
 		m_load_function != h2a2_load_booted_from_session_dialog)
 	{
@@ -2219,7 +2203,7 @@ void user_interface_enter_game_shell(e_main_menu_entry_point entry_point)
 		error(_error_silent, "user_interface_enter_game_shell() - already ui active");
 	}
 
-	if (g_game_results_host == NULL && !g_user_interface_globals.active)
+	if (g_pExternalGameEngineHost == NULL && !g_user_interface_globals.active)
 	{
 		user_interface_controller_synchronize_profile_indices();
 		g_user_interface_globals.milliseconds_at_last_event = user_interface_milliseconds();
@@ -3173,7 +3157,7 @@ bool user_interface_attached_to_controller(e_controller_index controller_index)
 		window_index = _console_window;
 	}
 
-	if (g_shell_console_input_suppressed)
+	if (g_isExternalUIActive)
 	{
 		attached = true;
 	}

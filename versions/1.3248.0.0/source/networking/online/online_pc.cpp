@@ -18,6 +18,8 @@
 #include "networking/online/online_task.h"
 #include "networking/online/online_task_xbox.h"
 #include "networking/online/online_xbox.h"
+#include "shell/haloshellinterface.h"
+#include "shell/shell_halo_interface.h"
 #include "tag_files/string_ids.h"
 #include "text/unicode.h"
 
@@ -39,48 +41,8 @@ enum e_country_code
 
 /* ---------- types */
 
-#define ONLINE_HOST_SLOT(index) virtual void unknown##index(void) = 0;
-#define ONLINE_HOST_SLOTS(tens) \
-	ONLINE_HOST_SLOT(tens##0) ONLINE_HOST_SLOT(tens##1) ONLINE_HOST_SLOT(tens##2) ONLINE_HOST_SLOT(tens##3) ONLINE_HOST_SLOT(tens##4) \
-	ONLINE_HOST_SLOT(tens##5) ONLINE_HOST_SLOT(tens##6) ONLINE_HOST_SLOT(tens##7) ONLINE_HOST_SLOT(tens##8) ONLINE_HOST_SLOT(tens##9)
-
-/* part of the interface of the program that has loaded the game; the names are ours */
-struct s_online_host
-{
-	ONLINE_HOST_SLOT(0)
-	ONLINE_HOST_SLOT(1)
-	ONLINE_HOST_SLOT(2)
-	ONLINE_HOST_SLOT(3)
-	ONLINE_HOST_SLOT(4)
-	ONLINE_HOST_SLOT(5)
-	ONLINE_HOST_SLOT(6)
-	ONLINE_HOST_SLOT(7)
-	ONLINE_HOST_SLOT(8)
-	ONLINE_HOST_SLOT(9)
-	ONLINE_HOST_SLOTS(1)
-	ONLINE_HOST_SLOTS(2)
-	ONLINE_HOST_SLOTS(3)
-	ONLINE_HOST_SLOTS(4)
-	ONLINE_HOST_SLOTS(5)
-	ONLINE_HOST_SLOTS(6)
-	ONLINE_HOST_SLOTS(7)
-	ONLINE_HOST_SLOT(80)
-	ONLINE_HOST_SLOT(81)
-	ONLINE_HOST_SLOT(82)
-	ONLINE_HOST_SLOT(83)
-	ONLINE_HOST_SLOT(84)
-	ONLINE_HOST_SLOT(85)
-	ONLINE_HOST_SLOT(86)
-	ONLINE_HOST_SLOT(87)
-	virtual bool get_controller_xuid(unsigned __int64 *xuid, wchar_t *name, long name_size, long controller_index) = 0;
-};
-
-#undef ONLINE_HOST_SLOTS
-#undef ONLINE_HOST_SLOT
-
 /* ---------- globals */
 
-extern s_online_host *g_online_host;
 
 /* ---------- code */
 
@@ -993,9 +955,9 @@ bool online_get_controller_xuid(
 	e_controller_index controller_index,
 	unsigned __int64 *xuid)
 {
-	if (g_online_host != NULL)
+	if (g_pExternalGameEngineHost != NULL)
 	{
-		return g_online_host->get_controller_xuid(xuid, NULL, 0, controller_index);
+		return g_pExternalGameEngineHost->GetPlayerXUID(xuid, NULL, 0, (halo_interface::e_controller_index)controller_index);
 	}
 
 	return XUserGetXUID(controller_index, xuid) == 0;

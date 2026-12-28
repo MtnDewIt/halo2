@@ -28,12 +28,18 @@
 #include "memory/static_arrays.h"
 #include "networking/network_event.h"
 #include "scenario/scenario.h"
+#include "shell/halo_guid.h"
+#include "shell/haloshellinterface.h"
+#include "shell/shell_halo_interface.h"
 #include "shell/shell.h"
 #include "shell/std_string.h"
 #include "tag_files/files.h"
 #include "tag_files/tag_files.h"
 #include "tag_files/tag_group_tags.h"
 #include "tag_files/tag_groups.h"
+#include "main/levels_blf.h"
+#include "shell/gameenginehelpers.h"
+#include "shell/levelsdataaccessenginedefaultbasetemplates.h"
 
 #include <stddef.h>
 #include <string.h>
@@ -66,19 +72,10 @@ enum
 	_mcc_map_id_last_multiplayer_level = 68
 };
 
-/* bits of the flags in s_blf_chunk_scenario; the names are guesses */
+/* what a campaign or mapinfo file can be longer than the engine's own; the name is ours */
 enum
 {
-	_scenario_chunk_unknown0_bit = 0,
-	_scenario_chunk_unknown1_bit,
-	_scenario_chunk_campaign_bit,
-	_scenario_chunk_multiplayer_bit,
-	_scenario_chunk_unknown4_bit,
-	_scenario_chunk_unknown5_bit,
-	_scenario_chunk_unknown6_bit,
-	_scenario_chunk_full_path_bit = 10,
-
-	k_scenario_chunk_insertion_count = 12
+	k_level_file_spare_size = 0x400
 };
 
 /* ---------- types */
@@ -90,65 +87,11 @@ struct s_level_patch
 	unsigned long checksum;
 };
 
-struct s_map_and_insertion_point
-{
-	short map_id;
-	short insertion_point;
-
-	s_map_and_insertion_point(void) {}
-	s_map_and_insertion_point(short map_id, short insertion_point) : map_id(map_id), insertion_point(insertion_point) {}
-};
-
-struct s_halo_guid
-{
-	unsigned long data1;
-	unsigned short data2;
-	unsigned short data3;
-	unsigned char data4[8];
-
-	s_halo_guid(void);
-	s_std_string to_string(void) const;
-};
-static_assert(sizeof(s_halo_guid) == 0x10, "s_halo_guid");
-
-struct s_mcc_map_id
-{
-	bool is_valid(void) const;
-};
-
-struct s_campaign_level_id
-{
-	unsigned long data1;
-	unsigned short data2;
-	unsigned short data3;
-	// Preserve the 4-byte alignment of the GUID and compare its last eight bytes in order.
-	struct s_guid_tail
-	{
-		unsigned long first;
-		unsigned long second;
-
-		unsigned char operator[](size_t index) const
-		{
-			return reinterpret_cast<unsigned char const *>(this)[index];
-		}
-	} data4;
-
-	s_campaign_level_id(void);
-	bool is_null(void) const;
-	bool is_valid_wrap(void) const;
-	bool is_built_in_map_id(void) const;
-	bool operator==(s_campaign_level_id const &other) const;
-	bool matches(s_campaign_level_id const &other) const;
-	s_map_and_insertion_point to_pair(void) const;
-	s_map_and_insertion_point to_pair_wrap(void) const;
-};
-static_assert(sizeof(s_campaign_level_id) == 0x10, "s_campaign_level_id");
-
 struct s_mcc_level_handle_datum
 {
 	short identifier;
 	unsigned short flags;
-	s_campaign_level_id map_id;
+	i343::HaloMapId map_id;
 };
 static_assert(sizeof(s_mcc_level_handle_datum) == 0x14, "s_mcc_level_handle_datum");
 
@@ -157,8 +100,8 @@ struct s_campaign_datum
 	short identifier;
 	unsigned char pad2;
 	unsigned char map_count;
-	s_campaign_level_id campaign_id;
-	s_campaign_level_id mcc_map_ids[k_maximum_campaign_map_ids];
+	i343::HaloMapId campaign_id;
+	i343::HaloMapId mcc_map_ids[k_maximum_campaign_map_ids];
 };
 static_assert(sizeof(s_campaign_datum) == 0x414, "s_campaign_datum");
 
@@ -168,13 +111,13 @@ struct s_level_datum_flags
 	{
 		struct
 		{
-			unsigned short unknown0 : 1;
-			unsigned short unknown1 : 1;
+			unsigned short allows_saved_films : 1;
+			unsigned short main_menu : 1;
 			unsigned short campaign : 1;
 			unsigned short multiplayer : 1;
-			unsigned short unknown4 : 1;
-			unsigned short unknown5 : 1;
-			unsigned short unknown6 : 1;
+			unsigned short in_dlc_directory : 1;
+			unsigned short in_test_directory : 1;
+			unsigned short in_temp_directory : 1;
 			unsigned short unknown7 : 3;
 			unsigned short full_path : 1;
 			unsigned short unused : 5;
@@ -201,7 +144,7 @@ struct s_level_datum
 {
 	short identifier;
 	s_level_datum_flags flags;
-	s_campaign_level_id map_id;
+	i343::HaloMapId map_id;
 	wchar_t name[32];
 	char scenario_file[k_level_path_length];
 	char image_file[k_level_path_length];
@@ -214,98 +157,12 @@ struct s_campaign_insertion_datum
 {
 	short identifier;
 	short insertion_count;
-	s_campaign_level_id map_id;
+	i343::HaloMapId map_id;
 	unsigned char pad14[0x0c];
 };
 static_assert(sizeof(s_campaign_insertion_datum) == 0x20, "s_campaign_insertion_datum");
 
-struct s_blf_chunk_campaign;
-struct s_blf_chunk_scenario;
 struct s_critical_section;
-
-struct c_external_host
-{
-	virtual void v000() = 0;
-	virtual void v008() = 0;
-	virtual void v010() = 0;
-	virtual void v018() = 0;
-	virtual void v020() = 0;
-	virtual void v028() = 0;
-	virtual void v030() = 0;
-	virtual void v038() = 0;
-	virtual void v040() = 0;
-	virtual void v048() = 0;
-	virtual void v050() = 0;
-	virtual void v058() = 0;
-	virtual void v060() = 0;
-	virtual void v068() = 0;
-	virtual void v070() = 0;
-	virtual void v078() = 0;
-	virtual void v080() = 0;
-	virtual bool get_campaign_data(s_campaign_level_id const *campaign_id, void **out_data, unsigned long *out_size) = 0;
-	virtual bool get_scenario_data(s_campaign_level_id const *map_id, void **out_data, unsigned long *out_size) = 0;
-	virtual void v098() = 0;
-	virtual void v0a0() = 0;
-	virtual void v0a8() = 0;
-	virtual void v0b0() = 0;
-	virtual void v0b8() = 0;
-	virtual void v0c0() = 0;
-	virtual void v0c8() = 0;
-	virtual void v0d0() = 0;
-	virtual void v0d8() = 0;
-	virtual void v0e0() = 0;
-	virtual void v0e8() = 0;
-	virtual void v0f0() = 0;
-	virtual void v0f8() = 0;
-	virtual void v100() = 0;
-	virtual void v108() = 0;
-	virtual void v110() = 0;
-	virtual void v118() = 0;
-	virtual void v120() = 0;
-	virtual void v128() = 0;
-	virtual void v130() = 0;
-	virtual void v138() = 0;
-	virtual void v140() = 0;
-	virtual void v148() = 0;
-	virtual void v150() = 0;
-	virtual void v158() = 0;
-	virtual void v160() = 0;
-	virtual void v168() = 0;
-	virtual void v170() = 0;
-	virtual void v178() = 0;
-	virtual void v180() = 0;
-	virtual void v188() = 0;
-	virtual bool get_scenario_path(s_campaign_level_id const *map_id, char *out_path, long max_length) = 0;
-};
-
-#pragma pack(push, 1)
-struct s_blf_chunk_campaign
-{
-	unsigned char pad000[0x10];
-	s_campaign_level_id campaign_id;
-	s_campaign_level_id mcc_map_ids[k_maximum_campaign_map_ids];
-	wchar_t name[k_level_name_length];
-	unsigned char pad460[0xde1 - 0x460];
-};
-static_assert(sizeof(s_blf_chunk_campaign) == 0xde1, "s_blf_chunk_campaign");
-static_assert(__builtin_offsetof(s_blf_chunk_campaign, campaign_id) == 0x10, "campaign_id");
-static_assert(__builtin_offsetof(s_blf_chunk_campaign, mcc_map_ids) == 0x20, "mcc_map_ids");
-static_assert(__builtin_offsetof(s_blf_chunk_campaign, name) == 0x420, "name");
-
-struct s_blf_chunk_scenario
-{
-	unsigned char pad000[0x0c];
-	unsigned long flags;
-	s_campaign_level_id map_id;
-	char scenario_file[k_level_path_length];
-	unsigned char maximum_teams[k_level_game_engine_count];
-	wchar_t name[k_level_name_length];
-	unsigned char pad170[0x200];
-	unsigned char insertions[k_scenario_chunk_insertion_count][8];
-	unsigned char pad3d0[0x911 - 0x3d0];
-};
-static_assert(sizeof(s_blf_chunk_scenario) == 0x911, "s_blf_chunk_scenario");
-#pragma pack(pop)
 
 enum e_enumeration_state
 {
@@ -385,10 +242,10 @@ struct s_level_path_view
 
 extern c_normal_allocation *g_normal_allocation;
 extern s_critical_section *g_level_globals_lock;
-extern s_halo_guid const k_empty_campaign_id;
-extern s_halo_guid const k_empty_map_id;
-extern s_halo_guid g_default_campaign_id;
-extern s_halo_guid const k_shell_special_map_id;
+extern i343::HaloMapId const k_empty_campaign_id;
+extern i343::HaloMapId const k_empty_map_id;
+extern i343::HaloMapId g_default_campaign_id;
+extern i343::HaloMapId const k_shell_special_map_id;
 extern char const *k_main_menu_scenario_tag;
 
 // The two external views each hold the six-character prefix "ugc://".
@@ -402,21 +259,13 @@ s_ui_levels_definition *ui_get_level_definitions(void);
 s_runtime_levels_definition const *runtime_get_level_definitions(void);
 s_campaign_runtime_level_definition *runtime_global_get_campaign_level(long level_index);
 s_multiplayer_ui_level_definition *ui_global_get_multiplayer_level(long level_index);
-s_multiplayer_ui_level_definition *levels_get_multiplayer_ui_level(s_campaign_level_id const *map_id);
-void *shell_get_game_engine(void);
+s_multiplayer_ui_level_definition *levels_get_multiplayer_ui_level(i343::HaloMapId const *map_id);
 // Inferred name for the shell flag that enables the built-in map list.
-bool shell_flag_14(void);
 bool is_dedicated_server(void);
 bool main_unknown_c66_get(void);
 bool levels_platform_skip_dvd_enumeration(void);
-namespace GameEngineHelpers { extern long get_game_engine_id(void); }
 extern char const *mcc_get_campaign_extension(long game_id);
 extern char const *mcc_get_mapinfo_extension(long game_id);
-extern s_halo_guid const &campaign_id_to_guid(e_campaign_id campaign_id);
-extern s_halo_guid legacy_map_id_to_guid(long map_id);
-extern long legacy_map_id_from_guid(s_halo_guid const &map);
-extern e_campaign_id campaign_id_from_guid(s_halo_guid const &campaign_id);
-extern void get_builtin_map_and_insertion_point(s_halo_guid const *map_id, s_map_and_insertion_point *out);
 extern bool blf_parse_campaign_buffer(void *data, unsigned long size, s_blf_chunk_campaign **out_campaign, bool *out_must_byte_swap);
 extern bool blf_parse_scenario_buffer(void *data, unsigned long size, s_blf_chunk_scenario **out_scenario, bool *out_must_byte_swap);
 
@@ -424,60 +273,34 @@ extern bool blf_parse_scenario_buffer(void *data, unsigned long size, s_blf_chun
 
 void build_campaign_map_handles(s_data_array *map_handles, e_campaign_id campaign_id);
 void build_multiplayer_map_handles(s_data_array *map_handles);
-void levels_load_ugc_scenario(s_campaign_level_id const *map_id);
-void levels_load_ugc_campaign(s_campaign_level_id const *campaign_id);
+void levels_load_ugc_scenario(i343::HaloMapId const *map_id);
+void levels_load_ugc_campaign(i343::HaloMapId const *campaign_id);
 bool levels_begin_dvd_enumeration(void);
 e_async_completion levels_dvd_enumeration_callback(s_async_task *task);
 s_campaign_datum *add_campaign(s_blf_chunk_campaign const *campaign_chunk, char const *path, bool is_dlc);
 s_level_datum *add_level(s_blf_chunk_scenario const *scenario_chunk, char const *path, bool is_dlc);
-bool try_and_get_level_datum(s_data_array *levels, s_campaign_level_id const *map_id, s_level_datum *out_level);
-char const *find_level_path_by_id(s_data_array *levels, s_campaign_level_id const *map_id);
-bool try_and_get_level_path(s_data_array *levels, s_campaign_level_id const *map_id, char *path, long length);
+bool try_and_get_level_datum(s_data_array *levels, i343::HaloMapId const *map_id, s_level_datum *out_level);
+char const *find_level_path_by_id(s_data_array *levels, i343::HaloMapId const *map_id);
+bool try_and_get_level_path(s_data_array *levels, i343::HaloMapId const *map_id, char *path, long length);
 static bool sort_level_indices(long a, long b, void const *compare_data);
 static void sort_and_build_level_handles(s_data_array *map_handles, e_map_id *map_ids, long map_count, bool multiplayer);
 static int __cdecl sort_multiplayer_map(void const *a, void const *b);
 
-inline bool s_campaign_level_id::is_valid_wrap(void) const
-{
-	return reinterpret_cast<s_mcc_map_id const *>(this)->is_valid();
-}
-
-inline s_map_and_insertion_point s_campaign_level_id::to_pair_wrap(void) const
-{
-	s_map_and_insertion_point pair;
-	get_builtin_map_and_insertion_point(reinterpret_cast<s_halo_guid const *>(this), &pair);
-	return pair;
-}
-
 /* visible here although it is a function of its own: what it does to the registers matters to its callers */
-inline bool s_campaign_level_id::is_built_in_map_id(void) const
+inline bool i343::HaloMapId::IsBuiltInMapAndInsertionPointPair() const
 {
-	unsigned __int64 high = (unsigned __int64)data4[0] << 24 | (unsigned __int64)data4[1] << 16 | (unsigned __int64)data4[2] << 8 | (unsigned __int64)data4[3];
-	high <<= 32;
-	unsigned __int64 low = (unsigned __int64)data4[4] << 24 | (unsigned __int64)data4[5] << 16 | (unsigned __int64)data4[6] << 8 | (unsigned __int64)data4[7];
-
-	return data3 == 0x8888 && (high | low) == 0;
+	return data3 == 0x8888 && tail() == 0;
 }
 
 /* any insertion point of a built in map will do */
-inline bool s_campaign_level_id::matches(s_campaign_level_id const &other) const
+static inline bool map_ids_match(i343::HaloMapId const &a, i343::HaloMapId const &b)
 {
-	return is_built_in_map_id() ? data1 == other.data1 : *this == other;
+	return a.IsBuiltInMapAndInsertionPointPair() ? a.data1 == b.data1 : a == b;
 }
 
-static inline s_map_and_insertion_point make_map_and_insertion_point(short map_id, short insertion_point)
-{
-	return s_map_and_insertion_point(map_id, insertion_point);
-}
-
-static inline s_std_string guid_to_string(s_halo_guid const &guid)
+static inline s_std_string guid_to_string(i343::HaloMapId const &guid)
 {
 	return guid.to_string();
-}
-
-static inline c_external_host *get_external_host(void)
-{
-	return reinterpret_cast<c_external_host *>(shell_get_game_engine());
 }
 
 /* ---------- globals */
@@ -514,8 +337,8 @@ void levels_initialize(void)
 	data_make_valid(g_level_globals.campaign_insertions);
 	data_make_valid(g_level_globals.multiplayer_levels);
 
-	g_level_globals.campaign_extension = mcc_get_campaign_extension(GameEngineHelpers::get_game_engine_id());
-	g_level_globals.mapinfo_extension = mcc_get_mapinfo_extension(GameEngineHelpers::get_game_engine_id());
+	g_level_globals.campaign_extension = mcc_get_campaign_extension(GameEngineHelpers::GetCurrentModule());
+	g_level_globals.mapinfo_extension = mcc_get_mapinfo_extension(GameEngineHelpers::GetCurrentModule());
 	if (!g_level_globals.campaign_extension || !g_level_globals.mapinfo_extension)
 	{
 		match_display_assert(THIS_FILE, 209, false, "mcc file extensions returned nullptr", true);
@@ -526,7 +349,7 @@ void levels_initialize(void)
 	g_level_globals.enumeration_started = true;
 	g_level_globals.initialized = true;
 
-	if (is_dedicated_server() || shell_get_game_engine() != NULL)
+	if (is_dedicated_server() || shell_get_external_host() != NULL)
 	{
 		levels_begin_dvd_enumeration();
 		while (g_level_globals.enumeration_in_progress())
@@ -634,26 +457,26 @@ void levels_update(void)
 	}
 }
 
-void levels_load_ugc_scenario(s_campaign_level_id const *map_id)
+void levels_load_ugc_scenario(i343::HaloMapId const *map_id)
 {
-	match_display_assert(THIS_FILE, 362, shell_get_game_engine() != NULL, "shell_get_external_host() != nullptr", true);
+	match_display_assert(THIS_FILE, 362, shell_get_external_host() != NULL, "shell_get_external_host() != nullptr", true);
 
-	c_external_host *host = get_external_host();
-	void *data = NULL;
+	halo_interface::IGameEngineHost *host = shell_get_external_host();
+	char const *data = NULL;
 	unsigned long size = 0;
 	bool need_byte_swap = false;
-	bool success = host->get_scenario_data(map_id, &data, &size);
+	bool success = host->GetMultiplayerMapInfo((unsigned long const *)map_id, &data, &size);
 	match_assert(THIS_FILE, 371, success);
 
 	s_blf_chunk_scenario *scenario_chunk;
-	success = blf_parse_scenario_buffer(data, size, &scenario_chunk, &need_byte_swap);
+	success = blf_parse_scenario_buffer(const_cast<char *>(data), size, &scenario_chunk, &need_byte_swap);
 	match_assert(THIS_FILE, 375, success);
 	match_assert(THIS_FILE, 376, !need_byte_swap);
 
 	s_level_datum *level = add_level(scenario_chunk, "ugc scenario", false);
 	if (level)
 	{
-		success = host->get_scenario_path(map_id, level->scenario_file, sizeof(level->scenario_file));
+		success = host->GetScenarioMapId(map_id, level->scenario_file, sizeof(level->scenario_file));
 		match_assert(THIS_FILE, 384, success);
 	}
 }
@@ -663,7 +486,7 @@ void levels_load_ugc_scenario(s_campaign_level_id const *map_id)
 void clear_level_handle(s_mcc_level_handle_datum *level_handle)
 {
 	level_handle->flags = 0;
-	level_handle->map_id = *reinterpret_cast<s_campaign_level_id const *>(&k_empty_map_id);
+	level_handle->map_id = k_empty_map_id;
 }
 
 void copy_scenario_file_to_image_file(s_level_datum *level)
@@ -681,26 +504,26 @@ void levels_add_scenario_chunk(s_blf_chunk_scenario const *scenario_chunk, char 
 	add_level(scenario_chunk, path, is_dlc);
 }
 
-void levels_load_ugc_campaign(s_campaign_level_id const *campaign_id)
+void levels_load_ugc_campaign(i343::HaloMapId const *campaign_id)
 {
-	match_display_assert(THIS_FILE, 393, shell_get_game_engine() != NULL, "shell_get_external_host() != nullptr", true);
+	match_display_assert(THIS_FILE, 393, shell_get_external_host() != NULL, "shell_get_external_host() != nullptr", true);
 
-	void *data = NULL;
+	char const *data = NULL;
 	unsigned long size = 0;
 	bool need_byte_swap = false;
-	bool success = get_external_host()->get_campaign_data(campaign_id, &data, &size);
+	bool success = shell_get_external_host()->GetCampaignMapInfo(campaign_id, &data, &size);
 	match_assert(THIS_FILE, 401, success);
 
 	s_blf_chunk_campaign *campaign_chunk;
-	success = blf_parse_campaign_buffer(data, size, &campaign_chunk, &need_byte_swap);
+	success = blf_parse_campaign_buffer(const_cast<char *>(data), size, &campaign_chunk, &need_byte_swap);
 	match_assert(THIS_FILE, 405, success);
 	match_assert(THIS_FILE, 406, !need_byte_swap);
 
 	if (add_campaign(campaign_chunk, "ugc campaign", false))
 	{
-		for (s_campaign_level_id const &map_id : campaign_chunk->mcc_map_ids)
+		for (i343::HaloMapId const &map_id : campaign_chunk->map_ids)
 		{
-			if (map_id.is_null())
+			if (map_id.IsNull())
 			{
 				break;
 			}
@@ -709,7 +532,7 @@ void levels_load_ugc_campaign(s_campaign_level_id const *campaign_id)
 	}
 }
 
-static inline s_campaign_datum *find_campaign_by_id(s_data_array *campaigns, s_campaign_level_id const *campaign_id)
+static inline s_campaign_datum *find_campaign_by_id(s_data_array *campaigns, i343::HaloMapId const *campaign_id)
 {
 	c_data_iterator<s_campaign_datum> iterator;
 	iterator.begin(campaigns);
@@ -726,36 +549,36 @@ static inline s_campaign_datum *find_campaign_by_id(s_data_array *campaigns, s_c
 }
 
 /* the name is ours; *in_out_count is the size of the array and becomes the number of maps */
-void levels_get_campaign_map_ids(s_campaign_level_id const *campaign_id, s_campaign_level_id *out_map_ids, long *in_out_count)
+void levels_get_campaign_map_ids(i343::HaloMapId const *campaign_id, i343::HaloMapId *out_map_ids, long *in_out_count)
 {
 	match_assert(THIS_FILE, 441, out_map_ids!=NULL);
 	match_assert(THIS_FILE, 442, in_out_count!=NULL);
 
 	long count = 0;
 
-	if (g_level_globals.initialized && !g_level_globals.enumeration_in_progress() && campaign_id->is_valid_wrap())
+	if (g_level_globals.initialized && !g_level_globals.enumeration_in_progress() && campaign_id->IsNotNull())
 	{
 		s_campaign_datum const *campaign = find_campaign_by_id(g_level_globals.campaigns, campaign_id);
 
 		if (campaign != NULL && *in_out_count > 0)
 		{
-			s_campaign_level_id empty;
+			i343::HaloMapId empty;
 			__int64 maximum_count = *in_out_count;
-			s_campaign_level_id *end = out_map_ids + maximum_count;
+			i343::HaloMapId *end = out_map_ids + maximum_count;
 			/* a lambda with a copied pointer: with a plain access cl walks through the two arrays in another way */
-			auto map_id_at = [campaign](long index) -> s_campaign_level_id const &
+			auto map_id_at = [campaign](long index) -> i343::HaloMapId const &
 			{
 				return campaign->mcc_map_ids[index];
 			};
 
-			for (s_campaign_level_id *map_id = out_map_ids; map_id != end; ++map_id)
+			for (i343::HaloMapId *map_id = out_map_ids; map_id != end; ++map_id)
 			{
 				*map_id = empty;
 			}
 
 			for (__int64 i = 0; i < maximum_count; i++)
 			{
-				if (!map_id_at(count).is_valid_wrap())
+				if (!map_id_at(count).IsNotNull())
 				{
 					break;
 				}
@@ -769,7 +592,7 @@ void levels_get_campaign_map_ids(s_campaign_level_id const *campaign_id, s_campa
 	*in_out_count = count;
 }
 
-bool levels_try_and_get_campaign_map(s_campaign_level_id const *map_id, s_level_datum *level)
+bool levels_try_and_get_campaign_map(i343::HaloMapId const *map_id, s_level_datum *level)
 {
 	match_assert(THIS_FILE, 525, level!=NULL);
 
@@ -777,13 +600,13 @@ bool levels_try_and_get_campaign_map(s_campaign_level_id const *map_id, s_level_
 }
 
 /* the name is a guess */
-bool levels_try_and_get_campaign_insertion(s_campaign_level_id const *map_id, s_campaign_insertion_datum *insertion)
+bool levels_try_and_get_campaign_insertion(i343::HaloMapId const *map_id, s_campaign_insertion_datum *insertion)
 {
 	bool result = false;
 
 	match_assert(THIS_FILE, 536, insertion);
 
-	if (g_level_globals.initialized && map_id->is_valid_wrap())
+	if (g_level_globals.initialized && map_id->IsNotNull())
 	{
 		c_critical_section_scope lock(g_level_globals_lock);
 		c_data_iterator<s_campaign_insertion_datum> iterator;
@@ -792,7 +615,7 @@ bool levels_try_and_get_campaign_insertion(s_campaign_level_id const *map_id, s_
 		{
 			s_campaign_insertion_datum const *datum = iterator.get_datum();
 
-			if (datum->map_id.matches(*map_id))
+			if (map_ids_match(datum->map_id, *map_id))
 			{
 				*insertion = *datum;
 				result = true;
@@ -804,7 +627,7 @@ bool levels_try_and_get_campaign_insertion(s_campaign_level_id const *map_id, s_
 	return result;
 }
 
-bool levels_try_and_get_multiplayer_map(s_campaign_level_id const *map_id, s_level_datum *level)
+bool levels_try_and_get_multiplayer_map(i343::HaloMapId const *map_id, s_level_datum *level)
 {
 	match_assert(THIS_FILE, 567, level!=NULL);
 
@@ -852,7 +675,7 @@ s_campaign_runtime_level_definition const *levels_get_runtime_campaign_map(e_cam
 /* what the functions of this file expand; the name is ours */
 static inline bool use_hardcoded_maps(void)
 {
-	return shell_get_game_engine() != NULL && (scenario_try_and_get_game_globals() == NULL || shell_flag_14());
+	return shell_get_external_host() != NULL && (scenario_try_and_get_game_globals() == NULL || shell_is_server_session());
 }
 
 /* only the search for a path calls it */
@@ -892,7 +715,7 @@ s_campaign_runtime_level_definition const *levels_get_runtime_level_from_path(wc
 	return result;
 }
 
-s_campaign_level_id levels_get_campaign_id_from_path(wchar_t const *path)
+i343::HaloMapId levels_get_campaign_id_from_path(wchar_t const *path)
 {
 	if (use_hardcoded_maps())
 	{
@@ -900,7 +723,7 @@ s_campaign_level_id levels_get_campaign_id_from_path(wchar_t const *path)
 		{
 			if (wcsstr(path, tag_name_strip_path(entry.scenario_path_wide)) != NULL)
 			{
-				return *reinterpret_cast<s_campaign_level_id const *>(&g_default_campaign_id);
+				return g_default_campaign_id;
 			}
 		}
 	}
@@ -908,7 +731,7 @@ s_campaign_level_id levels_get_campaign_id_from_path(wchar_t const *path)
 	s_campaign_runtime_level_definition const *level_data = levels_get_runtime_level_from_path(path);
 	if (level_data != NULL)
 	{
-		return *reinterpret_cast<s_campaign_level_id const *>(&campaign_id_to_guid(level_data->campaign_id));
+		return GameEngineHelpers::LocalCampaignIdToHaloCampaignId(level_data->campaign_id);
 	}
 
 	c_data_iterator<s_campaign_datum> iterator;
@@ -918,7 +741,7 @@ s_campaign_level_id levels_get_campaign_id_from_path(wchar_t const *path)
 		s_campaign_datum *campaign = iterator.get_datum();
 		for (long i = 0; i < (sizeof(campaign->mcc_map_ids) / sizeof(campaign->mcc_map_ids[0])); i++)
 		{
-			if (campaign->mcc_map_ids[i].is_null())
+			if (campaign->mcc_map_ids[i].IsNull())
 			{
 				break;
 			}
@@ -930,10 +753,10 @@ s_campaign_level_id levels_get_campaign_id_from_path(wchar_t const *path)
 				if (!MultiByteToWideChar(CP_UTF8, 0, level.scenario_file, -1, level_path, k_level_path_length))
 				{
 					match_assert(THIS_FILE, 886, false);
-					return *reinterpret_cast<s_campaign_level_id const *>(&k_empty_campaign_id);
+					return k_empty_campaign_id;
 				}
 
-				if (wcscmp(tag_name_strip_path(level_path), tag_name_strip_path(path)) == 0 && campaign->mcc_map_ids[0].is_valid_wrap())
+				if (wcscmp(tag_name_strip_path(level_path), tag_name_strip_path(path)) == 0 && campaign->mcc_map_ids[0].IsNotNull())
 				{
 					return campaign->campaign_id;
 				}
@@ -941,12 +764,12 @@ s_campaign_level_id levels_get_campaign_id_from_path(wchar_t const *path)
 		}
 	}
 
-	return *reinterpret_cast<s_campaign_level_id const *>(&k_empty_campaign_id);
+	return k_empty_campaign_id;
 }
 
-s_campaign_level_id levels_get_map_id_from_path(wchar_t const *path)
+i343::HaloMapId levels_get_map_id_from_path(wchar_t const *path)
 {
-	s_campaign_level_id result = *reinterpret_cast<s_campaign_level_id const *>(&k_empty_map_id);
+	i343::HaloMapId result = k_empty_map_id;
 
 	if (use_hardcoded_maps())
 	{
@@ -954,7 +777,7 @@ s_campaign_level_id levels_get_map_id_from_path(wchar_t const *path)
 		{
 			if (wcsstr(path, tag_name_strip_path(entry.scenario_path_wide)) != NULL)
 			{
-				s_campaign_level_id hardcoded;
+				i343::HaloMapId hardcoded;
 				hardcoded.data1 = entry.mcc_map_id;
 				memset(&hardcoded.data4, 0, sizeof(hardcoded.data4));
 				hardcoded.data2 = 0;
@@ -968,14 +791,14 @@ s_campaign_level_id levels_get_map_id_from_path(wchar_t const *path)
 	s_campaign_runtime_level_definition const *level = levels_get_runtime_level_from_path(path);
 	if (level != NULL)
 	{
-		result = *reinterpret_cast<s_campaign_level_id const *>(&legacy_map_id_to_guid(level->map_id));
+		result = GameEngineHelpers::LocalMapIdToHaloMapId(level->map_id);
 	}
 
 	return result;
 }
 
 /* the campaigns of the game itself have such identifiers */
-static inline bool is_built_in_campaign(s_halo_guid const &campaign_id)
+static inline bool is_built_in_campaign(i343::HaloMapId const &campaign_id)
 {
 	if (campaign_id.data3 != 0x1111)
 	{
@@ -989,20 +812,20 @@ static inline bool is_built_in_campaign(s_halo_guid const &campaign_id)
 	return (high | low) == 0 && campaign_id.data2 == 1 && campaign_id.data1 <= 6;
 }
 
-s_halo_guid levels_get_campaign_next_map(s_halo_guid const &campaign_id, s_halo_guid const &map_id)
+i343::HaloMapId levels_get_campaign_next_map(i343::HaloMapId const &campaign_id, i343::HaloMapId const &map_id)
 {
-	s_halo_guid result = k_empty_map_id;
+	i343::HaloMapId result = k_empty_map_id;
 
 	if (is_built_in_campaign(campaign_id))
 	{
-		e_campaign_id legacy_campaign_id = campaign_id_from_guid(campaign_id);
-		e_map_id legacy_map_id = (e_map_id)legacy_map_id_from_guid(map_id);
+		e_campaign_id legacy_campaign_id = GameEngineHelpers::HaloCampaignIdToLocalCampaignId(campaign_id);
+		e_map_id legacy_map_id = GameEngineHelpers::HaloMapIdToLocalMapId(map_id);
 
-		result = legacy_map_id_to_guid(levels_get_campaign_next_map_id(legacy_campaign_id, legacy_map_id));
+		result = GameEngineHelpers::LocalMapIdToHaloMapId(levels_get_campaign_next_map_id(legacy_campaign_id, legacy_map_id));
 	}
 	else if (g_level_globals.initialized &&
-		reinterpret_cast<s_mcc_map_id const *>(&campaign_id)->is_valid() &&
-		reinterpret_cast<s_mcc_map_id const *>(&map_id)->is_valid())
+		campaign_id.IsNotNull() &&
+		map_id.IsNotNull())
 	{
 		c_critical_section_scope lock(g_level_globals_lock);
 		c_data_iterator<s_campaign_datum> iterator;
@@ -1011,18 +834,18 @@ s_halo_guid levels_get_campaign_next_map(s_halo_guid const &campaign_id, s_halo_
 		{
 			s_campaign_datum *campaign = iterator.get_datum();
 
-			if (campaign->campaign_id == *reinterpret_cast<s_campaign_level_id const *>(&campaign_id))
+			if (campaign->campaign_id == campaign_id)
 			{
 				long next_map_index = NONE;
 
 				for (long i = 0; i < NUMBEROF(campaign->mcc_map_ids); i++)
 				{
-					if (campaign->mcc_map_ids[i].matches(*reinterpret_cast<s_campaign_level_id const *>(&map_id)))
+					if (map_ids_match(campaign->mcc_map_ids[i], map_id))
 					{
 						if (next_map_index != NONE)
 						{
 							error(_error_silent, "levels: mcc_map_id %s already exists in campaign %s.",
-								guid_to_string(reinterpret_cast<s_halo_guid const &>(campaign->mcc_map_ids[next_map_index])).c_str(),
+								guid_to_string(campaign->mcc_map_ids[next_map_index]).c_str(),
 								guid_to_string(campaign_id).c_str());
 						}
 
@@ -1032,7 +855,7 @@ s_halo_guid levels_get_campaign_next_map(s_halo_guid const &campaign_id, s_halo_
 
 				if (next_map_index != NONE)
 				{
-					result = reinterpret_cast<s_halo_guid const &>(campaign->mcc_map_ids[next_map_index]);
+					result = campaign->mcc_map_ids[next_map_index];
 					break;
 				}
 			}
@@ -1135,9 +958,9 @@ e_map_id levels_get_campaign_highest_map_id(e_campaign_id campaign_id)
 	return result;
 }
 
-s_campaign_level_id levels_get_default_multiplayer_map_id(void)
+i343::HaloMapId levels_get_default_multiplayer_map_id(void)
 {
-	s_campaign_level_id result = *reinterpret_cast<s_campaign_level_id const *>(&k_empty_map_id);
+	i343::HaloMapId result = k_empty_map_id;
 
 	if (use_hardcoded_maps())
 	{
@@ -1147,11 +970,11 @@ s_campaign_level_id levels_get_default_multiplayer_map_id(void)
 
 			if (mcc_map_id < _mcc_map_id_first_multiplayer_level || mcc_map_id > _mcc_map_id_last_multiplayer_level)
 			{
-				s_map_and_insertion_point const &pair = result.is_built_in_map_id() ? make_map_and_insertion_point((short)result.data1, result.data2) : make_map_and_insertion_point(NONE, 0);
+				i343::BuiltInMapAndInsertionPointPair const &pair = result.IsBuiltInMapAndInsertionPointPair() ? i343::BuiltInMapAndInsertionPointPair((short)result.data1, result.data2) : i343::BuiltInMapAndInsertionPointPair(NONE, 0);
 
-				if (result.is_null() || mcc_map_id < pair.map_id)
+				if (result.IsNull() || mcc_map_id < pair.map_id)
 				{
-					s_campaign_level_id hardcoded;
+					i343::HaloMapId hardcoded;
 					hardcoded.data1 = mcc_map_id;
 					memset(&hardcoded.data4, 0, sizeof(hardcoded.data4));
 					hardcoded.data2 = 0;
@@ -1161,7 +984,7 @@ s_campaign_level_id levels_get_default_multiplayer_map_id(void)
 			}
 		}
 
-		if (result.is_valid_wrap())
+		if (result.IsNotNull())
 		{
 			return result;
 		}
@@ -1171,7 +994,7 @@ s_campaign_level_id levels_get_default_multiplayer_map_id(void)
 
 	if (ui_level_definitions != NULL)
 	{
-		long map_id = legacy_map_id_from_guid(*reinterpret_cast<s_halo_guid const *>(&result));
+		long map_id = GameEngineHelpers::HaloMapIdToLocalMapId(result);
 
 		for (long i = 0; i < ui_level_definitions->multiplayer_levels.count; i++)
 		{
@@ -1179,9 +1002,9 @@ s_campaign_level_id levels_get_default_multiplayer_map_id(void)
 
 			match_assert(THIS_FILE, 1073, multiplayer_level);
 
-			if (multiplayer_level->map_id != _map_id_none && (result.is_null() || multiplayer_level->map_id < map_id))
+			if (multiplayer_level->map_id != _map_id_none && (result.IsNull() || multiplayer_level->map_id < map_id))
 			{
-				result = *reinterpret_cast<s_campaign_level_id const *>(&legacy_map_id_to_guid(multiplayer_level->map_id));
+				result = GameEngineHelpers::LocalMapIdToHaloMapId(multiplayer_level->map_id);
 			}
 		}
 	}
@@ -1290,7 +1113,7 @@ e_async_completion levels_dvd_enumeration_callback(s_async_task *task)
 
 			if (!csstricmp(extension, "campaign") || !csstricmp(extension, g_level_globals.campaign_extension))
 			{
-				byte buffer[sizeof(s_blf_chunk_campaign)];
+				byte buffer[sizeof(s_blffile_levels<s_blf_chunk_campaign>) + k_level_file_spare_size];
 				s_blf_chunk_campaign *data = NULL;
 				bool must_byte_swap = false;
 				levels_read_campaign(&file, buffer, sizeof(buffer), &data, &must_byte_swap);
@@ -1305,7 +1128,7 @@ e_async_completion levels_dvd_enumeration_callback(s_async_task *task)
 			}
 			else if (!csstricmp(extension, "mapinfo") || !csstricmp(extension, g_level_globals.mapinfo_extension))
 			{
-				byte buffer[sizeof(s_blf_chunk_scenario)];
+				byte buffer[sizeof(s_blffile_levels<s_blf_chunk_scenario>) + k_level_file_spare_size];
 				s_blf_chunk_scenario *data = NULL;
 				bool must_byte_swap = false;
 				levels_read_mapinfo(&file, buffer, sizeof(buffer), &data, &must_byte_swap);
@@ -1347,16 +1170,16 @@ s_campaign_datum *add_campaign(s_blf_chunk_campaign const *campaign_chunk, char 
 
 		for (long map_index = 0; map_index < k_maximum_campaign_map_ids; map_index++)
 		{
-			campaign->mcc_map_ids[map_index] = s_campaign_level_id();
+			campaign->mcc_map_ids[map_index] = i343::HaloMapId();
 
-			if (VALID_INDEX(map_index, NUMBEROF(campaign_chunk->mcc_map_ids)))
+			if (VALID_INDEX(map_index, NUMBEROF(campaign_chunk->map_ids)))
 			{
-				campaign->mcc_map_ids[map_index] = campaign_chunk->mcc_map_ids[map_index];
+				campaign->mcc_map_ids[map_index] = campaign_chunk->map_ids[map_index];
 			}
 
 			if (!found_last_map)
 			{
-				if (campaign->mcc_map_ids[map_index].is_valid_wrap())
+				if (campaign->mcc_map_ids[map_index].IsNotNull())
 				{
 					campaign->map_count++;
 				}
@@ -1367,15 +1190,15 @@ s_campaign_datum *add_campaign(s_blf_chunk_campaign const *campaign_chunk, char 
 			}
 			else
 			{
-				match_display_assert(THIS_FILE, 1358, campaign->mcc_map_ids[map_index].is_null(), "campaign->mcc_map_ids[map_index].IsNull()", true);
+				match_display_assert(THIS_FILE, 1358, campaign->mcc_map_ids[map_index].IsNull(), "campaign->mcc_map_ids[map_index].IsNull()", true);
 			}
 		}
 
-		NETWORK_EVENT(_network_event_level_message, ("levels: added campaign '%S'", campaign_chunk->name));
+		NETWORK_EVENT(_network_event_level_message, ("levels: added campaign '%S'", campaign_chunk->names[0]));
 	}
 	else
 	{
-		NETWORK_EVENT(_network_event_level_warning, ("levels: unable to add campaign '%S', maximum number of campaigns already loaded!", campaign_chunk->name));
+		NETWORK_EVENT(_network_event_level_warning, ("levels: unable to add campaign '%S', maximum number of campaigns already loaded!", campaign_chunk->names[0]));
 	}
 
 	return campaign;
@@ -1385,22 +1208,22 @@ s_level_datum *add_level(s_blf_chunk_scenario const *scenario_chunk, char const 
 {
 	c_critical_section_scope lock(g_level_globals_lock);
 	s_level_datum *level = NULL;
-	unsigned long flags = scenario_chunk->flags;
+	unsigned long flags = *(unsigned long const *)&scenario_chunk->flags;
 
-	if (TEST_FLAG(flags, _scenario_chunk_unknown1_bit))
+	if (TEST_FLAG(flags, _scenario_chunk_is_main_menu_bit))
 	{
 		match_unreachable(THIS_FILE, 1387);
 	}
-	else if (TEST_FLAG(flags, _scenario_chunk_campaign_bit) || TEST_FLAG(flags, _scenario_chunk_multiplayer_bit))
+	else if (TEST_FLAG(flags, _scenario_chunk_is_campaign_bit) || TEST_FLAG(flags, _scenario_chunk_is_multiplayer_bit))
 	{
 		s_data_array *levels = NULL;
 		long level_index;
 
-		if (TEST_FLAG(flags, _scenario_chunk_campaign_bit))
+		if (TEST_FLAG(flags, _scenario_chunk_is_campaign_bit))
 		{
 			levels = g_level_globals.campaign_levels;
 		}
-		else if (TEST_FLAG(flags, _scenario_chunk_multiplayer_bit))
+		else if (TEST_FLAG(flags, _scenario_chunk_is_multiplayer_bit))
 		{
 			levels = g_level_globals.multiplayer_levels;
 		}
@@ -1422,49 +1245,49 @@ s_level_datum *add_level(s_blf_chunk_scenario const *scenario_chunk, char const 
 
 			if (level != NULL)
 			{
-				if (TEST_FLAG(flags, _scenario_chunk_unknown0_bit))
+				if (TEST_FLAG(flags, _scenario_chunk_allows_saved_films_bit))
 				{
-					level->flags.all = FLAG(_scenario_chunk_unknown0_bit);
+					level->flags.all = FLAG(_scenario_chunk_allows_saved_films_bit);
 				}
 				else
 				{
 					level->flags.all = 0;
 				}
 
-				if (TEST_FLAG(flags, _scenario_chunk_campaign_bit))
+				if (TEST_FLAG(flags, _scenario_chunk_is_campaign_bit))
 				{
 					level->flags.campaign = true;
 				}
-				else if (TEST_FLAG(flags, _scenario_chunk_multiplayer_bit))
+				else if (TEST_FLAG(flags, _scenario_chunk_is_multiplayer_bit))
 				{
 					level->flags.multiplayer = true;
 				}
 
-				if (TEST_FLAG(flags, _scenario_chunk_unknown4_bit))
+				if (TEST_FLAG(flags, _scenario_chunk_in_dlc_directory_bit))
 				{
-					level->flags.unknown4 = true;
+					level->flags.in_dlc_directory = true;
 				}
-				else if (TEST_FLAG(flags, _scenario_chunk_unknown5_bit))
+				else if (TEST_FLAG(flags, _scenario_chunk_in_test_directory_bit))
 				{
-					level->flags.unknown5 = true;
+					level->flags.in_test_directory = true;
 				}
-				else if (TEST_FLAG(flags, _scenario_chunk_unknown6_bit))
+				else if (TEST_FLAG(flags, _scenario_chunk_in_temp_directory_bit))
 				{
-					level->flags.unknown6 = true;
+					level->flags.in_temp_directory = true;
 				}
-				else if (TEST_FLAG(flags, _scenario_chunk_full_path_bit))
+				else if (TEST_FLAG(flags, _scenario_chunk_use_full_scenario_tag_name_bit))
 				{
 					level->flags.full_path = true;
 				}
 
 				level->map_id = scenario_chunk->map_id;
-				ustrnzcpy(level->name, scenario_chunk->name, NUMBEROF(level->name));
+				ustrnzcpy(level->name, scenario_chunk->names[0], NUMBEROF(level->name));
 				level->map_id_unused = NONE;
 				memset(level->maximum_teams, 0, sizeof(level->maximum_teams));
 
 				for (long team_index = 0; team_index < NUMBEROF(level->maximum_teams); team_index++)
 				{
-					level->maximum_teams[team_index] = MIN(scenario_chunk->maximum_teams[team_index], 255);
+					level->maximum_teams[team_index] = MIN((byte)scenario_chunk->maximum_teams[team_index], 255);
 				}
 
 				if (level->flags.is_campaign())
@@ -1476,9 +1299,9 @@ s_level_datum *add_level(s_blf_chunk_scenario const *scenario_chunk, char const 
 						s_campaign_insertion_datum *insertion = (s_campaign_insertion_datum *)datum_get(g_level_globals.campaign_insertions, insertion_index);
 						short insertion_count = 0;
 
-						for (short i = 0; i < k_scenario_chunk_insertion_count; i++)
+						for (short i = 0; i < (long)NUMBEROF(scenario_chunk->insertions); i++)
 						{
-							if (scenario_chunk->insertions[i][0])
+							if (scenario_chunk->insertions[i].valid)
 							{
 								insertion_count++;
 							}
@@ -1515,18 +1338,18 @@ s_level_datum *add_level(s_blf_chunk_scenario const *scenario_chunk, char const 
 		}
 		else
 		{
-			NETWORK_EVENT(_network_event_level_warning, ("levels: unable to add level '%S', maximum levels of this type already enumerated", scenario_chunk->name));
+			NETWORK_EVENT(_network_event_level_warning, ("levels: unable to add level '%S', maximum levels of this type already enumerated", scenario_chunk->names[0]));
 		}
 	}
 	else
 	{
-		NETWORK_EVENT(_network_event_level_warning, ("levels: unable to add level '%S', unknown scenario type", scenario_chunk->name));
+		NETWORK_EVENT(_network_event_level_warning, ("levels: unable to add level '%S', unknown scenario type", scenario_chunk->names[0]));
 	}
 
 	return level;
 }
 
-char const *find_level_path_by_id(s_data_array *levels, s_campaign_level_id const *map_id)
+char const *find_level_path_by_id(s_data_array *levels, i343::HaloMapId const *map_id)
 {
 	c_data_iterator<s_level_datum> iterator;
 	iterator.begin(levels);
@@ -1542,7 +1365,7 @@ char const *find_level_path_by_id(s_data_array *levels, s_campaign_level_id cons
 	return NULL;
 }
 
-bool try_and_get_level_path(s_data_array *levels, s_campaign_level_id const *map_id, char *path, long length)
+bool try_and_get_level_path(s_data_array *levels, i343::HaloMapId const *map_id, char *path, long length)
 {
 	bool result = false;
 	c_data_iterator<s_level_datum> iterator;
@@ -1551,7 +1374,7 @@ bool try_and_get_level_path(s_data_array *levels, s_campaign_level_id const *map
 	{
 		s_level_datum const *level = iterator.get_datum();
 
-		if (level->map_id.matches(*map_id))
+		if (map_ids_match(level->map_id, *map_id))
 		{
 			csstrnzcpy(path, level->scenario_file, length);
 			result = true;
@@ -1562,9 +1385,9 @@ bool try_and_get_level_path(s_data_array *levels, s_campaign_level_id const *map
 	return result;
 }
 
-bool levels_try_get_campaign_id_for_map(s_campaign_level_id const *map_id, s_campaign_level_id *out_campaign_id)
+bool levels_try_get_campaign_id_for_map(i343::HaloMapId const *map_id, i343::HaloMapId *out_campaign_id)
 {
-	*out_campaign_id = *reinterpret_cast<s_campaign_level_id const *>(&k_empty_campaign_id);
+	*out_campaign_id = k_empty_campaign_id;
 
 	c_critical_section_scope lock(g_level_globals_lock);
 	c_data_iterator<s_campaign_datum> iterator;
@@ -1577,19 +1400,19 @@ bool levels_try_get_campaign_id_for_map(s_campaign_level_id const *map_id, s_cam
 			if (campaign->mcc_map_ids[i] == *map_id)
 			{
 				*out_campaign_id = campaign->campaign_id;
-				return out_campaign_id->is_valid_wrap();
+				return out_campaign_id->IsNotNull();
 			}
 		}
 	}
 
-	return out_campaign_id->is_valid_wrap();
+	return out_campaign_id->IsNotNull();
 }
 
-bool try_and_get_level_datum(s_data_array *levels, s_campaign_level_id const *map_id, s_level_datum *out_level)
+bool try_and_get_level_datum(s_data_array *levels, i343::HaloMapId const *map_id, s_level_datum *out_level)
 {
 	bool result = false;
 
-	if (g_level_globals.initialized && map_id->is_valid_wrap())
+	if (g_level_globals.initialized && map_id->IsNotNull())
 	{
 		c_critical_section_scope lock(g_level_globals_lock);
 		c_data_iterator<s_level_datum> iterator;
@@ -1598,7 +1421,7 @@ bool try_and_get_level_datum(s_data_array *levels, s_campaign_level_id const *ma
 		{
 			s_level_datum const *level = iterator.get_datum();
 
-			if (level->map_id.matches(*map_id))
+			if (map_ids_match(level->map_id, *map_id))
 			{
 				*out_level = *level;
 				result = true;
@@ -1660,16 +1483,17 @@ void build_campaign_map_handles(s_data_array *map_handles, e_campaign_id campaig
 	{
 		match_assert(THIS_FILE, 1607, campaign_id == _campaign_id_default);
 
-		s_halo_guid mcc_campaign_id = g_default_campaign_id;
-		s_campaign_level_id mcc_map_ids[k_maximum_campaign_map_ids];
+		i343::HaloMapId mcc_campaign_id = g_default_campaign_id;
+		i343::HaloMapId mcc_map_ids[k_maximum_campaign_map_ids];
 		count = NUMBEROF(mcc_map_ids);
-		levels_get_campaign_map_ids(reinterpret_cast<s_campaign_level_id const *>(&mcc_campaign_id), mcc_map_ids, &count);
+		levels_get_campaign_map_ids(&mcc_campaign_id, mcc_map_ids, &count);
 
 		for (long i = 0; i < count; i++)
 		{
-			s_campaign_level_id const &mcc_map_id = mcc_map_ids[i];
-			match_display_assert(THIS_FILE, 1616, mcc_map_id.is_valid_wrap() && mcc_map_id.is_built_in_map_id(), "mcc_map_id.IsNotNull() && mcc_map_id.IsBuiltInMapAndInsertionPointPair()", true);
-			levels[i] = (e_map_id)levels_constants_get_map_id_from_mcc_map_id(mcc_map_id.to_pair_wrap().map_id);
+			i343::HaloMapId const &mcc_map_id = mcc_map_ids[i];
+			match_display_assert(THIS_FILE, 1616, mcc_map_id.IsNotNull() && mcc_map_id.IsBuiltInMapAndInsertionPointPair(), "mcc_map_id.IsNotNull() && mcc_map_id.IsBuiltInMapAndInsertionPointPair()", true);
+			i343::BuiltInMapAndInsertionPointPair pair = mcc_map_id.GetBuiltInMapAndInsertionPointPair();
+			levels[i] = (e_map_id)levels_constants_get_map_id_from_mcc_map_id(pair.map_id);
 		}
 	}
 
@@ -1719,7 +1543,7 @@ void build_multiplayer_map_handles(s_data_array *map_handles)
 					(unsigned long)level->map_id.data4[7];
 				if ((lo | hi) == 0)
 				{
-					s_map_and_insertion_point pair = level->map_id.to_pair_wrap();
+					i343::BuiltInMapAndInsertionPointPair pair = level->map_id.GetBuiltInMapAndInsertionPointPair();
 					levels[count] = (e_map_id)levels_constants_get_map_id_from_mcc_map_id(pair.map_id);
 					count++;
 				}
@@ -1757,8 +1581,8 @@ static void sort_and_build_level_handles(s_data_array *map_handles, e_map_id *ma
 		{
 			s_mcc_level_handle_datum *level_handle = (s_mcc_level_handle_datum *)datum_get(map_handles, datum_index);
 			level_handle->flags = 0;
-			level_handle->map_id = *reinterpret_cast<s_campaign_level_id const *>(&k_empty_map_id);
-			level_handle->map_id = *reinterpret_cast<s_campaign_level_id const *>(&legacy_map_id_to_guid(map_ids[i]));
+			level_handle->map_id = k_empty_map_id;
+			level_handle->map_id = GameEngineHelpers::LocalMapIdToHaloMapId(map_ids[i]);
 		}
 	}
 }
@@ -1767,10 +1591,10 @@ static int __cdecl sort_multiplayer_map(void const *a, void const *b)
 {
 	e_map_id id_a = *(e_map_id const *)a;
 	e_map_id id_b = *(e_map_id const *)b;
-	s_halo_guid mcc_a = legacy_map_id_to_guid(id_a);
-	s_halo_guid mcc_b = legacy_map_id_to_guid(id_b);
-	s_multiplayer_ui_level_definition const *level_data_a = levels_get_multiplayer_ui_level(reinterpret_cast<s_campaign_level_id const *>(&mcc_a));
-	s_multiplayer_ui_level_definition const *level_data_b = levels_get_multiplayer_ui_level(reinterpret_cast<s_campaign_level_id const *>(&mcc_b));
+	i343::HaloMapId mcc_a = GameEngineHelpers::LocalMapIdToHaloMapId(id_a);
+	i343::HaloMapId mcc_b = GameEngineHelpers::LocalMapIdToHaloMapId(id_b);
+	s_multiplayer_ui_level_definition const *level_data_a = levels_get_multiplayer_ui_level(&mcc_a);
+	s_multiplayer_ui_level_definition const *level_data_b = levels_get_multiplayer_ui_level(&mcc_b);
 
 	match_assert(THIS_FILE, 1821, level_data_a && level_data_b);
 
@@ -1798,86 +1622,34 @@ bool levels_path_is_ugc(wchar_t const *name)
 	return starts_with_no_case({ name, wcslen(name) }, k_ugc_prefix_wide) != 0;
 }
 
-/* ---------- s_campaign_level_id methods */
+/* ---------- i343::HaloMapId methods */
 
-s_campaign_level_id::s_campaign_level_id(void)
+__declspec(noinline) bool i343::HaloMapId::IsNull() const
 {
-	data1 = 0;
-	data2 = 0;
-	data3 = 0;
-	memset(&data4, 0, sizeof(data4));
+	return is_empty();
 }
 
-__declspec(noinline) bool s_campaign_level_id::is_null(void) const
+__declspec(noinline) bool i343::HaloMapId::operator==(i343::HaloMapId const &other) const
 {
-	if (data1 != 0 || data2 != 0 || data3 != 0)
-	{
-		return false;
-	}
-
-	unsigned __int64 value = 0;
-	value = (value << 8) | data4[0];
-	value = (value << 8) | data4[1];
-	value = (value << 8) | data4[2];
-	value = (value << 8) | data4[3];
-	value = (value << 8) | data4[4];
-	value = (value << 8) | data4[5];
-	value = (value << 8) | data4[6];
-	value = (value << 8) | data4[7];
-
-	if (value != 0)
-	{
-		return false;
-	}
-
-	return true;
+	return compare_halo_map_ids(*this, other) == 0;
 }
 
-static int compare_mcc_map_id(s_campaign_level_id const *a, s_campaign_level_id const *b)
-{
-	if (a->data1 != b->data1)
-	{
-		return a->data1 < b->data1 ? -1 : 1;
-	}
-	if (a->data2 != b->data2)
-	{
-		return a->data2 < b->data2 ? -1 : 1;
-	}
-	if (a->data3 != b->data3)
-	{
-		return a->data3 < b->data3 ? -1 : 1;
-	}
-	for (unsigned __int64 i = 0; i < 8; i++)
-	{
-		if (a->data4[i] != b->data4[i])
-		{
-			return a->data4[i] < b->data4[i] ? -1 : 1;
-		}
-	}
-	return 0;
-}
-
-__declspec(noinline) bool s_campaign_level_id::operator==(s_campaign_level_id const &other) const
-{
-	return compare_mcc_map_id(this, &other) == 0;
-}
-
-bool levels_get_campaign_id_for_scenario(char const *scenario, s_campaign_level_id *out_campaign_id)
+bool levels_get_campaign_id_for_scenario(char const *scenario, i343::HaloMapId *out_campaign_id)
 {
 	match_assert(THIS_FILE, 638, out_campaign_id);
 
-	s_campaign_level_id campaign_id;
+	i343::HaloCampaignId campaign_id;
 	if (g_level_globals.initialized)
 	{
 		c_critical_section_scope lock(g_level_globals_lock);
 		c_data_iterator<s_campaign_datum> iterator;
 		iterator.begin(g_level_globals.campaigns);
-		while (iterator.next() && campaign_id.is_null())
+		while (iterator.next() && campaign_id.IsNull())
 		{
 			s_campaign_datum *campaign = iterator.get_datum();
 			for (long i = 0; i < NUMBEROF(campaign->mcc_map_ids); i++)
 			{
-				if (!campaign->mcc_map_ids[i].is_valid_wrap())
+				if (!campaign->mcc_map_ids[i].IsNotNull())
 				{
 					break;
 				}
@@ -1893,15 +1665,15 @@ bool levels_get_campaign_id_for_scenario(char const *scenario, s_campaign_level_
 	}
 
 	*out_campaign_id = campaign_id;
-	return campaign_id.is_valid_wrap();
+	return campaign_id.IsNotNull();
 }
 
 /* the name is ours */
-static inline char const *levels_get_multiplayer_path(s_campaign_level_id const &map_id)
+static inline char const *levels_get_multiplayer_path(i343::HaloMapId const &map_id)
 {
 	if (levels_use_hardcoded_maps())
 	{
-		long mcc_map_id = map_id.to_pair().map_id;
+		long mcc_map_id = map_id.GetBuiltInMapAndInsertionPointPair().map_id;
 
 		for (s_level_constant const &entry : k_level_constants)
 		{
@@ -1917,19 +1689,19 @@ static inline char const *levels_get_multiplayer_path(s_campaign_level_id const 
 	return level_data != NULL ? level_data->scenario_file : NULL;
 }
 
-char const *levels_get_path(s_halo_guid const &campaign_id, s_halo_guid const &map_id)
+char const *levels_get_path(i343::HaloMapId const &campaign_id, i343::HaloMapId const &map_id)
 {
-	s_campaign_level_id const &level_id = reinterpret_cast<s_campaign_level_id const &>(map_id);
+	i343::HaloMapId const &level_id = map_id;
 	char const *path = NULL;
 
-	if (level_id == *reinterpret_cast<s_campaign_level_id const *>(&k_shell_special_map_id))
+	if (level_id == k_shell_special_map_id)
 	{
 		return k_main_menu_scenario_tag;
 	}
 
-	if (!level_id.is_built_in_map_id() && level_id.is_valid_wrap())
+	if (!level_id.IsBuiltInMapAndInsertionPointPair() && level_id.IsNotNull())
 	{
-		if (reinterpret_cast<s_mcc_map_id const &>(campaign_id).is_valid())
+		if (campaign_id.IsNotNull())
 		{
 			path = find_level_path_by_id(g_level_globals.campaign_levels, &level_id);
 		}
@@ -1943,15 +1715,15 @@ char const *levels_get_path(s_halo_guid const &campaign_id, s_halo_guid const &m
 			}
 		}
 	}
-	else if (level_id.is_built_in_map_id())
+	else if (level_id.IsBuiltInMapAndInsertionPointPair())
 	{
-		if (reinterpret_cast<s_campaign_level_id const &>(campaign_id).is_null())
+		if (campaign_id.IsNull())
 		{
 			path = levels_get_multiplayer_path(level_id);
 		}
 		else
 		{
-			s_campaign_runtime_level_definition const *level_data = levels_get_runtime_campaign_map(campaign_id_from_guid(campaign_id), (e_map_id)legacy_map_id_from_guid(map_id));
+			s_campaign_runtime_level_definition const *level_data = levels_get_runtime_campaign_map(GameEngineHelpers::HaloCampaignIdToLocalCampaignId(campaign_id), GameEngineHelpers::HaloMapIdToLocalMapId(map_id));
 
 			if (level_data != NULL)
 			{
@@ -1967,19 +1739,19 @@ char const *levels_get_path(s_halo_guid const &campaign_id, s_halo_guid const &m
 	return path;
 }
 
-char *levels_get_path_copy(s_campaign_level_id const *campaign_id, s_campaign_level_id const *map_id, char *path, long maximum_characters)
+char *levels_get_path_copy(i343::HaloMapId const *campaign_id, i343::HaloMapId const *map_id, char *path, long maximum_characters)
 {
 	match_assert(THIS_FILE, 708, path!=NULL);
 	match_assert(THIS_FILE, 709, maximum_characters>0);
 	c_critical_section_scope lock(g_level_globals_lock);
 	path[0] = 0;
-	s_campaign_level_id const &level_id = *map_id;
+	i343::HaloMapId const &level_id = *map_id;
 
-	if (level_id == *reinterpret_cast<s_campaign_level_id const *>(&k_shell_special_map_id))
+	if (level_id == k_shell_special_map_id)
 	{
 		csstrnzcpy(path, k_main_menu_scenario_tag, maximum_characters);
 	}
-	else if (campaign_id->is_valid_wrap())
+	else if (campaign_id->IsNotNull())
 	{
 		try_and_get_level_path(g_level_globals.campaign_levels, &level_id, path, maximum_characters);
 	}

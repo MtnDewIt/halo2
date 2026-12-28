@@ -469,10 +469,10 @@ struct s_network_message_parameters_update
 	bool out_of_sync;
 	bool out_of_sync_determinism_failure;
 	bool map_valid;
-	s_halo_guid mcc_campaign_id;
+	i343::HaloMapId mcc_campaign_id;
 	wchar_t scenario_path[k_network_message_scenario_path_length];
 	char map_count;
-	s_halo_guid mcc_map_ids[k_network_maximum_games_described];
+	i343::HaloMapId mcc_map_ids[k_network_maximum_games_described];
 	s_map_id secure_map_ids[k_network_maximum_games_described];
 	bool game_instance_valid;
 	unsigned __int64 game_instance;
@@ -575,10 +575,10 @@ struct s_network_message_parameters_request
 	bool out_of_sync;
 	bool out_of_sync_determinism_failure;
 	bool map_valid;
-	s_halo_guid mcc_campaign_id;
+	i343::HaloMapId mcc_campaign_id;
 	wchar_t scenario_path[k_network_message_scenario_path_length];
 	char map_count;
-	s_halo_guid mcc_map_ids[k_network_maximum_games_described];
+	i343::HaloMapId mcc_map_ids[k_network_maximum_games_described];
 	s_map_id secure_map_ids[k_network_maximum_games_described];
 	bool simulation_protocol_valid;
 	long simulation_protocol;

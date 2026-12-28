@@ -29,6 +29,7 @@ NEW_HUD_WAYPOINTS.CPP
 #include "rasterizer/rasterizer_text.h"
 #include "render/render.h"
 #include "render/render_cameras.h"
+#include "shell/shell_halo_interface.h"
 #include "tag_files/tag_groups.h"
 #include "text/draw_string.h"
 #include "text/font_group.h"
@@ -70,7 +71,6 @@ struct s_waypoint_render_data
 
 /* ---------- prototypes */
 
-void *shell_get_game_engine(void);
 __forceinline real distance_squared3d(real_point3d const *a, real_point3d const *b);
 __forceinline real distance3d(real_point3d const *a, real_point3d const *b);
 static bool waypoint_group_cares_about_occlusion(s_waypoint_arrow_draw_data *draw_data);
@@ -501,7 +501,7 @@ static long draw_waypoint_icons(s_waypoint_arrow_draw_data *draw_data, s_waypoin
 					new_hud_global_shader_data.input_values[3] = 1.0f;
 					set_global_hud_emblem_player_index(draw_data->icons[i].player_index);
 
-					if (shell_get_game_engine() && draw_data->icons[i].waypoint_index == _waypoint_icon_player && draw_data->icons[i].player_index != NONE)
+					if (shell_get_external_host() && draw_data->icons[i].waypoint_index == _waypoint_icon_player && draw_data->icons[i].player_index != NONE)
 					{
 						rectangle2d emblem_bounds;
 						emblem_bounds.x0 = (short)icon_center.x;

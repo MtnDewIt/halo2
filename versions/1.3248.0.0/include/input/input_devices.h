@@ -6,6 +6,7 @@
 
 #include "cseries/cseries.h"
 #include "cseries/system_headers.h"
+#include "shell/haloshellinterface.h"
 
 #ifndef DIRECTINPUT_VERSION
 #define DIRECTINPUT_VERSION 0x0800
@@ -172,28 +173,8 @@ private:
 	long m_checked_product_count;
 };
 
-struct s_host_input_state
-{
-	long active_input;
-	bool keys[256];
-	real mouse_dx;
-	real mouse_dy;
-	byte unknown10C[8];
-	real mouse_dw;
-	dword unknown118;
-	dword mouse_buttons;
-	dword buttons;
-	byte left_trigger;
-	byte right_trigger;
-	short thumb_left_x;
-	short thumb_left_y;
-	short thumb_right_x;
-	short thumb_right_y;
-};
+extern halo_interface::InputDeviceState g_host_input_states[4];
 
-extern s_host_input_state g_host_input_states[4];
-
-static_assert(sizeof(s_host_input_state) == 0x130);
 static_assert(sizeof(input_device_state) == 0x10);
 static_assert(sizeof(input_device_vibration) == 8);
 static_assert(sizeof(dinput_device) == 0x48);

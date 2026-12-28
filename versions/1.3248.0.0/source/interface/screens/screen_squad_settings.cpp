@@ -54,10 +54,10 @@ struct s_squad_setting_datum : s_datum_header
 
 /* ---------- prototypes */
 
-struct s_campaign_level_id;
+namespace i343 { struct HaloMapId; }
 
-bool user_interface_game_settings_get_map(s_halo_guid *campaign_id, s_halo_guid *map_id, s_map_id const **custom_map_id);
-s_multiplayer_ui_level_definition *levels_get_multiplayer_ui_level(s_campaign_level_id const *map_id);
+bool user_interface_game_settings_get_map(i343::HaloMapId *campaign_id, i343::HaloMapId *map_id, s_map_id const **custom_map_id);
+s_multiplayer_ui_level_definition *levels_get_multiplayer_ui_level(i343::HaloMapId const *map_id);
 
 static bool boot_other_player(void);
 
@@ -341,8 +341,8 @@ void c_screen_squad_settings::update()
 	string_id value_id;
 	short bitmap_frame = 0;
 
-	s_halo_guid campaign_id;
-	s_halo_guid map_id;
+	i343::HaloMapId campaign_id;
+	i343::HaloMapId map_id;
 	s_map_id const *custom_map_id = NULL;
 	bool has_map = user_interface_game_settings_get_map(&campaign_id, &map_id, &custom_map_id);
 
@@ -361,7 +361,7 @@ void c_screen_squad_settings::update()
 		{
 			if (custom_map_id == NULL)
 			{
-				s_multiplayer_ui_level_definition const *level = levels_get_multiplayer_ui_level(reinterpret_cast<s_campaign_level_id const *>(&map_id));
+				s_multiplayer_ui_level_definition const *level = levels_get_multiplayer_ui_level(&map_id);
 				if (level != NULL)
 				{
 					icon->set_bitmap(bitmap_group_try_and_get_bitmap(level->bitmap.index, 0));

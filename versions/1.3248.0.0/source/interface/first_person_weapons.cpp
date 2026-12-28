@@ -45,6 +45,8 @@ FIRST_PERSON_WEAPONS.CPP
 #include "saved_games/game_state.h"
 #include "saved_games/player_profile.h"
 #include "scenario/scenario.h"
+#include "shell/haloshellinterface.h"
+#include "shell/shell_halo_interface.h"
 #include "sound/game_sound.h"
 #include "tag_files/string_ids.h"
 #include "tag_files/tag_group_tags.h"
@@ -2177,28 +2179,6 @@ void halo_frame_interpolator_reset_first_person_weapon_nodes(long user_index, lo
 void halo_frame_interpolator_store_first_person_weapon_nodes(long user_index, long animation_graph_index, long weapon_slot, real_matrix4x3 const *matrices, long matrix_count);
 void halo_frame_interpolator_set_position(long user_index, long position_index, real_matrix4x3 const *matrix);
 e_controller_index user_interface_controller_get_controller_for_user(long user_index);
-void *shell_get_game_engine(void);
-
-struct s_weapon_offset
-{
-	real x;
-	real y;
-	real z;
-
-	s_weapon_offset() : x(0), y(0), z(0)
-	{
-	}
-};
-
-struct s_weapon_offset_engine
-{
-	struct s_vtable
-	{
-		void *unknown[0x258 / sizeof(void *)];
-		bool (*get_weapon_offset)(s_weapon_offset_engine *, e_controller_index, long, char const *, s_weapon_offset *, bool);
-	};
-	s_vtable *vtable;
-};
 
 void first_person_weapon_build_node_matrices(long user_index, long weapon_slot, bool reset_interpolation)
 {
@@ -2585,16 +2565,16 @@ void first_person_weapon_build_node_matrices(long user_index, long weapon_slot, 
 
 		e_controller_index controller = user_interface_controller_get_controller_for_user(user_index);
 		real_point3d weapon_offset = weapon_definition->weapon.first_person_weapon_offset;
-		s_weapon_offset custom_offset = {};
-		s_weapon_offset_engine *engine = (s_weapon_offset_engine *)shell_get_game_engine();
-		if (engine && controller >= 0 && controller < k_number_of_users)
+		WeaponDisplayOffset_Entry custom_offset = {};
+		halo_interface::IGameEngineHost *host = shell_get_external_host();
+		if (host && controller >= 0 && controller < k_number_of_users)
 		{
 			long player_index = player_index_from_controller_index(controller);
 			if (player_index != NONE)
 			{
 				player_datum *player = player_get(player_index);
 				bool dual_wielding = player->unit_index != NONE && unit_is_dual_wielding(player->unit_index);
-				if (engine->vtable->get_weapon_offset(engine, controller, weapon_definition_index, tag_get_name_safe(weapon_definition_index), &custom_offset, dual_wielding))
+				if (host->GetPlayerWeaponOffset((halo_interface::e_controller_index)controller, weapon_definition_index, tag_get_name_safe(weapon_definition_index), &custom_offset, dual_wielding))
 				{
 					custom_offset.x /= 1000.0f;
 					custom_offset.y /= 1000.0f;

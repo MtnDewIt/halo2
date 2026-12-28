@@ -27,6 +27,9 @@
 #include "objects/objects.h"
 #include "saved_games/game_variant.h"
 #include "saved_games/player_profile.h"
+#include "shell/gameevents.h"
+#include "shell/haloshellinterface.h"
+#include "shell/shell_halo_interface.h"
 #include "simulation/simulation.h"
 
 /* ---------- constants */
@@ -1775,36 +1778,6 @@ void game_results_get_incremental(s_game_results_incremental *incremental_state)
 
 #include "game/game_time.h"
 
-struct s_game_results_sink;
-struct s_game_results_sink_vtable
-{
-	void *unknown[144];
-	void (*set_player_time)(s_game_results_sink *, long player_index, real seconds);
-};
-
-struct s_game_results_sink
-{
-	s_game_results_sink_vtable *vtable;
-};
-
-// Partial host interface. Slot 10 supplies the receiver for per-player elapsed time.
-struct s_game_results_host
-{
-	virtual void unknown_0() = 0;
-	virtual void unknown_1() = 0;
-	virtual void unknown_2() = 0;
-	virtual void unknown_3() = 0;
-	virtual void unknown_4() = 0;
-	virtual void unknown_5() = 0;
-	virtual void unknown_6() = 0;
-	virtual void unknown_7() = 0;
-	virtual void unknown_8() = 0;
-	virtual void unknown_9() = 0;
-	virtual s_game_results_sink *get_game_results() = 0;
-};
-
-extern s_game_results_host *g_game_results_host;
-
 long c_game_results::add_machine(s_machine_identifier const *machine_identifier)
 {
 	long machine_index = NONE;
@@ -2088,10 +2061,10 @@ void game_results_notify_player_indices_changed(void)
 						game_results->players[player_index].standing = NONE;
 						game_results->players[player_index].machine_index = NONE;
 						game_results->players[player_index].ticks_played = 0;
-						if (g_game_results_host && g_game_results_host->get_game_results())
+						if (g_pExternalGameEngineHost && g_pExternalGameEngineHost->GetGameEvents())
 						{
-							s_game_results_sink *sink = g_game_results_host->get_game_results();
-							sink->vtable->set_player_time(sink, player_index, game_ticks_to_seconds((real)game_results->players[player_index].ticks_played));
+							GameEvents *events = g_pExternalGameEngineHost->GetGameEvents();
+							events->UpdatePlayerTime(player_index, game_ticks_to_seconds((real)game_results->players[player_index].ticks_played));
 						}
 					}
 					else
@@ -2845,10 +2818,10 @@ void game_results_update(void)
 					if (!TEST_BIT(player->flags, _player_left_game_bit) && !TEST_BIT(player->flags, _player_initial_spawn_bit))
 					{
 						result_player_data->ticks_played++;
-						if (g_game_results_host && g_game_results_host->get_game_results())
+						if (g_pExternalGameEngineHost && g_pExternalGameEngineHost->GetGameEvents())
 						{
-							s_game_results_sink *sink = g_game_results_host->get_game_results();
-							sink->vtable->set_player_time(sink, absolute_player_index, game_ticks_to_seconds((real)result_player_data->ticks_played));
+							GameEvents *events = g_pExternalGameEngineHost->GetGameEvents();
+							events->UpdatePlayerTime(absolute_player_index, game_ticks_to_seconds((real)result_player_data->ticks_played));
 						}
 					}
 				}
@@ -2944,164 +2917,11 @@ void game_results_update(void)
 	}
 }
 
-/* the results that MCC shows after a game; the names are ours */
+/* ---------- the results for the launcher */
 
-enum
-{
-	_postgame_statistic_games_started = 0,
-	_postgame_statistic_games_played,
-	_postgame_statistic_games_won = 3,
-	_postgame_statistic_games_tied,
-	_postgame_statistic_rounds_won = 6,
-	_postgame_statistic_kills = 9,
-	_postgame_statistic_assists,
-	_postgame_statistic_deaths,
-	_postgame_statistic_betrayals,
-	_postgame_statistic_suicides,
-	_postgame_statistic_most_kills_in_a_row,
-	_postgame_statistic_seconds_alive,
-	_postgame_statistic_game_type_score, /* the time with the ball, the flags, ... */
-	k_postgame_team_statistic_count = 23,
-	_postgame_statistic_distance_driven = 26,
-	_postgame_statistic_distance_walked = 32,
-	k_postgame_statistic_count = 43,
-
-	_postgame_medal_winning_margin = 216,
-	k_postgame_translated_medal_count = 384,
-	k_postgame_medal_count = 434,
-
-	_postgame_weapon_statistic_kills = 0,
-	_postgame_weapon_statistic_deaths,
-	_postgame_weapon_statistic_betrayals,
-	_postgame_weapon_statistic_suicides,
-	_postgame_weapon_statistic_headshots,
-	k_postgame_weapon_statistic_count,
-
-	k_postgame_weapon_count = 819,
-	k_postgame_enemy_type_count = 49,
-	k_postgame_enemy_class_count = 8,
-	k_postgame_campaign_player_count = 4
-};
-
-struct s_shell_player_entry_stub
-{
-	long values[2];
-
-	s_shell_player_entry_stub() throw();
-};
-
-/* the first part is s_shell_player_sub_settings of the shell */
-struct s_postgame_player_appearance
-{
-	s_postgame_player_appearance() throw() :
-		values{ -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 }
-	{
-	}
-
-	s_postgame_player_appearance(s_player_appearance player_appearance);
-
-	long values[27];
-	s_shell_player_entry_stub entries[32];
-	long colors[3];
-	long elite;
-};
-
-static_assert(sizeof(s_postgame_player_appearance) == 0x17C);
-
-struct s_postgame_player
-{
-	s_postgame_player() :
-		identifier(),
-		unknown10(0),
-		unknown18(NONE),
-		unknown1C(false),
-		unknown20(NONE),
-		unknown24(NONE)
-	{
-	}
-
-	bool exists;
-	byte unknown1[7];
-	s_player_identifier identifier;
-	__int64 unknown10;
-	long unknown18;
-	bool unknown1C;
-	long unknown20;
-	long unknown24;
-	long unknown28;
-	long unknown2C;
-	char unknown30;
-	long unknown34;
-	byte unknown38[0x10];
-	real seconds_played;
-	s_postgame_player_appearance appearance;
-};
-
-static_assert(sizeof(s_postgame_player) == 0x1C8);
-
-struct s_postgame_team
-{
-	bool exists;
-	char standing;
-	short score;
-};
-
-struct s_postgame_weapon_statistics
-{
-	bool used;
-	long statistics[k_postgame_weapon_statistic_count];
-};
-
-struct s_postgame_player_statistics
-{
-	long statistics[k_postgame_statistic_count];
-	long medals[k_postgame_medal_count];
-	s_postgame_weapon_statistics weapons[k_postgame_weapon_count];
-	byte unknown543C[12];
-};
-
-static_assert(sizeof(s_postgame_player_statistics) == 0x5448);
-
-struct s_postgame_kills
-{
-	long statistics[k_game_results_player_vs_player_statistic_count];
-};
-
-struct s_postgame_game_results
-{
-	long game_type;
-	__int64 start_time;
-	__int64 finish_time;
-	bool unreliable;
-	bool matchmade;
-	s_postgame_player players[k_maximum_players];
-	s_postgame_team teams[k_maximum_teams];
-	s_postgame_player_statistics player_statistics[k_maximum_players];
-	s_postgame_kills player_versus_player[k_maximum_players][k_maximum_players];
-	s_postgame_kills enemies[k_postgame_campaign_player_count][k_postgame_enemy_type_count][k_postgame_enemy_class_count];
-	byte unknown59A60[0x5CB60 - 0x59A60];
-	long team_statistics[k_maximum_teams][k_postgame_team_statistic_count];
-	byte unknown5D120[0x18];
-};
-
-static_assert(sizeof(s_postgame_game_results) == 0x5D138);
-
-struct s_shell_game_engine
-{
-	virtual void unknown_0() = 0;
-	virtual void unknown_1() = 0;
-	virtual void unknown_2() = 0;
-	virtual void unknown_3() = 0;
-	virtual void unknown_4() = 0;
-	virtual void unknown_5() = 0;
-	virtual void submit_game_results(s_postgame_game_results const *results) = 0;
-};
-
-extern void *shell_get_game_engine(void);
-bool shell_flag_4(void);
-long game_incidents_translate_medal(e_game_results_medal medal);
-void postgame_results_populate(s_postgame_game_results *out_results, c_game_results const *in_results);
-void postgame_results_finalize_slayer_medal(s_postgame_game_results *results);
+halo_interface::e_game_medal game_incidents_translate_medal(e_game_results_medal medal);
+void postgame_results_populate(halo_interface::s_game_results *out_results, c_game_results const *in_results);
+void postgame_results_finalize_slayer_medal(halo_interface::s_game_results *results);
 long game_engine_choose_winner_index(void);
 void game_engine_award_medal(long player_index, e_game_results_medal medal);
 
@@ -3231,9 +3051,9 @@ void game_results_finalize(void)
 		}
 	}
 
-	if (shell_get_game_engine())
+	if (shell_get_external_host())
 	{
-		s_postgame_game_results postgame_results;
+		halo_interface::s_game_results postgame_results;
 		memset(&postgame_results, 0, sizeof(postgame_results));
 		if (game_results->unknown0 == 0)
 		{
@@ -3241,7 +3061,7 @@ void game_results_finalize(void)
 		}
 		postgame_results_populate(&postgame_results, game_results);
 		postgame_results_finalize_slayer_medal(&postgame_results);
-		((s_shell_game_engine *)shell_get_game_engine())->submit_game_results(&postgame_results);
+		shell_get_external_host()->GameResultsPersist(&postgame_results);
 	}
 }
 
@@ -3272,18 +3092,18 @@ static long postgame_statistic_from_game_results_statistic(long statistic)
 {
 	switch (statistic)
 	{
-	case _game_results_statistic_games_played: return _postgame_statistic_games_started;
-	case _game_results_statistic_games_completed: return _postgame_statistic_games_played;
-	case _game_results_statistic_games_won: return _postgame_statistic_games_won;
-	case _game_results_statistic_games_tied: return _postgame_statistic_games_tied;
-	case _game_results_statistic_rounds_won: return _postgame_statistic_rounds_won;
-	case _game_results_statistic_kills: return _postgame_statistic_kills;
-	case _game_results_statistic_assists: return _postgame_statistic_assists;
-	case _game_results_statistic_deaths: return _postgame_statistic_deaths;
-	case _game_results_statistic_betrayals: return _postgame_statistic_betrayals;
-	case _game_results_statistic_suicides: return _postgame_statistic_suicides;
-	case _game_results_statistic_most_kills_in_a_row: return _postgame_statistic_most_kills_in_a_row;
-	case _game_results_statistic_seconds_alive: return _postgame_statistic_seconds_alive;
+	case _game_results_statistic_games_played: return halo_interface::_game_results_statistic_games_played;
+	case _game_results_statistic_games_completed: return halo_interface::_game_results_statistic_games_completed;
+	case _game_results_statistic_games_won: return halo_interface::_game_results_statistic_games_won;
+	case _game_results_statistic_games_tied: return halo_interface::_game_results_statistic_games_tied;
+	case _game_results_statistic_rounds_won: return halo_interface::_game_results_statistic_rounds_won;
+	case _game_results_statistic_kills: return halo_interface::_game_results_statistic_kills;
+	case _game_results_statistic_assists: return halo_interface::_game_results_statistic_assists;
+	case _game_results_statistic_deaths: return halo_interface::_game_results_statistic_deaths;
+	case _game_results_statistic_betrayals: return halo_interface::_game_results_statistic_betrayals;
+	case _game_results_statistic_suicides: return halo_interface::_game_results_statistic_suicides;
+	case _game_results_statistic_most_kills_in_a_row: return halo_interface::_game_results_statistic_most_kills_in_a_row;
+	case _game_results_statistic_seconds_alive: return halo_interface::_game_results_statistic_seconds_alive;
 	default: return NONE;
 	}
 }
@@ -3292,11 +3112,11 @@ static long postgame_weapon_statistic_from_damage_statistic(long statistic)
 {
 	switch (statistic)
 	{
-	case _game_results_damage_statistic_kills: return _postgame_weapon_statistic_kills;
-	case _game_results_damage_statistic_deaths: return _postgame_weapon_statistic_deaths;
-	case _game_results_damage_statistic_betrayals: return _postgame_weapon_statistic_betrayals;
-	case _game_results_damage_statistic_suicides: return _postgame_weapon_statistic_suicides;
-	case _game_results_damage_statistic_headshots: return _postgame_weapon_statistic_headshots;
+	case _game_results_damage_statistic_kills: return halo_interface::_game_results_damage_statistic_kills;
+	case _game_results_damage_statistic_deaths: return halo_interface::_game_results_damage_statistic_deaths;
+	case _game_results_damage_statistic_betrayals: return halo_interface::_game_results_damage_statistic_betrayals;
+	case _game_results_damage_statistic_suicides: return halo_interface::_game_results_damage_statistic_suicides;
+	case _game_results_damage_statistic_headshots: return halo_interface::_game_results_damage_statistic_headshots;
 	default: return NONE;
 	}
 }
@@ -3305,106 +3125,106 @@ static long postgame_weapon_from_tracked_damage_type(long damage_type)
 {
 	switch (damage_type)
 	{
-	case _game_results_tracked_damage_unknown: return 1;
-	case _game_results_tracked_damage_falling_damage: return 73;
-	case _game_results_tracked_damage_collision_damage: return 74;
-	case _game_results_tracked_damage_melee: return 75;
-	case _game_results_tracked_damage_explosion: return 76;
-	case _game_results_tracked_damage_magnum_pistol: return 12;
-	case _game_results_tracked_damage_plasma_pistol: return 24;
-	case _game_results_tracked_damage_needler: return 25;
-	case _game_results_tracked_damage_smg: return 106;
-	case _game_results_tracked_damage_plasma_rifle: return 98;
-	case _game_results_tracked_damage_battle_rifle: return 16;
-	case _game_results_tracked_damage_carbine: return 29;
-	case _game_results_tracked_damage_shotgun: return 15;
-	case _game_results_tracked_damage_sniper_rifle: return 17;
-	case _game_results_tracked_damage_beam_rifle: return 30;
-	case _game_results_tracked_damage_brute_plasma_rifle: return 99;
-	case _game_results_tracked_damage_rocket_launcher: return 18;
-	case _game_results_tracked_damage_flak_cannon: return 33;
-	case _game_results_tracked_damage_brute_shot: return 101;
-	case _game_results_tracked_damage_disintegrator: return 102;
-	case _game_results_tracked_damage_sentinel_beam: return 103;
-	case _game_results_tracked_damage_sentinel_rpg: return 119;
-	case _game_results_tracked_damage_energy_blade: return 27;
-	case _game_results_tracked_damage_frag_grenade: return 20;
-	case _game_results_tracked_damage_plasma_grenade: return 28;
-	case _game_results_tracked_damage_flag: return 79;
-	case _game_results_tracked_damage_bomb: return 80;
-	case _game_results_tracked_damage_ball: return 82;
-	case _game_results_tracked_damage_human_turret: return 86;
-	case _game_results_tracked_damage_plasma_turret: return 89;
-	case _game_results_tracked_damage_banshee: return 39;
-	case _game_results_tracked_damage_ghost: return 34;
-	case _game_results_tracked_damage_mongoose: return 46;
-	case _game_results_tracked_damage_scorpion: return 51;
-	case _game_results_tracked_damage_spectre_driver: return 104;
-	case _game_results_tracked_damage_spectre_gunner: return 105;
-	case _game_results_tracked_damage_warthog_driver: return 47;
-	case _game_results_tracked_damage_warthog_gunner: return 48;
-	case _game_results_tracked_damage_wraith: return 37;
-	case _game_results_tracked_damage_tank: return 92;
-	case _game_results_tracked_damage_bomb_explosion: return 81;
-	case _game_results_tracked_damage_unused1: return 49;
-	case _game_results_tracked_damage_unused2: return 50;
-	default: return 0;
+	case _game_results_tracked_damage_unknown: return halo_interface::_damage_reporting_type_known_guardians;
+	case _game_results_tracked_damage_falling_damage: return halo_interface::_damage_reporting_type_falling_damage;
+	case _game_results_tracked_damage_collision_damage: return halo_interface::_damage_reporting_type_collision_damage;
+	case _game_results_tracked_damage_melee: return halo_interface::_damage_reporting_type_melee;
+	case _game_results_tracked_damage_explosion: return halo_interface::_damage_reporting_type_explosion;
+	case _game_results_tracked_damage_magnum_pistol: return halo_interface::_damage_reporting_type_magnum_pistol;
+	case _game_results_tracked_damage_plasma_pistol: return halo_interface::_damage_reporting_type_plasma_pistol;
+	case _game_results_tracked_damage_needler: return halo_interface::_damage_reporting_type_needler;
+	case _game_results_tracked_damage_smg: return halo_interface::_damage_reporting_type_smg;
+	case _game_results_tracked_damage_plasma_rifle: return halo_interface::_damage_reporting_type_plasma_rifle;
+	case _game_results_tracked_damage_battle_rifle: return halo_interface::_damage_reporting_type_battle_rifle;
+	case _game_results_tracked_damage_carbine: return halo_interface::_damage_reporting_type_carbine;
+	case _game_results_tracked_damage_shotgun: return halo_interface::_damage_reporting_type_shotgun;
+	case _game_results_tracked_damage_sniper_rifle: return halo_interface::_damage_reporting_type_sniper_rifle;
+	case _game_results_tracked_damage_beam_rifle: return halo_interface::_damage_reporting_type_beam_rifle;
+	case _game_results_tracked_damage_brute_plasma_rifle: return halo_interface::_damage_reporting_type_brute_plasma_rifle;
+	case _game_results_tracked_damage_rocket_launcher: return halo_interface::_damage_reporting_type_rocket_launcher;
+	case _game_results_tracked_damage_flak_cannon: return halo_interface::_damage_reporting_type_fuel_rod_cannon;
+	case _game_results_tracked_damage_brute_shot: return halo_interface::_damage_reporting_type_brute_shot;
+	case _game_results_tracked_damage_disintegrator: return halo_interface::_damage_reporting_type_disintegrator;
+	case _game_results_tracked_damage_sentinel_beam: return halo_interface::_damage_reporting_type_sentinel_beam;
+	case _game_results_tracked_damage_sentinel_rpg: return halo_interface::_damage_reporting_type_sentinel_rpg;
+	case _game_results_tracked_damage_energy_blade: return halo_interface::_damage_reporting_type_energy_blade;
+	case _game_results_tracked_damage_frag_grenade: return halo_interface::_damage_reporting_type_frag_grenade;
+	case _game_results_tracked_damage_plasma_grenade: return halo_interface::_damage_reporting_type_plasma_grenade;
+	case _game_results_tracked_damage_flag: return halo_interface::_damage_reporting_type_flag;
+	case _game_results_tracked_damage_bomb: return halo_interface::_damage_reporting_type_bomb;
+	case _game_results_tracked_damage_ball: return halo_interface::_damage_reporting_type_ball;
+	case _game_results_tracked_damage_human_turret: return halo_interface::_damage_reporting_type_human_turret;
+	case _game_results_tracked_damage_plasma_turret: return halo_interface::_damage_reporting_type_plasma_turret;
+	case _game_results_tracked_damage_banshee: return halo_interface::_damage_reporting_type_banshee;
+	case _game_results_tracked_damage_ghost: return halo_interface::_damage_reporting_type_ghost;
+	case _game_results_tracked_damage_mongoose: return halo_interface::_damage_reporting_type_mongoose;
+	case _game_results_tracked_damage_scorpion: return halo_interface::_damage_reporting_type_scorpion;
+	case _game_results_tracked_damage_spectre_driver: return halo_interface::_damage_reporting_type_spectre_driver;
+	case _game_results_tracked_damage_spectre_gunner: return halo_interface::_damage_reporting_type_spectre_gunner;
+	case _game_results_tracked_damage_warthog_driver: return halo_interface::_damage_reporting_type_warthog_driver;
+	case _game_results_tracked_damage_warthog_gunner: return halo_interface::_damage_reporting_type_warthog_gunner;
+	case _game_results_tracked_damage_wraith: return halo_interface::_damage_reporting_type_wraith;
+	case _game_results_tracked_damage_tank: return halo_interface::_damage_reporting_type_tank;
+	case _game_results_tracked_damage_bomb_explosion: return halo_interface::_damage_reporting_type_bomb_explosion;
+	case _game_results_tracked_damage_unused1: return halo_interface::_damage_reporting_type_warthog_gunner_gauss;
+	case _game_results_tracked_damage_unused2: return halo_interface::_damage_reporting_type_warthog_gunner_rocket;
+	default: return halo_interface::_damage_reporting_type_invalid;
 	}
 }
 
-s_postgame_player_appearance::s_postgame_player_appearance(s_player_appearance player_appearance) :
-	s_postgame_player_appearance()
+s_shell_player_appearance::s_shell_player_appearance(s_player_appearance player_appearance) :
+	s_shell_player_appearance()
 {
-	for (s_shell_player_entry_stub &entry : entries)
+	for (SkinCustomization &skin : customization.skins)
 	{
-		entry.values[0] = NONE;
-		entry.values[1] = NONE;
+		skin.object = NONE;
+		skin.skin = NONE;
 	}
 
-	colors[0] = player_appearance.change_color_index[0] + 489;
-	colors[1] = player_appearance.change_color_index[1] + 489;
-	colors[2] = player_appearance.change_color_index[2] + 489;
+	primary_color_index = player_appearance.change_color_index[0] + 489;
+	secondary_color_index = player_appearance.change_color_index[1] + 489;
+	tertiary_color_index = player_appearance.change_color_index[2] + 489;
 	if (player_appearance.player_character_type == _player_character_type_elite)
 	{
-		elite = true;
-		values[26] = player_appearance.pose;
+		player_model_choice = true;
+		customization.elite_pose = player_appearance.pose;
 	}
 	else
 	{
-		elite = false;
-		values[25] = player_appearance.pose;
+		player_model_choice = false;
+		customization.spartan_pose = player_appearance.pose;
 	}
 }
 
 /* without this setting the function gets a security cookie that the original does not have; with it for the whole file the next function gets one */
 #pragma strict_gs_check(push, on)
-void postgame_results_populate(s_postgame_game_results *out_results, c_game_results const *in_results)
+void postgame_results_populate(halo_interface::s_game_results *out_results, c_game_results const *in_results)
 {
 	char player_name[32]; /* nothing reads it; the frame of the original shows an unused array, too */
 
 	player_name[0] = 0;
 	memset(out_results, 0, sizeof(*out_results));
 
-	out_results->game_type = postgame_game_end_reason(in_results->unknown0);
+	out_results->game_end_reason = (halo_interface::e_game_results_game_end_reason)postgame_game_end_reason(in_results->unknown0);
 	out_results->start_time = in_results->start_time;
 	out_results->finish_time = in_results->finish_time;
 	out_results->unreliable = in_results->unreliable;
-	out_results->matchmade = shell_flag_4();
+	out_results->is_matchmade_game = shell_is_matchmade_game();
 
 	for (long player_index = 0; player_index < k_maximum_players; player_index++)
 	{
 		s_game_results_player_data const *player_data = &in_results->players[player_index];
-		s_postgame_player *player = &out_results->players[player_index];
+		halo_interface::s_game_results_player_data *player = &out_results->players[player_index];
 
 		player->exists = player_data->exists;
-		player->unknown2C = player_data->configuration.team_index;
-		player->unknown28 = player_data->configuration.team_index;
-		player->identifier = player_data->identifier;
+		player->assigned_multiplayer_team = (halo_interface::e_multiplayer_team)player_data->configuration.team_index;
+		player->multiplayer_team = (halo_interface::e_multiplayer_team)player_data->configuration.team_index;
+		*(s_player_identifier *)&player->player_xuid = player_data->identifier;
 		player->unknown18 = player_data->configuration.team_index;
-		player->unknown30 = player_data->standing;
-		player->unknown34 = player_data->score;
+		player->standing = player_data->standing;
+		player->score = player_data->score;
 		player->seconds_played = game_ticks_to_seconds((real)player_data->ticks_played);
-		player->appearance = s_postgame_player_appearance(player_data->configuration.appearance);
+		player->appearance = s_shell_player_appearance(player_data->configuration.appearance);
 	}
 
 	for (long team_index = 0; team_index < k_maximum_teams; team_index++)
@@ -3420,13 +3240,13 @@ void postgame_results_populate(s_postgame_game_results *out_results, c_game_resu
 		{
 			long postgame_statistic = postgame_statistic_from_game_results_statistic(statistic);
 
-			if (postgame_statistic >= 0 && postgame_statistic < k_postgame_team_statistic_count)
+			if (postgame_statistic >= 0 && postgame_statistic < halo_interface::k_game_results_statistic_count)
 			{
-				out_results->player_statistics[player_index].statistics[postgame_statistic] += in_results->statistics.player[player_index].statistics[statistic].value;
+				out_results->m_playerStatistics.player[player_index].statistics[postgame_statistic] += in_results->statistics.player[player_index].statistics[statistic].value;
 			}
 		}
 
-		long *score = &out_results->player_statistics[player_index].statistics[_postgame_statistic_game_type_score];
+		long *score = &out_results->m_playerStatistics.player[player_index].statistics[halo_interface::_game_results_statistic_custom_1];
 
 		switch (current_game_variant()->game_engine_index)
 		{
@@ -3460,9 +3280,9 @@ void postgame_results_populate(s_postgame_game_results *out_results, c_game_resu
 		{
 			long postgame_medal = game_incidents_translate_medal((e_game_results_medal)medal);
 
-			if (postgame_medal >= 0 && postgame_medal < k_postgame_translated_medal_count)
+			if (postgame_medal >= 0 && postgame_medal < (long)NUMBEROF(out_results->m_playerStatistics.player[player_index].medals))
 			{
-				out_results->player_statistics[player_index].medals[postgame_medal] += in_results->statistics.player[player_index].medals[medal].value;
+				out_results->m_playerStatistics.player[player_index].medals[postgame_medal] += in_results->statistics.player[player_index].medals[medal].value;
 			}
 		}
 
@@ -3470,14 +3290,14 @@ void postgame_results_populate(s_postgame_game_results *out_results, c_game_resu
 		{
 			long weapon_index = postgame_weapon_from_tracked_damage_type(damage_type);
 
-			out_results->player_statistics[player_index].weapons[weapon_index].used = true;
+			out_results->m_playerStatistics.player[player_index].damage[weapon_index].valid = true;
 			for (long statistic = 0; statistic < k_game_results_damage_statistic_count; statistic++)
 			{
 				long weapon_statistic = postgame_weapon_statistic_from_damage_statistic(statistic);
 
-				if (weapon_statistic >= 0 && weapon_statistic < k_postgame_weapon_statistic_count)
+				if (weapon_statistic >= 0 && weapon_statistic < halo_interface::k_game_results_damage_statistic_count)
 				{
-					out_results->player_statistics[player_index].weapons[weapon_index].statistics[weapon_statistic] += in_results->statistics.player[player_index].damage[damage_type].statistics[statistic].value;
+					out_results->m_playerStatistics.player[player_index].damage[weapon_index].statistics[weapon_statistic] += in_results->statistics.player[player_index].damage[damage_type].statistics[statistic].value;
 				}
 			}
 		}
@@ -3486,9 +3306,9 @@ void postgame_results_populate(s_postgame_game_results *out_results, c_game_resu
 		{
 			for (long statistic = 0; statistic < k_game_results_player_vs_player_statistic_count; statistic++)
 			{
-				if (statistic >= 0 && statistic < NUMBEROF(out_results->player_versus_player[player_index][other_player_index].statistics))
+				if (statistic >= 0 && statistic < NUMBEROF(out_results->m_playerStatistics.player_vs_player[player_index][other_player_index].statistics))
 				{
-					out_results->player_versus_player[player_index][other_player_index].statistics[statistic] = in_results->statistics.player_vs_player[player_index][other_player_index].statistics[statistic].value;
+					out_results->m_playerStatistics.player_vs_player[player_index][other_player_index].statistics[statistic] = in_results->statistics.player_vs_player[player_index][other_player_index].statistics[statistic].value;
 				}
 			}
 		}
@@ -3500,9 +3320,9 @@ void postgame_results_populate(s_postgame_game_results *out_results, c_game_resu
 		{
 			long postgame_statistic = postgame_statistic_from_game_results_statistic(statistic);
 
-			if (postgame_statistic >= 0 && postgame_statistic < k_postgame_team_statistic_count)
+			if (postgame_statistic >= 0 && postgame_statistic < halo_interface::k_game_results_statistic_count)
 			{
-				out_results->team_statistics[team_index][postgame_statistic] = in_results->statistics.team[team_index].statistics[statistic].value;
+				out_results->m_playerStatistics.team[team_index].statistics[postgame_statistic] = in_results->statistics.team[team_index].statistics[statistic].value;
 			}
 		}
 	}
@@ -3510,9 +3330,9 @@ void postgame_results_populate(s_postgame_game_results *out_results, c_game_resu
 #pragma strict_gs_check(pop)
 
 /* a medal for the winners of a slayer game who are at least 20 kills ahead of the next */
-void postgame_results_finalize_slayer_medal(s_postgame_game_results *results)
+void postgame_results_finalize_slayer_medal(halo_interface::s_game_results *results)
 {
-	if (results->matchmade && current_game_variant()->game_engine_index == _game_engine_type_slayer)
+	if (results->is_matchmade_game && current_game_variant()->game_engine_index == _game_engine_type_slayer)
 	{
 		long winner_index = game_engine_choose_winner_index();
 
@@ -3545,7 +3365,7 @@ void postgame_results_finalize_slayer_medal(s_postgame_game_results *results)
 							if (iterator.get_datum()->configuration.team_index == winner_index)
 							{
 								game_engine_award_medal(iterator.get_index(), (e_game_results_medal)38);
-								results->player_statistics[iterator.get_absolute_index()].medals[_postgame_medal_winning_margin]++;
+								results->m_playerStatistics.player[iterator.get_absolute_index()].medals[halo_interface::medal_steaktacular]++;
 							}
 						}
 					}
@@ -3576,22 +3396,22 @@ void postgame_results_finalize_slayer_medal(s_postgame_game_results *results)
 				if (winner_kills - second_place_kills >= 20)
 				{
 					game_engine_award_medal(winner_player_index, (e_game_results_medal)38);
-					results->player_statistics[iterator.get_absolute_index()].medals[_postgame_medal_winning_margin]++;
+					results->m_playerStatistics.player[iterator.get_absolute_index()].medals[halo_interface::medal_steaktacular]++;
 				}
 			}
 		}
 	}
 }
 
-extern long game_incidents_translate_index(byte index);
+extern long game_incidents_translate_damage_reporting_type(byte index);
 
 void game_campaign_postgame_update(void)
 {
-	if (game_is_campaign() && campaign_stat_globals && g_game_results_host && campaign_stat_globals->active)
+	if (game_is_campaign() && campaign_stat_globals && g_pExternalGameEngineHost && campaign_stat_globals->active)
 	{
 		error(_error_silent, "campaign game results persist in ui");
 
-		s_postgame_game_results postgame_results;
+		halo_interface::s_game_results postgame_results;
 		memset(&postgame_results, 0, sizeof(postgame_results));
 		postgame_results.start_time = campaign_stat_globals->start_seconds;
 		postgame_results.finish_time = system_seconds();
@@ -3603,45 +3423,45 @@ void game_campaign_postgame_update(void)
 
 			if (player_options->valid)
 			{
-				s_postgame_player *player = &postgame_results.players[player_index];
+				halo_interface::s_game_results_player_data *player = &postgame_results.players[player_index];
 
-				player->identifier = player_options->player_identifier;
+				*(s_player_identifier *)&player->player_xuid = player_options->player_identifier;
 				player->exists = true;
-				player->unknown2C = NONE;
-				player->unknown28 = NONE;
+				player->assigned_multiplayer_team = halo_interface::k_multiplayer_team_none;
+				player->multiplayer_team = halo_interface::k_multiplayer_team_none;
 				player->unknown18 = NONE;
-				player->unknown30 = NONE;
-				player->unknown34 = NONE;
+				player->standing = NONE;
+				player->score = NONE;
 
-				postgame_results.player_statistics[player_index].statistics[_postgame_statistic_games_played] = 1;
+				postgame_results.m_playerStatistics.player[player_index].statistics[halo_interface::_game_results_statistic_games_completed] = 1;
 				game_campaign_results_stat_synchronize_player_count(player_index);
-				postgame_results.player_statistics[player_index].statistics[_postgame_statistic_deaths] = campaign_stat_globals->players[player_index].count;
-				postgame_results.player_statistics[player_index].statistics[_postgame_statistic_kills] = campaign_stat_globals->players[player_index].total;
+				postgame_results.m_playerStatistics.player[player_index].statistics[halo_interface::_game_results_statistic_deaths] = campaign_stat_globals->players[player_index].count;
+				postgame_results.m_playerStatistics.player[player_index].statistics[halo_interface::_game_results_statistic_kills] = campaign_stat_globals->players[player_index].total;
 
 				for (long weapon_index = 0; weapon_index < 44; weapon_index++)
 				{
-					long postgame_weapon_index = game_incidents_translate_index((byte)weapon_index);
+					long postgame_weapon_index = game_incidents_translate_damage_reporting_type((byte)weapon_index);
 
-					postgame_results.player_statistics[player_index].weapons[postgame_weapon_index].used |= campaign_stat_globals->players[player_index].medals[weapon_index].earned != 0;
-					postgame_results.player_statistics[player_index].weapons[postgame_weapon_index].statistics[_postgame_weapon_statistic_kills] += campaign_stat_globals->players[player_index].medals[weapon_index].count;
+					postgame_results.m_playerStatistics.player[player_index].damage[postgame_weapon_index].valid |= campaign_stat_globals->players[player_index].medals[weapon_index].earned != 0;
+					postgame_results.m_playerStatistics.player[player_index].damage[postgame_weapon_index].statistics[halo_interface::_game_results_damage_statistic_kills] += campaign_stat_globals->players[player_index].medals[weapon_index].count;
 				}
 
-				postgame_results.player_statistics[player_index].statistics[_postgame_statistic_distance_walked] = (long)campaign_stat_globals->distance_walked[player_index];
-				postgame_results.player_statistics[player_index].statistics[_postgame_statistic_distance_driven] = (long)campaign_stat_globals->distance_driven[player_index];
+				postgame_results.m_playerStatistics.player[player_index].interestStatistics[halo_interface::e_GameResultsInterestStatisticUnitsMovedOnFoot] = (long)campaign_stat_globals->distance_walked[player_index];
+				postgame_results.m_playerStatistics.player[player_index].interestStatistics[halo_interface::e_GameResultsInterestStatisticUnitsDriven] = (long)campaign_stat_globals->distance_driven[player_index];
 				campaign_stat_globals->distance_walked[player_index] = 0.0f;
 				campaign_stat_globals->distance_driven[player_index] = 0.0f;
 			}
 		}
 
-		for (long player_index = 0; player_index < k_postgame_campaign_player_count; player_index++)
+		for (long player_index = 0; player_index < k_number_of_users; player_index++)
 		{
 			for (long type = 0; type < 45; type++)
 			{
-				for (long class_type = 0; class_type < k_postgame_enemy_class_count; class_type++)
+				for (long class_type = 0; class_type < halo_interface::k_campaign_metagame_bucket_class_count; class_type++)
 				{
 					long ally_kills = campaign_stat_globals->enemy_kills_b[player_index][type][class_type];
 					long enemy_kills = campaign_stat_globals->enemy_kills_a[player_index][type][class_type];
-					s_postgame_kills *kills = &postgame_results.enemies[player_index][type][class_type];
+					halo_interface::s_game_results_player_vs_ai_statistics *kills = &postgame_results.m_playerStatistics.player_vs_ai[player_index][type][class_type];
 
 					kills->statistics[_game_results_player_vs_player_statistic_kills] = enemy_kills;
 					kills->statistics[_game_results_player_vs_player_statistic_deaths] = ally_kills;
@@ -3649,18 +3469,18 @@ void game_campaign_postgame_update(void)
 			}
 		}
 
-		for (long player_index = 0; player_index < k_postgame_campaign_player_count; player_index++)
+		for (long player_index = 0; player_index < k_number_of_users; player_index++)
 		{
-			for (long other_player_index = 0; other_player_index < k_postgame_campaign_player_count; other_player_index++)
+			for (long other_player_index = 0; other_player_index < k_number_of_users; other_player_index++)
 			{
 				long kills = campaign_stat_globals->skulls[player_index][other_player_index];
 
-				postgame_results.player_versus_player[player_index][other_player_index].statistics[_game_results_player_vs_player_statistic_kills] = kills;
-				postgame_results.player_versus_player[other_player_index][player_index].statistics[_game_results_player_vs_player_statistic_deaths] = kills;
+				postgame_results.m_playerStatistics.player_vs_player[player_index][other_player_index].statistics[_game_results_player_vs_player_statistic_kills] = kills;
+				postgame_results.m_playerStatistics.player_vs_player[other_player_index][player_index].statistics[_game_results_player_vs_player_statistic_deaths] = kills;
 			}
 		}
 
-		((s_shell_game_engine *)g_game_results_host)->submit_game_results(&postgame_results);
+		g_pExternalGameEngineHost->GameResultsPersist(&postgame_results);
 	}
 }
 
@@ -3770,7 +3590,7 @@ void game_campaign_results_stat_record_kill(long player_index, long dead_object_
 		word player_absolute_index = DATUM_INDEX_TO_ABSOLUTE_INDEX(player_index);
 		byte damage_reporting_type = damage_reporting_info & 0x3F;
 
-		if (game_incidents_translate_index(damage_reporting_type))
+		if (game_incidents_translate_damage_reporting_type(damage_reporting_type))
 		{
 			campaign_stat_globals->players[player_absolute_index].total++;
 			campaign_stat_globals->players[player_absolute_index].medals[damage_reporting_type].count++;

@@ -142,7 +142,7 @@ struct s_player_configuration;
 /* one of the games that a session is playing or plays next */
 struct s_network_game_description
 {
-	s_halo_guid mcc_map_id;
+	i343::HaloMapId mcc_map_id;
 	e_map_id map_id;
 	/* used when map_id is NONE */
 	s_map_id custom_map_id;

@@ -15,10 +15,10 @@
 /* The achievements for looking at something: the program has all of them in one object. */
 
 extern bool (*g_h2a2_is_classic)(void);
-bool game_is_mcc_map_53(void);
-bool game_is_mcc_map_52(void);
-bool game_is_mcc_map_48(void);
-bool game_incidents_notify_map_51(long player_index, long value);
+bool game_is_headlong(void);
+bool game_is_coagulation(void);
+bool game_is_beaver_creek(void);
+bool game_incidents_notify_zanzibar_sign(long player_index, long value);
 
 /* where the sign is; the name is ours */
 static real_point3d g_sign_position;
@@ -182,7 +182,7 @@ achievement_hippo::achievement_hippo(void) :
 
 void achievement_hippo::initialize_for_level(game_options const *options, bool from_scratch)
 {
-	set_possible(game_is_mcc_map_53());
+	set_possible(game_is_headlong());
 }
 
 void achievement_hippo::handle_event(s_achievement_event const *event)
@@ -317,7 +317,7 @@ achievement_sid_graffiti::achievement_sid_graffiti(void) :
 
 void achievement_sid_graffiti::initialize_for_level(game_options const *options, bool from_scratch)
 {
-	set_possible(game_is_mcc_map_52());
+	set_possible(game_is_coagulation());
 }
 
 void achievement_sid_graffiti::handle_event(s_achievement_event const *event)
@@ -385,7 +385,7 @@ achievement_smiling_face::achievement_smiling_face(void) :
 
 void achievement_smiling_face::initialize_for_level(game_options const *options, bool from_scratch)
 {
-	set_possible(game_is_mcc_map_52());
+	set_possible(game_is_coagulation());
 }
 
 void achievement_smiling_face::handle_event(s_achievement_event const *event)
@@ -453,7 +453,7 @@ achievement_why_am_i_here::achievement_why_am_i_here(void) :
 
 void achievement_why_am_i_here::initialize_for_level(game_options const *options, bool from_scratch)
 {
-	set_possible(game_is_mcc_map_48());
+	set_possible(game_is_beaver_creek());
 }
 
 void achievement_why_am_i_here::handle_event(s_achievement_event const *event)
@@ -578,7 +578,7 @@ void achievement_zanzibar::update_player(long player_index)
 							}
 
 							if (game_ticks_to_seconds((real)(game_time_get() - achievement->m_look_start_time)) >= 0.5f
-								&& game_incidents_notify_map_51(player_index, holiday))
+								&& game_incidents_notify_zanzibar_sign(player_index, holiday))
 							{
 								achievement->m_part_earned = true;
 								terminal_printf(global_real_argb_red, "get zanzibar achievement part: %i", holiday);

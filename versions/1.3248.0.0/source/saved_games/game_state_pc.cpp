@@ -3,6 +3,8 @@
 #include "cseries/cseries_memcpy_s.h"
 #include "cseries/debug_memory.h"
 #include "memory/wrapped_arrays.h"
+#include "shell/haloshellinterface.h"
+#include "shell/shell_halo_interface.h"
 
 #define THIS_FILE "c:\\mcc\\main\\h2\\prjh2a2\\original\\source\\saved_games\\game_state_pc.cpp"
 
@@ -23,7 +25,6 @@ extern "C" __declspec(dllimport) dword GetFileAttributesW(wchar_t const *path);
 
 extern c_normal_allocation *g_normal_allocation;
 void game_state_reset_mapping(long game_state_proc_flags);
-void *shell_get_game_engine();
 
 enum e_shell_application_type
 {
@@ -112,16 +113,6 @@ enum e_ui_error
 {
 	_ui_error_live_checkpoint_connection_dropped = 0x10B,
 	_ui_error_live_checkpoint_hash_mismatch
-};
-
-struct s_game_state_game_engine
-{
-	virtual void unknown00();
-	virtual void unknown08();
-	virtual void unknown10();
-	virtual void unknown18();
-	virtual void unknown20();
-	virtual void write_persistent_storage(void *buffer, unsigned long buffer_size);
 };
 
 bool saved_game_file_read_auxilary_data_nonblocking(long index, void *header, long header_size, void *data, long data_size, s_saved_game_io_completion *completion);
@@ -215,7 +206,7 @@ void game_state_create_or_open_file()
 {
 	match_assert(THIS_FILE, 106, pc_game_state_globals.buffer_allocated);
 
-	if (shell_get_game_engine() || shell_application_type() == _shell_application_game)
+	if (shell_get_external_host() || shell_application_type() == _shell_application_game)
 	{
 		for (s_game_state_storage &storage : pc_game_state_globals.storage)
 		{
@@ -322,11 +313,11 @@ bool game_state_write_to_persistent_storage_nonblocking(long saved_game_file_ind
 {
 	void *header_data = buffer;
 	void *remaining_data = buffer ? (byte *)buffer + header_size : NULL;
-	s_game_state_game_engine *engine = static_cast<s_game_state_game_engine *>(shell_get_game_engine());
+	halo_interface::IGameEngineHost *host = shell_get_external_host();
 
-	if (engine)
+	if (host)
 	{
-		engine->write_persistent_storage(buffer, buffer_size);
+		host->SaveDataPersistCampaignSave((byte const *)buffer, buffer_size);
 		completion->done = true;
 		completion->success = true;
 		completion->error = _saved_game_file_error_none;

@@ -115,6 +115,8 @@
 #include <string.h>
 #include "cseries/system_headers.h"
 #include "architect/h2alang/h2alang.h"
+#include "shell/haloshellinterface.h"
+#include "shell/shell_halo_interface.h"
 
 /* ---------- constants */
 
@@ -395,21 +397,7 @@ void game_dispose(void)
 	halo_frame_interpolator_dispose();
 }
 
-void *shell_get_game_engine(void);
 void game_campaign_results_stat_dispose_from_old_map(void);
-
-struct s_game_map_host;
-
-struct s_game_map_host_vtable
-{
-	void *unused[22];
-	void (*dispose_from_old_map)(s_game_map_host *host);
-};
-
-struct s_game_map_host
-{
-	s_game_map_host_vtable const *vtable;
-};
 
 void game_dispose_from_old_map(void)
 {
@@ -418,10 +406,9 @@ void game_dispose_from_old_map(void)
 	match_assert(THIS_FILE, 616, game_globals->map_active);
 	match_assert(THIS_FILE, 617, game_globals->active_structure_bsp_index==NONE);
 
-	if (shell_get_game_engine())
+	if (shell_get_external_host())
 	{
-		s_game_map_host *host = static_cast<s_game_map_host *>(shell_get_game_engine());
-		host->vtable->dispose_from_old_map(host);
+		shell_get_external_host()->StopTerminalVideo();
 	}
 
 	game_globals->game_in_progress = false;
@@ -1279,8 +1266,8 @@ void game_options_new(game_options *options)
 	options->game_simulation = _game_simulation_local;
 	options->game_network_type = _game_network_type_none;
 	options->game_tick_rate = (short)main_time_get_native_tick_rate();
-	options->campaign_guid = s_halo_guid();
-	options->map_guid = s_halo_guid();
+	options->campaign_guid = i343::HaloMapId();
+	options->map_guid = i343::HaloMapId();
 	options->campaign_id = (e_campaign_id)NONE;
 	options->map_id = (e_map_id)NONE;
 	options->campaign_difficulty = _campaign_difficulty_level_normal;

@@ -19,6 +19,7 @@
 #include "networking/panorama/panorama_favorites.h"
 #include "networking/panorama/panorama_friends.h"
 #include "networking/panorama/panorama_user_history.h"
+#include "shell/gameenginehelpers.h"
 
 #undef memcpy
 #undef memmove
@@ -30,7 +31,6 @@
 
 /* ---------- prototypes */
 
-long legacy_map_id_from_guid(s_halo_guid const &guid);
 
 /* ---------- code */
 
@@ -577,7 +577,7 @@ long c_matchmaker::score_session(
 	for (long game_index = 0; game_index < game_count; game_index++)
 	{
 		game_type_count = history->get_game_type_game_count(session->status_data.games[game_index].variant.game_engine_index);
-		e_map_id map_id = (e_map_id)legacy_map_id_from_guid(session->status_data.games[game_index].mcc_map_id);
+		e_map_id map_id = GameEngineHelpers::HaloMapIdToLocalMapId(session->status_data.games[game_index].mcc_map_id);
 
 		map_count = history->get_map_game_count(map_id, &session->status_data.games[game_index].custom_map_id);
 	}

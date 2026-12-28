@@ -19,6 +19,8 @@
 #include "render/render_lights.h"
 #include "render/shader_extern_info.h"
 #include "scenario/scenario_fog.h"
+#include "shell/haloshellinterface.h"
+#include "shell/shell_halo_interface.h"
 #include "units/units.h"
 
 /* ---------- constants */
@@ -118,49 +120,11 @@ enum e_shader_switch_extern
 
 /* ---------- structures */
 
-/* what the shaders need from the host */
-struct s_rasterizer_game_engine
-{
-#define ENGINE_SLOT(n) virtual void unknown_##n() = 0
-#define ENGINE_SLOTS(n) \
-	ENGINE_SLOT(n##0); ENGINE_SLOT(n##1); ENGINE_SLOT(n##2); ENGINE_SLOT(n##3); ENGINE_SLOT(n##4); \
-	ENGINE_SLOT(n##5); ENGINE_SLOT(n##6); ENGINE_SLOT(n##7); ENGINE_SLOT(n##8); ENGINE_SLOT(n##9)
-	ENGINE_SLOTS(0);
-	ENGINE_SLOTS(1);
-	ENGINE_SLOTS(2);
-	ENGINE_SLOTS(3);
-	ENGINE_SLOTS(4);
-	ENGINE_SLOTS(5);
-	ENGINE_SLOTS(6);
-	ENGINE_SLOT(70);
-	ENGINE_SLOT(71);
-	ENGINE_SLOT(72);
-	ENGINE_SLOT(73);
-	virtual void get_player_colors(void *player_identifier, pixel32 *tertiary_color, pixel32 *quaternary_color, pixel32 *secondary_color) = 0;
-	ENGINE_SLOT(75);
-	ENGINE_SLOT(76);
-	ENGINE_SLOT(77);
-	ENGINE_SLOT(78);
-	ENGINE_SLOT(79);
-	ENGINE_SLOTS(8);
-	ENGINE_SLOT(90);
-	ENGINE_SLOT(91);
-	ENGINE_SLOT(92);
-	ENGINE_SLOT(93);
-	ENGINE_SLOT(94);
-	ENGINE_SLOT(95);
-	ENGINE_SLOT(96);
-	virtual pixel32 get_hud_color(long user_index, pixel32 color) = 0;
-#undef ENGINE_SLOTS
-#undef ENGINE_SLOT
-};
-
 /* ---------- prototypes */
 
 real get_active_camo_amount(long object_index);
-void *shell_get_game_engine(void);
 long game_engine_object_get_emblem_player(long object_index);
-void rasterizer_set_texture_override(void *player_identifier);
+void rasterizer_set_texture_override(unsigned __int64 xuid);
 
 /* ---------- code */
 
@@ -395,19 +359,18 @@ void rasterizer_get_shader_color_extern(long extern_index, real_rgb_color *color
 		}
 
 		/* the armor colors and the emblem of a player come from the host */
-		if (shell_get_game_engine() && global_rasterizer_state.extern_info)
+		if (shell_get_external_host() && global_rasterizer_state.extern_info)
 		{
 			long player_index = game_engine_object_get_emblem_player(global_rasterizer_state.extern_info->context);
 
 			if (player_index != NONE)
 			{
-				void *player_identifier = *(void **)((byte *)datum_get(player_data, player_index) + 8);
+				unsigned __int64 xuid = *(unsigned __int64 *)((byte *)datum_get(player_data, player_index) + 8);
 				pixel32 tertiary_color = 0;
 				pixel32 quaternary_color = 0;
 				pixel32 secondary_color = 0;
-				s_rasterizer_game_engine *engine = (s_rasterizer_game_engine *)shell_get_game_engine();
 
-				engine->get_player_colors(player_identifier, &tertiary_color, &quaternary_color, &secondary_color);
+				shell_get_external_host()->GetPlayerEmblemAttribute(xuid, &tertiary_color, &quaternary_color, &secondary_color);
 
 				switch (extern_index)
 				{
@@ -421,7 +384,7 @@ void rasterizer_get_shader_color_extern(long extern_index, real_rgb_color *color
 					break;
 				case _shader_color_extern_change_color_tertiary:
 					pixel32_to_real_rgb_color(tertiary_color, color);
-					rasterizer_set_texture_override(player_identifier);
+					rasterizer_set_texture_override(xuid);
 					break;
 				case _shader_color_extern_change_color_quaternary:
 					pixel32_to_real_rgb_color(quaternary_color, color);
@@ -560,18 +523,18 @@ void rasterizer_get_shader_color_extern(long extern_index, real_rgb_color *color
 	case _shader_color_extern_hud_color2:
 	case _shader_color_extern_hud_color3:
 	{
-		s_rasterizer_game_engine *engine = (s_rasterizer_game_engine *)shell_get_game_engine();
+		halo_interface::IGameEngineHost *host = shell_get_external_host();
 
 		/* the host can replace the colors of the HUD */
 		auto get_hud_color = [&](real_rgb_color const &source)
 		{
 			real_rgb_color result = source;
 
-			if (engine)
+			if (host)
 			{
 				pixel32 pixel_color = 0xff000000 | ((pixel32)(source.red * 255.0f) << 16) | ((pixel32)(source.green * 255.0f) << 8) | (pixel32)(source.blue * 255.0f);
 
-				pixel_color = engine->get_hud_color(render.user_index, pixel_color);
+				pixel_color = host->ChudBlendColor((halo_interface::e_controller_index)render.user_index, pixel_color);
 				result.red = ((pixel_color >> 16) & 0xff) / 255.0f;
 				result.green = ((pixel_color >> 8) & 0xff) / 255.0f;
 				result.blue = (pixel_color & 0xff) / 255.0f;

@@ -49,6 +49,7 @@ extern "C"
 #include <string.h>
 
 #include "architect/h2alang/h2alang.h"
+#include "shell/shell_halo_interface.h"
 
 #undef memset
 #undef memcpy
@@ -61,7 +62,6 @@ extern "C"
 }
 void string_terminate_at_delimiter(char *string, char const *delimiters);
 char const *shell_get_data_directory(void);
-bool shell_console_input_suppressed(void);
 void pix_begin_event(wchar_t const *name);
 void pix_end_event(void);
 long font_get_scaled_line_height(e_font_id font);
@@ -409,7 +409,7 @@ void console_update(real dt)
 {
 	bool closed = false;
 
-	if (!shell_console_input_suppressed())
+	if (!shell_is_external_ui_active())
 	{
 		if (console_is_active() && !debug_menu_get_active())
 		{

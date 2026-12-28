@@ -57,6 +57,8 @@ NETWORK_SESSION_INTERFACE.CPP
 #include "networking/transport/transport_security.h"
 #include "saved_games/game_variant.h"
 #include "scenario/scenario.h"
+#include "shell/gameenginehelpers.h"
+#include "shell/shell_halo_interface.h"
 #include "text/unicode.h"
 
 /* ---------- constants */
@@ -139,11 +141,6 @@ struct s_network_session_interface_globals
 
 static_assert(sizeof(s_network_session_interface_globals) == 0x630, "s_network_session_interface_globals");
 
-struct s_campaign_level_id
-{
-	bool operator==(s_campaign_level_id const &other) const;
-};
-
 /* how players without a valid team get one; the names are ours */
 enum
 {
@@ -162,17 +159,10 @@ enum
 
 /* The shared shell flag that permits the host to change session parameters. */
 bool is_dedicated_server(void);
-bool shell_flag_14(void);
-bool shell_has_external_host(void);
-bool shell_flag_4(void);
-long shell_launch_player_team(unsigned __int64 identifier);
-bool shell_launch_mode_4(void);
-long shell_launch_option(void);
 bool shell_interface_engine_is_using_s3d(void);
 bool shell_interface_s3d_is_ready(void);
 long wide_to_ascii(wchar_t const *src, long src_len, char *dst, long dst_len);
-long legacy_map_id_from_guid(s_halo_guid const &guid);
-bool levels_get_multiplayer_team_count(s_halo_guid const &mcc_map_id, long game_engine_index, long *team_count);
+bool levels_get_multiplayer_team_count(i343::HaloMapId const &mcc_map_id, long game_engine_index, long *team_count);
 void network_session_update_team_indices(c_network_session *session, bool teams_enabled, bool force_even_teams, long available_team_count, long mode);
 
 bool compare_player_status(void const *a, void const *b, void const *unused);
@@ -187,7 +177,7 @@ void network_session_check_properties(c_network_session *session);
 /* ---------- globals */
 
 /* what the map of the session is, for the files that copy maps in advance; the names are ours */
-static s_halo_guid g_current_map_id;
+static i343::HaloMapId g_current_map_id;
 static long g_available_team_count = NONE;
 static bool g_current_map_failed_to_load;
 
@@ -388,7 +378,7 @@ bool network_squad_session_can_set_game_settings()
 
 	if (network_life_cycle_in_squad_session(&session) &&
 		session->established() &&
-		(session->is_leader() || (session->is_host() && shell_flag_14())) &&
+		(session->is_leader() || (session->is_host() && shell_is_server_session())) &&
 		(session->session_mode() == _network_session_mode_idle || session->session_mode() == _network_session_mode_between_game))
 	{
 		can_set_game_settings = true;
@@ -421,8 +411,8 @@ bool network_squad_session_check_leader(
 }
 
 bool network_squad_session_set_coop_game_options(
-	s_halo_guid const &campaign_id,
-	s_halo_guid const &mcc_map_id,
+	i343::HaloMapId const &campaign_id,
+	i343::HaloMapId const &mcc_map_id,
 	wchar_t const *scenario_path,
 	game_player_options const *players)
 {
@@ -501,8 +491,8 @@ bool network_squad_session_set_custom_map(
 }
 
 bool network_squad_session_set_map(
-	s_halo_guid const &mcc_campaign_id,
-	s_halo_guid const &mcc_map_id,
+	i343::HaloMapId const &mcc_campaign_id,
+	i343::HaloMapId const &mcc_map_id,
 	wchar_t const *scenario_path)
 {
 	bool success = false;
@@ -511,7 +501,7 @@ bool network_squad_session_set_map(
 	match_assert(THIS_FILE, 499, scenario_path[0]!=L'\0');
 	match_assert(THIS_FILE, 500, mcc_map_id.IsNotNull());
 
-	s_halo_guid const &map_id = mcc_map_id;
+	i343::HaloMapId const &map_id = mcc_map_id;
 
 	if (network_squad_session_can_set_game_settings())
 	{
@@ -694,8 +684,8 @@ word network_squad_session_get_available_teams(
 				}
 				else
 				{
-					s_halo_guid campaign_id = {};
-					s_halo_guid mcc_map_id = {};
+					i343::HaloMapId campaign_id = {};
+					i343::HaloMapId mcc_map_id = {};
 					wchar_t const *scenario_path;
 
 					if (session->get_map(&campaign_id, &mcc_map_id, &scenario_path))
@@ -835,7 +825,7 @@ bool network_squad_session_meets_cgb_game_start_conditions()
 		long loaded_player_count = 0;
 		long player_count = membership->player_count;
 
-		if (player_count < shell_launch_option())
+		if (player_count < shell_get_peer_count_threshold())
 		{
 			return false;
 		}
@@ -851,7 +841,7 @@ bool network_squad_session_meets_cgb_game_start_conditions()
 			loaded_player_count += membership->peers[peer_index].player_count;
 		}
 
-		conditions_met = loaded_player_count >= shell_launch_option() && conditions_met;
+		conditions_met = loaded_player_count >= shell_get_peer_count_threshold() && conditions_met;
 	}
 
 	return conditions_met;
@@ -1536,8 +1526,8 @@ bool network_squad_session_set_countdown_timer(
 }
 
 bool network_life_cycle_get_map(
-	s_halo_guid *mcc_campaign_id,
-	s_halo_guid *mcc_map_id,
+	i343::HaloMapId *mcc_campaign_id,
+	i343::HaloMapId *mcc_map_id,
 	wchar_t const **scenario_path,
 	s_map_id const **custom_map_id)
 {
@@ -1890,7 +1880,7 @@ e_network_session_remastered_map_status network_life_cycle_get_local_remastered_
 }
 
 /* the name is ours */
-s_halo_guid network_session_get_current_map_id()
+i343::HaloMapId network_session_get_current_map_id()
 {
 	return g_current_map_id;
 }
@@ -2541,8 +2531,8 @@ void network_session_interface_update_local_state()
 			s3d_map_status = shell_interface_s3d_is_ready() ? 2 : 1;
 		}
 
-		s_halo_guid campaign_id = {};
-		s_halo_guid mcc_map_id = {};
+		i343::HaloMapId campaign_id = {};
+		i343::HaloMapId mcc_map_id = {};
 		s_map_id const *custom_map_id;
 		wchar_t const *scenario_path;
 
@@ -2628,8 +2618,8 @@ void network_session_interface_update_local_state()
 				if (game_in_progress())
 				{
 					game_options const *options = game_options_get();
-					map_loaded = *(s_campaign_level_id const *)&options->campaign_guid == *(s_campaign_level_id const *)&campaign_id;
-					map_loaded = map_loaded && *(s_campaign_level_id const *)&options->map_guid == *(s_campaign_level_id const *)&mcc_map_id;
+					map_loaded = options->campaign_guid == campaign_id;
+					map_loaded = map_loaded && options->map_guid == mcc_map_id;
 					map_loaded = map_loaded && wcsncmp(scenario_path, options->scenario_path, NUMBEROF(options->scenario_path)) == 0;
 				}
 
@@ -2805,7 +2795,7 @@ void network_session_check_properties(
 				if (available_team_count > 0 || !teams_enabled)
 				{
 					long mode = _network_session_team_mode_default;
-					if (shell_flag_4())
+					if (shell_is_matchmade_game())
 					{
 						mode = _network_session_team_mode_launch;
 					}
@@ -2878,13 +2868,13 @@ void network_session_update_team_indices(
 
 				if (mode == _network_session_team_mode_launch)
 				{
-					long launch_team = shell_launch_player_team(*(unsigned __int64 const *)&player->player_identifier);
+					long launch_team = shell_get_external_team_assignment(*(unsigned __int64 const *)&player->player_identifier);
 					if (launch_team != k_multiplayer_team_none)
 					{
 						desired_team = launch_team;
 					}
 				}
-				else if (shell_launch_mode_4())
+				else if (shell_has_four_teams())
 				{
 					desired_team = k_multiplayer_team_none;
 				}
@@ -3004,8 +2994,8 @@ bool network_squad_session_build_status(
 	{
 		s_game_variant const *variant;
 		s_xsession_info const *xsession_info = NULL;
-		s_halo_guid campaign_id = k_empty_campaign_id;
-		s_halo_guid mcc_map_id = k_empty_map_id;
+		i343::HaloMapId campaign_id = k_empty_campaign_id;
+		i343::HaloMapId mcc_map_id = k_empty_map_id;
 		wchar_t const *scenario_path = NULL;
 		s_map_id const *custom_map_id = NULL;
 		bool multiplayer_game_in_progress = false;
@@ -3083,7 +3073,7 @@ bool network_squad_session_build_status(
 		game_status->life_cycle_state = (short)network_life_cycle_get_state();
 		game_status->games_included = 1;
 		game_status->games[0].mcc_map_id = mcc_map_id;
-		game_status->games[0].map_id = (e_map_id)legacy_map_id_from_guid(mcc_map_id);
+		game_status->games[0].map_id = GameEngineHelpers::HaloMapIdToLocalMapId(mcc_map_id);
 		if (custom_map_id != NULL)
 		{
 			memcpy(&game_status->games[0].custom_map_id, custom_map_id, sizeof(game_status->games[0].custom_map_id));

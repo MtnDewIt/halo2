@@ -21,6 +21,7 @@
 #include "math/integer_math.h"
 #include "memory/data.h"
 #include "saved_games/game_state.h"
+#include "shell/gameenginehelpers.h"
 #include "shell/halo_guid.h"
 #include <windows.h>
 
@@ -34,7 +35,7 @@ struct s_mcc_level_handle_datum
 {
 	short identifier;
 	unsigned short flags;
-	s_halo_guid mcc_map_id;
+	i343::HaloMapId mcc_map_id;
 };
 static_assert(sizeof(s_mcc_level_handle_datum) == 0x14, "s_mcc_level_handle_datum");
 
@@ -46,17 +47,15 @@ struct s_halo_guid_words
 	unsigned long data3 : 16;
 	byte data4[8];
 };
-static_assert(sizeof(s_halo_guid_words) == sizeof(s_halo_guid), "s_halo_guid_words");
+static_assert(sizeof(s_halo_guid_words) == sizeof(i343::HaloMapId), "s_halo_guid_words");
 
 /* ---------- prototypes */
 
-s_data_array *levels_get_campaign_map_handles(s_halo_guid const &campaign_id);
-s_campaign_ui_level_definition const *levels_get_ui_campaign_map(s_halo_guid const &campaign_id, s_halo_guid const &map_id);
-long legacy_map_id_from_guid(s_halo_guid const &map);
-s_halo_guid legacy_map_id_to_guid(long map_id);
-bool user_interface_game_settings_set_map(s_halo_guid const &campaign_id, s_halo_guid const &map_id);
-void user_interface_set_selected_campaign_id(s_halo_guid const &campaign_id);
-void user_interface_set_selected_campaign_map_id(s_halo_guid const &map_id);
+s_data_array *levels_get_campaign_map_handles(i343::HaloMapId const &campaign_id);
+s_campaign_ui_level_definition const *levels_get_ui_campaign_map(i343::HaloMapId const &campaign_id, i343::HaloMapId const &map_id);
+bool user_interface_game_settings_set_map(i343::HaloMapId const &campaign_id, i343::HaloMapId const &map_id);
+void user_interface_set_selected_campaign_id(i343::HaloMapId const &campaign_id);
+void user_interface_set_selected_campaign_map_id(i343::HaloMapId const &map_id);
 
 /* ---------- globals */
 
@@ -67,12 +66,12 @@ bool g_force_campaign_maps_unlocked = false;
 
 /* ---------- inline code */
 
-static inline unsigned short halo_guid_get_data2(s_halo_guid const &guid)
+static inline unsigned short halo_guid_get_data2(i343::HaloMapId const &guid)
 {
 	return (unsigned short)reinterpret_cast<s_halo_guid_words const *>(&guid)->data2;
 }
 
-static inline int compare_halo_guid_tails(s_halo_guid const &a, s_halo_guid const &b)
+static inline int compare_halo_guid_tails(i343::HaloMapId const &a, i343::HaloMapId const &b)
 {
 	for (size_t index = 0; index < 8; index++)
 	{
@@ -86,7 +85,7 @@ static inline int compare_halo_guid_tails(s_halo_guid const &a, s_halo_guid cons
 }
 
 /* as compare_halo_guids, but the original keeps its result and tests it here */
-static inline int compare_level_guids(s_halo_guid const &a, s_halo_guid const &b)
+static inline int compare_level_guids(i343::HaloMapId const &a, i343::HaloMapId const &b)
 {
 	if (a.data1 != b.data1)
 	{
@@ -105,7 +104,7 @@ static inline int compare_level_guids(s_halo_guid const &a, s_halo_guid const &b
 }
 
 /* the only place where the original has the code of it inline */
-inline bool s_halo_guid::IsBuiltInMapAndInsertionPointPair() const
+inline bool i343::HaloMapId::IsBuiltInMapAndInsertionPointPair() const
 {
 	return data3 == 0x8888 && tail() == 0;
 }
@@ -119,7 +118,7 @@ c_single_player_level_list::c_single_player_level_list(short controller_mask, bo
 	m_coop(coop),
 	m_has_persistent_storage(false)
 {
-	s_halo_guid campaign = g_default_campaign_id;
+	i343::HaloMapId campaign = g_default_campaign_id;
 	s_data_array *campaign_level_handles = levels_get_campaign_map_handles(campaign);
 	if (campaign.is_empty())
 	{
@@ -140,7 +139,7 @@ c_single_player_level_list::c_single_player_level_list(short controller_mask, bo
 	while (iterator.next())
 	{
 		s_mcc_level_handle_datum *datum = iterator.get_datum();
-		e_map_id map_id = (e_map_id)legacy_map_id_from_guid(datum->mcc_map_id);
+		e_map_id map_id = GameEngineHelpers::HaloMapIdToLocalMapId(datum->mcc_map_id);
 		if (get_coop() && map_id < k_first_coop_map_id)
 		{
 			/* not available in co-op */
@@ -165,11 +164,11 @@ c_single_player_level_list::c_single_player_level_list(short controller_mask, bo
 
 void c_single_player_level_list::initialize()
 {
-	s_halo_guid last_level = user_interface_get_last_campaign_level();
+	i343::HaloMapId last_level = user_interface_get_last_campaign_level();
 
 	c_list_widget::initialize();
 
-	if (legacy_map_id_from_guid(last_level) <= m_last_map_id)
+	if (GameEngineHelpers::HaloMapIdToLocalMapId(last_level) <= m_last_map_id)
 	{
 		c_data_iterator<s_mcc_level_handle_datum> iterator;
 
@@ -262,7 +261,7 @@ void c_single_player_level_list::single_player_level_selected(s_event_record *co
 			s_mcc_level_handle_datum *level_handle = DATUM_GET(m_list_data, datum_index, s_mcc_level_handle_datum);
 			match_assert(THIS_FILE, 217, level_handle->mcc_map_id.IsBuiltInMapAndInsertionPointPair());
 
-			s_campaign_runtime_level_definition const *level_data = levels_get_runtime_campaign_map(_campaign_id_default, (e_map_id)legacy_map_id_from_guid(level_handle->mcc_map_id));
+			s_campaign_runtime_level_definition const *level_data = levels_get_runtime_campaign_map(_campaign_id_default, GameEngineHelpers::HaloMapIdToLocalMapId(level_handle->mcc_map_id));
 			wchar_t scenario_path[256];
 
 			match_assert(THIS_FILE, 220, level_data);
@@ -271,7 +270,7 @@ void c_single_player_level_list::single_player_level_selected(s_event_record *co
 				error(_error_silent, "Fail to change scenario_path from char to wchar!");
 			}
 
-			s_halo_guid map_id = legacy_map_id_to_guid(level_data->map_id);
+			i343::HaloMapId map_id = GameEngineHelpers::LocalMapIdToHaloMapId(level_data->map_id);
 			user_interface_set_selected_campaign_map_id(map_id);
 			if (user_interface_squad_is_leader())
 			{

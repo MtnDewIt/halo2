@@ -44,6 +44,8 @@ NEW_HUD_DRAW.CPP
 #include <stdarg.h>
 #include <stdio.h>
 #include "cseries/system_headers.h"
+#include "shell/haloshellinterface.h"
+#include "shell/shell_halo_interface.h"
 #undef memset
 #undef memcpy
 
@@ -84,7 +86,6 @@ void new_hud_apply_widget_effect(
 	real_point2d *offset,
 	real_vector2d *scale,
 	real *theta);
-void *shell_get_game_engine(void);
 void rasterizer_submit_pending_states(void);
 void rasterizer_shader_submit_invalidate(void);
 void rasterizer_submit_all_sampler_states(void);
@@ -300,9 +301,7 @@ void new_hud_draw_host_emblem(long player_index, rectangle2d const *rect, real a
 	rasterizer_submit_renderstate(D3DRS_CULLMODE, D3DCULL_CW);
 	rasterizer_submit_pending_states();
 
-	s_new_hud_host *host = (s_new_hud_host *)shell_get_game_engine();
-
-	host->draw_emblem(player_identifier,
+	shell_get_external_host()->DrawPlayerEmblem(player_identifier,
 		player_index,
 		(real)(rect->x0 - render.camera.viewport_bounds.x0) / width,
 		(real)(rect->x1 - render.camera.viewport_bounds.x0) / width,
@@ -504,10 +503,10 @@ static e_font_id new_hud_get_font_id_from_hud_font_type(char hud_font_type)
 /* The scores stand farther to the left with an option of the program that hosts the game. The name is ours. */
 static inline void new_hud_adjust_score_position(string_id widget_name, real_point2d *position)
 {
-	s_new_hud_host *host = (s_new_hud_host *)shell_get_game_engine();
+	halo_interface::IGameEngineHost *host = shell_get_external_host();
 	bool option_enabled = false;
 
-	if (host != NULL && host->get_option(6, &option_enabled, 0) && option_enabled)
+	if (host != NULL && host->GetGameSetting(_game_setting_new_font_package, &option_enabled, NULL) && option_enabled)
 	{
 		if (widget_name == k_player_score_string_id || widget_name == k_other_player_score_string_id)
 		{
@@ -717,7 +716,7 @@ void new_hud_draw_bitmap_widget(
 			switch (definition->special_hud_type)
 			{
 			case _special_hud_type_scoreboard_player_emblem:
-				if (shell_get_game_engine() != NULL && state->friendly_player_index != NONE)
+				if (shell_get_external_host() != NULL && state->friendly_player_index != NONE)
 				{
 					rectangle2d rect;
 
@@ -735,7 +734,7 @@ void new_hud_draw_bitmap_widget(
 				}
 				break;
 			case _special_hud_type_scoreboard_other_player_emblem:
-				if (shell_get_game_engine() != NULL && state->enemy_player_index != NONE)
+				if (shell_get_external_host() != NULL && state->enemy_player_index != NONE)
 				{
 					rectangle2d rect;
 
@@ -933,7 +932,7 @@ void new_hud_draw_emblem_in_rect(
 {
 	if (shader_index != NONE && bitmap_group_index != NONE && player_index != NONE && alpha > 0.0f)
 	{
-		if (allow_host_emblem && shell_get_game_engine() != NULL)
+		if (allow_host_emblem && shell_get_external_host() != NULL)
 		{
 			new_hud_draw_host_emblem(player_index, rect, alpha);
 			return;

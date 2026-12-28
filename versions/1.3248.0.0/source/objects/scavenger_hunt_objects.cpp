@@ -9,7 +9,11 @@
 #include "math/real_math.h"
 #include "objects/objects.h"
 #include "scenario/scenario.h"
+#include "shell/gameenginehelpers.h"
+#include "shell/gameevents.h"
 #include "shell/halo_guid.h"
+#include "shell/haloshellinterface.h"
+#include "shell/shell_halo_interface.h"
 #include "tag_files/tag_groups.h"
 
 /* The skulls and terminals that the collection counts. They lie in the scenario; the host of the game decides whether they
@@ -39,112 +43,8 @@ struct s_scenario_scavenger_hunt_object
 };
 static_assert(sizeof(s_scenario_scavenger_hunt_object) == 0x24);
 
-struct s_map_and_insertion_point
-{
-	s_map_and_insertion_point(long map_id, long insertion_point) :
-		map_id((short)map_id),
-		insertion_point((short)insertion_point)
-	{
-	}
-
-	short map_id;
-	short insertion_point;
-};
-
-/* Virtual functions of the host that this file does not use. */
-template<long k_slot>
-struct s_unused_slot
-{
-};
-
-template<long k_count>
-class c_unused_slots : public c_unused_slots<k_count - 1>
-{
-public:
-	virtual void unused(s_unused_slot<k_count>) = 0;
-};
-
-template<>
-class c_unused_slots<0>
-{
-};
-
-class c_game_event_listener : public c_unused_slots<127>
-{
-public:
-	virtual void scavenger_hunt_object_found(unsigned __int64 xuid, wchar_t const *game_title, char const *object_name, long map_id, long difficulty) = 0;
-};
-
-/* What the host wants to change about an object. */
-struct s_scavenger_hunt_object_override
-{
-	s_scavenger_hunt_object_override() :
-		visible(false),
-		set_position(false),
-		set_orientation(false),
-		set_vitality(false),
-		unknown4(NONE),
-		x(0.0f),
-		y(0.0f),
-		z(0.0f),
-		yaw(0.0f),
-		pitch(0.0f),
-		roll(0.0f),
-		vitality(0.0f)
-	{
-	}
-
-	bool visible;
-	bool set_position;
-	bool set_orientation;
-	bool set_vitality;
-	long unknown4;
-	real x;
-	real y;
-	real z;
-	real yaw;
-	real pitch;
-	real roll;
-	real vitality;
-};
-static_assert(sizeof(s_scavenger_hunt_object_override) == 0x24);
-
-class c_game_host_listener_access : public c_unused_slots<10>
-{
-public:
-	virtual c_game_event_listener *get_listener(void) = 0;
-};
-
-template<long k_slot>
-struct s_unused_host_slot
-{
-};
-
-template<long k_count>
-class c_unused_host_slots : public c_unused_host_slots<k_count - 1>
-{
-public:
-	virtual void unused_host(s_unused_host_slot<k_count>) = 0;
-};
-
-template<>
-class c_unused_host_slots<0> : public c_game_host_listener_access
-{
-};
-
-class c_game_host : public c_unused_host_slots<97>
-{
-public:
-	virtual void get_scavenger_hunt_object_override(char const *object_name, s_scavenger_hunt_object_override *object_override) = 0;
-};
-
 /* ---------- prototypes */
 
-void *shell_get_game_engine(void);
-namespace GameEngineHelpers
-{
-	wchar_t const *get_game_engine_name(void);
-}
 bool online_get_controller_xuid(e_controller_index controller_index, unsigned __int64 *xuid);
 
 /* ---------- globals */
@@ -159,8 +59,8 @@ inline tag_block const *scavenger_hunt_objects_get_block(void)
 	return &global_scenario_get()->cluster_palettes_unused[4];
 }
 
-/* the last eight bytes as one number; the loop is only here, everywhere else it is s_halo_guid::tail */
-inline unsigned __int64 guid_get_tail(s_halo_guid const &guid)
+/* the last eight bytes as one number; the loop is only here, everywhere else it is i343::HaloMapId::tail */
+inline unsigned __int64 guid_get_tail(i343::HaloMapId const &guid)
 {
 	unsigned __int64 result = 0;
 
@@ -173,22 +73,22 @@ inline unsigned __int64 guid_get_tail(s_halo_guid const &guid)
 }
 
 /* the original has the code of it inline here */
-inline bool s_halo_guid::IsBuiltInMapAndInsertionPointPair() const
+inline bool i343::HaloMapId::IsBuiltInMapAndInsertionPointPair() const
 {
 	return data3 == 0x8888 && guid_get_tail(*this) == 0;
 }
 
-inline s_map_and_insertion_point map_and_insertion_point_from_guid(game_options const *options)
+inline i343::BuiltInMapAndInsertionPointPair map_and_insertion_point_from_guid(game_options const *options)
 {
-	return options->map_guid.IsBuiltInMapAndInsertionPointPair() ? s_map_and_insertion_point(options->map_guid.data1, options->map_guid.data2) : s_map_and_insertion_point(NONE, 0);
+	return options->map_guid.IsBuiltInMapAndInsertionPointPair() ? i343::BuiltInMapAndInsertionPointPair(options->map_guid.data1, options->map_guid.data2) : i343::BuiltInMapAndInsertionPointPair(NONE, 0);
 }
 
-inline long scavenger_hunt_object_place(c_game_host *engine, s_scenario_scavenger_hunt_object const *scavenger_hunt_object)
+inline long scavenger_hunt_object_place(halo_interface::IGameEngineHost *host, s_scenario_scavenger_hunt_object const *scavenger_hunt_object)
 {
-	s_scavenger_hunt_object_override object_override;
+	halo_interface::s_scavenger_hunt_object_state object_state;
 	long object_index;
 
-	engine->get_scavenger_hunt_object_override(scavenger_hunt_object->name, &object_override);
+	host->ScavengerHuntQuery(scavenger_hunt_object->name, &object_state);
 
 	if (scavenger_hunt_object->object_name_index == NONE)
 	{
@@ -207,9 +107,9 @@ inline long scavenger_hunt_object_place(c_game_host *engine, s_scenario_scavenge
 		return NONE;
 	}
 
-	if (object_override.visible)
+	if (object_state.present)
 	{
-		if (object_override.set_position || object_override.set_orientation)
+		if (object_state.position_valid || object_state.angles_valid)
 		{
 			location object_location;
 			real_point3d position;
@@ -220,18 +120,18 @@ inline long scavenger_hunt_object_place(c_game_host *engine, s_scenario_scavenge
 			object_get_orientation(object_index, &forward, &up);
 			object_get_origin(object_index, &position);
 
-			if (object_override.set_position)
+			if (object_state.position_valid)
 			{
-				position = *(real_point3d const *)&object_override.x;
+				position = *(real_point3d const *)&object_state.position_x;
 			}
 
-			if (object_override.set_orientation)
+			if (object_state.angles_valid)
 			{
 				real_matrix3x3 rotation;
 
 				/* an original bug: the position in place of the forward vector */
-				forward = *(real_vector3d const *)&object_override.x;
-				matrix3x3_from_angles(&rotation, object_override.yaw, object_override.pitch, object_override.roll);
+				forward = *(real_vector3d const *)&object_state.position_x;
+				matrix3x3_from_angles(&rotation, object_state.yaw, object_state.pitch, object_state.roll);
 				matrix3x3_transform_vector(&rotation, &forward, &forward);
 				matrix3x3_transform_vector(&rotation, &up, &up);
 				normalize3d(&forward);
@@ -241,9 +141,9 @@ inline long scavenger_hunt_object_place(c_game_host *engine, s_scenario_scavenge
 			object_set_position(object_index, &position, &forward, &up, &object_location);
 		}
 
-		if (object_override.set_vitality)
+		if (object_state.body_vitality_valid)
 		{
-			object_set_body_vitality(object_index, object_override.vitality, 0);
+			object_set_body_vitality(object_index, object_state.body_vitality, 0);
 		}
 	}
 	else
@@ -262,13 +162,13 @@ void scavenger_hunt_objects_handle_pickup(long scavenger_hunt_object_index)
 
 	if (game_is_campaign() && !game_is_playback())
 	{
-		c_game_host *engine = (c_game_host *)shell_get_game_engine();
+		halo_interface::IGameEngineHost *host = shell_get_external_host();
 
-		if (engine)
+		if (host)
 		{
-			c_game_event_listener *listener = engine->get_listener();
+			GameEvents *events = host->GetGameEvents();
 			s_scenario_scavenger_hunt_object const *scavenger_hunt_object = scavenger_hunt_object_get(scavenger_hunt_object_index);
-			s_map_and_insertion_point const &pair = map_and_insertion_point_from_guid(game_options_get());
+			i343::BuiltInMapAndInsertionPointPair const &pair = map_and_insertion_point_from_guid(game_options_get());
 			long map_id = pair.map_id;
 			char difficulty = (char)game_options_get()->campaign_difficulty;
 
@@ -280,7 +180,7 @@ void scavenger_hunt_objects_handle_pickup(long scavenger_hunt_object_index)
 
 					if (online_get_controller_xuid(controller_index, &xuid))
 					{
-						listener->scavenger_hunt_object_found(xuid, GameEngineHelpers::get_game_engine_name(), scavenger_hunt_object->name, map_id, difficulty);
+						events->EventWriteScavengerHuntObjectFound(xuid, GameEngineHelpers::GetCurrentModuleName(), scavenger_hunt_object->name, map_id, difficulty);
 					}
 				}
 			}
@@ -290,7 +190,7 @@ void scavenger_hunt_objects_handle_pickup(long scavenger_hunt_object_index)
 
 long scavenger_hunt_objects_get_index_from_object_index(long object_index)
 {
-	if (object_index != NONE && shell_get_game_engine())
+	if (object_index != NONE && shell_get_external_host())
 	{
 		tag_block const *scavenger_hunt_objects = scavenger_hunt_objects_get_block();
 
@@ -308,15 +208,15 @@ long scavenger_hunt_objects_get_index_from_object_index(long object_index)
 
 void shell_notify_structure_bsp_initialized(void)
 {
-	c_game_host *engine = (c_game_host *)shell_get_game_engine();
+	halo_interface::IGameEngineHost *host = shell_get_external_host();
 
-	if (engine)
+	if (host)
 	{
 		scenario const *scenario = global_scenario_get();
 
 		for (long scavenger_hunt_object_index = 0; scavenger_hunt_object_index < scenario->cluster_palettes_unused[4].count; scavenger_hunt_object_index++)
 		{
-			scavenger_hunt_object_indices[scavenger_hunt_object_index] = scavenger_hunt_object_place(engine, TAG_BLOCK_GET_ELEMENT(&scenario->cluster_palettes_unused[4], scavenger_hunt_object_index, s_scenario_scavenger_hunt_object));
+			scavenger_hunt_object_indices[scavenger_hunt_object_index] = scavenger_hunt_object_place(host, TAG_BLOCK_GET_ELEMENT(&scenario->cluster_palettes_unused[4], scavenger_hunt_object_index, s_scenario_scavenger_hunt_object));
 		}
 	}
 }

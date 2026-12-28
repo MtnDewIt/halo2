@@ -8,6 +8,7 @@
 #include "networking/transport/transport_address.h"
 #include "networking/transport/transport_private.h"
 #include "networking/transport/transport_security.h"
+#include "shell/shell_halo_interface.h"
 
 #undef memcmp
 #undef memcpy
@@ -16,7 +17,6 @@
 
 #define THIS_FILE "c:\\mcc\\main\\h2\\prjh2a2\\original\\source\\networking\\transport\\transport_address.cpp"
 
-bool shell_has_external_host();
 bool g_network_external_launch;
 word const k_ipv6_listen_address[8] = {};
 word const k_ipv6_loopback_address[8] = { 0, 0, 0, 0, 0, 0, 0, 1 };

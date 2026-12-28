@@ -40,7 +40,10 @@
 #include "objects/objects.h"
 #include "scenario/scenario.h"
 #include "shaders/shader_definitions.h"
+#include "shell/gameenginehelpers.h"
 #include "shell/halo_guid.h"
+#include "shell/haloshellinterface.h"
+#include "shell/shell_halo_interface.h"
 #include "structures/structure_bsp_definitions.h"
 #include "tag_files/tag_files.h"
 #include "tag_files/tag_group_tags.h"
@@ -70,9 +73,7 @@ struct s_automation_mode_name
 
 /* ---------- prototypes */
 
-extern void *shell_get_game_engine(void);
-long legacy_map_id_from_guid(s_halo_guid const &map);
-s_halo_guid user_interface_controller_get_last_campaign_level(e_controller_index controller_index);
+i343::HaloMapId user_interface_controller_get_last_campaign_level(e_controller_index controller_index);
 
 bool hs_trigger_volume_test_objects(short trigger_volume_index, long object_list_index, bool and);
 bool hs_unit_can_see_object(long unit_index, long object_index, real degrees);
@@ -84,7 +85,7 @@ void hs_objects_predict(long object_list_index, bool low_detail);
 
 void TestPrintBool(char const *string, bool value)
 {
-	if (shell_get_game_engine())
+	if (shell_get_external_host())
 	{
 		char buffer[100];
 
@@ -97,21 +98,19 @@ void TestPrintBool(char const *string, bool value)
 			csnzprintf(buffer, sizeof(buffer), "%s = 'false'", string);
 		}
 
-		void *engine = shell_get_game_engine();
-		((void (*)(void *, char const *))(*(void ***)engine)[0x160 / 8])(engine, buffer);
+		shell_get_external_host()->NetworkSend(buffer);
 	}
 }
 
 void TestPrintReal(char const *string, real value)
 {
-	if (shell_get_game_engine())
+	if (shell_get_external_host())
 	{
 		char buffer[100];
 
 		csnzprintf(buffer, sizeof(buffer), "%s = '%f'", string, (double)value);
 
-		void *engine = shell_get_game_engine();
-		((void (*)(void *, char const *))(*(void ***)engine)[0x160 / 8])(engine, buffer);
+		shell_get_external_host()->NetworkSend(buffer);
 	}
 }
 
@@ -1025,7 +1024,7 @@ void hs_user_interface_set_automation_mode(char const *mode_string)
 
 long hs_user_interface_controller_get_last_level_played(short controller)
 {
-	s_halo_guid level_id = user_interface_controller_get_last_campaign_level((e_controller_index)controller);
+	i343::HaloMapId level_id = user_interface_controller_get_last_campaign_level((e_controller_index)controller);
 
-	return legacy_map_id_from_guid(level_id);
+	return GameEngineHelpers::HaloMapIdToLocalMapId(level_id);
 }

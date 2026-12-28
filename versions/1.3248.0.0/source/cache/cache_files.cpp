@@ -4,6 +4,8 @@
 #include "cache/cache_file_platform.h"
 #include "cseries/cseries_errors.h"
 #include "memory/data.h"
+#include "shell/haloshellinterface.h"
+#include "shell/shell_halo_interface.h"
 #include "tag_files/files.h"
 #include "sound/sound_cache_file_definitions.h"
 
@@ -1470,21 +1472,6 @@ char const *cache_get_map_directory(void)
 	return directory;
 }
 
-/* the part of the host's interface that is used here; the names are ours */
-struct s_cache_file_host
-{
-#define HOST_SLOT(n) virtual void unknown_##n() = 0
-#define HOST_SLOTS(n) HOST_SLOT(n##0); HOST_SLOT(n##1); HOST_SLOT(n##2); HOST_SLOT(n##3); HOST_SLOT(n##4); HOST_SLOT(n##5); HOST_SLOT(n##6); HOST_SLOT(n##7); HOST_SLOT(n##8)
-	HOST_SLOTS(0); HOST_SLOT(9);
-	HOST_SLOTS(1); HOST_SLOT(19);
-	HOST_SLOTS(2); HOST_SLOT(29);
-	HOST_SLOTS(3); HOST_SLOT(39);
-	HOST_SLOTS(4);
-	virtual void resolve_map_path(long unused, wchar_t *path, long path_size) = 0;
-#undef HOST_SLOTS
-#undef HOST_SLOT
-};
-
 template<typename t_char>
 struct s_level_path_view
 {
@@ -1498,17 +1485,16 @@ char starts_with(s_level_path_view<wchar_t> path, s_level_path_view<wchar_t> pre
 wchar_t *csstrnzcpy(wchar_t *s1, wchar_t const *s2, size_t size);
 wchar_t *csnzprintf(wchar_t *buffer, size_t size, wchar_t const *format, ...);
 extern "C" size_t __cdecl wcslen(wchar_t const *string);
-void *shell_get_game_engine(void);
 
 /* the host knows where the maps of the players are ("ugc://...") */
 void cache_file_get_path(wchar_t const *scenario_name, wchar_t *cache_file_path, long cache_file_path_size)
 {
-	if (starts_with({ scenario_name, wcslen(scenario_name) }, k_ugc_prefix_wide) && shell_get_game_engine())
+	if (starts_with({ scenario_name, wcslen(scenario_name) }, k_ugc_prefix_wide) && shell_get_external_host())
 	{
 		wchar_t path[256];
 
 		csstrnzcpy(path, scenario_name, NUMBEROF(path));
-		static_cast<s_cache_file_host *>(shell_get_game_engine())->resolve_map_path(0, path, NUMBEROF(path));
+		shell_get_external_host()->GetScenarioPathW(false, path, NUMBEROF(path));
 		csstrnzcpy(cache_file_path, path, cache_file_path_size);
 	}
 	else

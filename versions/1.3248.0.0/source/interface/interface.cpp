@@ -33,6 +33,8 @@ INTERFACE.CPP
 #include "text/font_group.h"
 
 #include "cseries/system_headers.h"
+#include "shell/haloshellinterface.h"
+#include "shell/shell_halo_interface.h"
 
 #undef memset
 
@@ -55,36 +57,8 @@ struct color_table
 	tag_block colors; /* color_table_color */
 };
 
-struct s_interface_game_engine
-{
-#define ENGINE_SLOT(n) virtual void unknown_##n() = 0
-#define ENGINE_SLOTS(n) \
-	ENGINE_SLOT(n##0); ENGINE_SLOT(n##1); ENGINE_SLOT(n##2); ENGINE_SLOT(n##3); ENGINE_SLOT(n##4); \
-	ENGINE_SLOT(n##5); ENGINE_SLOT(n##6); ENGINE_SLOT(n##7); ENGINE_SLOT(n##8); ENGINE_SLOT(n##9)
-	ENGINE_SLOTS(0);
-	ENGINE_SLOTS(1);
-	ENGINE_SLOTS(2);
-	ENGINE_SLOTS(3);
-	ENGINE_SLOTS(4);
-	ENGINE_SLOTS(5);
-	ENGINE_SLOTS(6);
-	ENGINE_SLOTS(7);
-	ENGINE_SLOTS(8);
-	ENGINE_SLOT(90);
-	ENGINE_SLOT(91);
-	ENGINE_SLOT(92);
-	ENGINE_SLOT(93);
-	ENGINE_SLOT(94);
-	ENGINE_SLOT(95);
-	ENGINE_SLOT(96);
-	virtual pixel32 get_hud_color(long user_index, pixel32 color) = 0;
-#undef ENGINE_SLOTS
-#undef ENGINE_SLOT
-};
-
 /* ---------- prototypes */
 
-void *shell_get_game_engine(void);
 bool rasterizer_target_get_resolution(long rasterizer_target, long *resolution_x, long *resolution_y);
 void interface_splitscreen_render(void);
 real_argb_color *interface_get_real_argb_color(short interface_color_table_index, short color_index, real_argb_color *color);
@@ -271,11 +245,11 @@ void interface_draw_bitmap(bitmap_data const *bitmap, point2d const *point, real
 
 	color32 = ((pixel32)(long)(fade * 255.0f) << 24) | 0xFF0000 | 0xFF00 | 0xFF;
 
-	s_interface_game_engine *engine = static_cast<s_interface_game_engine *>(shell_get_game_engine());
+	halo_interface::IGameEngineHost *host = shell_get_external_host();
 
-	if (engine)
+	if (host)
 	{
-		color32 = engine->get_hud_color(render.user_index, color32);
+		color32 = host->ChudBlendColor((halo_interface::e_controller_index)render.user_index, color32);
 	}
 
 	for (vertex_index = 0; vertex_index < 4; vertex_index++)

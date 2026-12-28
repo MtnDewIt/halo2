@@ -32,6 +32,8 @@
 #include "objects/objects.h"
 #include "physics/breakable_surfaces.h"
 #include "saved_games/game_state_procs.h"
+#include "shell/haloshellinterface.h"
+#include "shell/shell_halo_interface.h"
 #include "simulation/game_interface/simulation_game_action.h"
 #include "simulation/game_interface/simulation_game_interface.h"
 #include "simulation/simulation.h"
@@ -1005,8 +1007,7 @@ void simulation_apply_before_game(struct simulation_update const *update)
 }
 
 void game_results_set_game_end_reason(long reason);
-void *shell_get_game_engine();
-void shell_set_restart_override(long reason, void *data);
+void shell_set_restart_override(halo_interface::EGameRestartReason reason, char const *restart_string);
 
 bool s3d_film_is_playback(void)
 {
@@ -1034,22 +1035,22 @@ void simulation_abort_immediate(e_simulation_abort_reason abort_reason)
 		game_results_set_game_end_reason(abort_reason + 7);
 	}
 
-	if (shell_get_game_engine())
+	if (shell_get_external_host())
 	{
-		long restart_override = 0;
+		halo_interface::EGameRestartReason restart_reason = halo_interface::RestartReason_NormalReturn;
 		switch (abort_reason)
 		{
 		case _simulation_abort_reason_booted:
-			restart_override = 6;
+			restart_reason = halo_interface::RestartReason_Booted;
 			break;
 		case _simulation_abort_reason_out_of_sync:
-			restart_override = 7;
+			restart_reason = halo_interface::RestartReason_OutOfSync;
 			break;
 		case _simulation_abort_reason_banned:
-			restart_override = 13;
+			restart_reason = halo_interface::RestartReason_Banned;
 			break;
 		}
-		shell_set_restart_override(restart_override, NULL);
+		shell_set_restart_override(restart_reason, NULL);
 	}
 }
 

@@ -62,6 +62,8 @@
 
 #include "cseries/system_headers.h"
 #include "rasterizer/dx9/rasterizer_dx9_submit.h"
+#include "shell/haloshellinterface.h"
+#include "shell/shell_halo_interface.h"
 
 #include <malloc.h>
 
@@ -193,8 +195,8 @@ struct s_main_game_launch_data
 struct s_mcc_game_options
 {
 	unsigned char pad_00[0x80];
-	s_halo_guid campaign_id;
-	s_halo_guid map_id;
+	i343::HaloMapId campaign_id;
+	i343::HaloMapId map_id;
 	unsigned char pad_a0[4];
 	e_map_id local_map_id;
 	unsigned char pad_a8[0x21c];
@@ -223,23 +225,6 @@ struct s_achievement_event_multiplayer_level_complete :
 	s_game_variant game_variant;
 };
 
-/* the front end of MCC, of which only the strings are used here; the names are ours */
-struct s_game_engine_host
-{
-	struct s_functions
-	{
-		void *unused[54];
-		void (*get_string)(s_game_engine_host *host, char const *name, wchar_t *buffer, long buffer_length);
-	};
-
-	s_functions const *functions;
-
-	void get_string(char const *name, wchar_t *buffer, long buffer_length)
-	{
-		functions->get_string(this, name, buffer, buffer_length);
-	}
-};
-
 /* what is needed here of the globals of game_engine.cpp */
 struct s_local_game_engine_globals
 {
@@ -249,7 +234,6 @@ struct s_local_game_engine_globals
 
 /* ---------- prototypes */
 
-void *shell_get_game_engine(void);
 ID3D11Buffer *rasterizer_dynamic_geometry_get_temp_storage_buffer(size_t *buffer_size);
 bool game_engine_is_special_variant(void);
 enum e_language get_active_language(void);
@@ -1168,20 +1152,20 @@ void player_submit_event_response(long player_index, s_game_engine_event_data co
 
 			if (pre_game_title)
 			{
-				s_game_engine_host *host = (s_game_engine_host *)shell_get_game_engine();
+				halo_interface::IGameEngineHost *host = shell_get_external_host();
 
 				if (host != NULL)
 				{
-					host->get_string("$PRE_GAME_TITLE_CASE", message, NUMBEROF(message));
+					host->GetMCCString("$PRE_GAME_TITLE_CASE", message, NUMBEROF(message));
 				}
 			}
 			else if (pre_game_over)
 			{
-				s_game_engine_host *host = (s_game_engine_host *)shell_get_game_engine();
+				halo_interface::IGameEngineHost *host = shell_get_external_host();
 
 				if (host != NULL)
 				{
-					host->get_string("$PRE_GAME_OVER", message, NUMBEROF(message));
+					host->GetMCCString("$PRE_GAME_OVER", message, NUMBEROF(message));
 				}
 				local_game_engine_globals.pre_game_over = true;
 			}

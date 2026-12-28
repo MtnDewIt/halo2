@@ -3,6 +3,7 @@
 #include "memory/bitstream.h"
 #include "networking/messages/network_message_type_collection.h"
 #include "networking/messages/network_messages_session_parameters.h"
+#include "shell/halo_guid.h"
 
 /* ---------- constants */
 
@@ -56,16 +57,6 @@ struct s_uuid
 	unsigned short data2;
 	unsigned short data3;
 	unsigned char data4[8];
-};
-
-struct s_campaign_level_id
-{
-	unsigned long data1;
-	unsigned short data2;
-	unsigned short data3;
-	unsigned char data4[8];
-
-	bool is_null(void) const;
 };
 
 struct s_secure_map_id
@@ -223,10 +214,10 @@ struct s_network_message_parameters_update
 	bool out_of_sync;
 	bool out_of_sync_determinism_failure;
 	bool map_valid;
-	s_campaign_level_id campaign_id;
+	i343::HaloMapId campaign_id;
 	wchar_t scenario_path[k_network_message_scenario_path_length];
 	char map_count;
-	s_campaign_level_id map_ids[k_network_maximum_games_described];
+	i343::HaloMapId map_ids[k_network_maximum_games_described];
 	s_secure_map_id secure_map_ids[k_network_maximum_games_described];
 	bool game_instance_valid;
 	unsigned __int64 game_instance;
@@ -285,10 +276,10 @@ struct s_network_message_parameters_request
 	bool out_of_sync;
 	bool out_of_sync_determinism_failure;
 	bool map_valid;
-	s_campaign_level_id campaign_id;
+	i343::HaloMapId campaign_id;
 	wchar_t scenario_path[k_network_message_scenario_path_length];
 	char map_count;
-	s_campaign_level_id map_ids[k_network_maximum_games_described];
+	i343::HaloMapId map_ids[k_network_maximum_games_described];
 	s_secure_map_id secure_map_ids[k_network_maximum_games_described];
 	bool simulation_protocol_valid;
 	long simulation_protocol;
@@ -449,7 +440,7 @@ void c_network_message_parameters_update::encode(c_bitstream *packet, long messa
 		for (long map_index = 0; map_index < message->map_count; map_index++)
 		{
 			packet->write_uuid("mcc-map-id", (s_uuid const *)&message->map_ids[map_index]);
-			if (message->map_ids[map_index].is_null())
+			if (message->map_ids[map_index].IsNull())
 			{
 				packet->write_secure_map_id(&message->secure_map_ids[map_index]);
 			}
@@ -752,7 +743,7 @@ bool c_network_message_parameters_update::decode(c_bitstream *packet, long messa
 		uuid.data3 = 0;
 		csmemset(uuid.data4, 0, sizeof(uuid.data4));
 		packet->read_uuid("mcc-campaign-id", &uuid);
-		message->campaign_id = *(s_campaign_level_id *)&uuid;
+		message->campaign_id = *(i343::HaloMapId *)&uuid;
 		packet->read_string_wchar("scenario-path", message->scenario_path, k_network_message_scenario_path_length);
 		message->map_count = (char)packet->read_integer("map-count", k_network_games_described_bits);
 		message_success = message_success && IN_RANGE(message->map_count, 0, k_network_maximum_games_described);
@@ -760,8 +751,8 @@ bool c_network_message_parameters_update::decode(c_bitstream *packet, long messa
 		for (long map_index = 0; map_index < message->map_count; map_index++)
 		{
 			packet->read_uuid("mcc-map-id", &uuid);
-			message->map_ids[map_index] = *(s_campaign_level_id *)&uuid;
-			if (message->map_ids[map_index].is_null())
+			message->map_ids[map_index] = *(i343::HaloMapId *)&uuid;
+			if (message->map_ids[map_index].IsNull())
 			{
 				packet->read_secure_map_id(&message->secure_map_ids[map_index]);
 			}
@@ -1107,7 +1098,7 @@ void c_network_message_parameters_request::encode(c_bitstream *packet, long mess
 		{
 			uuid = *(s_uuid const *)&message->map_ids[map_index];
 			packet->write_uuid("mcc-map-id", &uuid);
-			if (message->map_ids[map_index].is_null() && message->campaign_id.is_null())
+			if (message->map_ids[map_index].IsNull() && message->campaign_id.IsNull())
 			{
 				packet->write_secure_map_id(&message->secure_map_ids[map_index]);
 			}
@@ -1230,7 +1221,7 @@ bool c_network_message_parameters_request::decode(c_bitstream *packet, long mess
 		uuid.data3 = 0;
 		csmemset(uuid.data4, 0, sizeof(uuid.data4));
 		packet->read_uuid("mcc-campaign-id", &uuid);
-		message->campaign_id = *(s_campaign_level_id *)&uuid;
+		message->campaign_id = *(i343::HaloMapId *)&uuid;
 		packet->read_string_wchar("scenario-path", message->scenario_path, k_network_message_scenario_path_length);
 		message->map_count = (char)packet->read_integer("map-count", k_network_games_described_bits);
 		message_success = message_success && IN_RANGE(message->map_count, 0, k_network_maximum_games_described);
@@ -1242,8 +1233,8 @@ bool c_network_message_parameters_request::decode(c_bitstream *packet, long mess
 			uuid.data3 = 0;
 			csmemset(uuid.data4, 0, sizeof(uuid.data4));
 			packet->read_uuid("mcc-map-id", &uuid);
-			message->map_ids[map_index] = *(s_campaign_level_id *)&uuid;
-			if (message->map_ids[map_index].is_null() && message->campaign_id.is_null())
+			message->map_ids[map_index] = *(i343::HaloMapId *)&uuid;
+			if (message->map_ids[map_index].IsNull() && message->campaign_id.IsNull())
 			{
 				packet->read_secure_map_id(&message->secure_map_ids[map_index]);
 			}

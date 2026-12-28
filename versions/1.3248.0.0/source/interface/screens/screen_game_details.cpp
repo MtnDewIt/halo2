@@ -60,8 +60,8 @@ enum
 
 /* ---------- prototypes */
 
-struct s_campaign_level_id;
-s_multiplayer_ui_level_definition *levels_get_multiplayer_ui_level(s_campaign_level_id const *map_id);
+namespace i343 { struct HaloMapId; }
+s_multiplayer_ui_level_definition *levels_get_multiplayer_ui_level(i343::HaloMapId const *map_id);
 
 extern "C"
 {
@@ -468,7 +468,7 @@ void c_screen_game_details::update_bitmaps()
 		}
 		else
 		{
-			s_multiplayer_ui_level_definition const *level = levels_get_multiplayer_ui_level(reinterpret_cast<s_campaign_level_id const *>(&game_info->games[m_playlist_index].mcc_map_id));
+			s_multiplayer_ui_level_definition const *level = levels_get_multiplayer_ui_level(&game_info->games[m_playlist_index].mcc_map_id);
 
 			if (level != NULL)
 			{

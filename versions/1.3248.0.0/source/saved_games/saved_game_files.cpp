@@ -29,6 +29,7 @@
 
 #include <new>
 #include "cseries/system_headers.h"
+#include "shell/shell_halo_interface.h"
 
 #undef memcpy
 #undef memset
@@ -254,7 +255,6 @@ s_saved_game_files_globals g_saved_game_files_globals = { 0 };
 /* ---------- code */
 
 bool saved_game_file_write_nonblocking(long saved_game_file_index, wchar_t const *new_display_name, void *buffer, long size, s_saved_game_io_completion *in_out_completion, bool autosave);
-void *shell_get_game_engine(void);
 void saved_film_initialize(void);
 void saved_film_dispose(void);
 
@@ -2136,7 +2136,7 @@ bool saved_game_file_read_auxilary_data_nonblocking(long saved_game_file_index, 
 			break;
 		}
 
-		if (shell_get_game_engine())
+		if (shell_get_external_host())
 		{
 			break;
 		}

@@ -32,6 +32,8 @@
 #include "physics/collision_usage.h"
 #include "saved_games/game_state.h"
 #include "scenario/scenario.h"
+#include "shell/haloshellinterface.h"
+#include "shell/shell_halo_interface.h"
 #include "tag_files/files.h"
 #include "tag_files/string_ids.h"
 #include "tag_files/tag_groups.h"
@@ -43,15 +45,6 @@
 
 extern "C" int fscanf_s(FILE *, const char *, ...);
 
-struct s_shell_launch_parameters
-{
-	byte flags;
-	byte flags_high;
-};
-
-s_shell_launch_parameters const *shell_get_launch_parameters(void);
-bool shell_has_external_host(void);
-void *shell_get_game_engine(void);
 bool input_host_is_using_gamepad(e_controller_index controller_index);
 
 class c_report_directory
@@ -1087,10 +1080,10 @@ bool director_update_controls(long user_index, e_controller_index controller_ind
 	controls->seconds_elapsed = director_globals.dtime;
 
 	bool controls_enabled = true;
-	s_shell_launch_parameters const *parameters = shell_get_launch_parameters();
+	halo_interface::s_game_options const *parameters = shell_get_launch_parameters();
 	if (parameters)
 	{
-		controls_enabled = TEST_FLAG(parameters->flags_high, 2);
+		controls_enabled = parameters->flags.unknown10;
 	}
 
 	if (controls_enabled && controller_index != NONE && input_has_gamepad(controller_index))
@@ -1177,7 +1170,7 @@ bool director_update_controls(long user_index, e_controller_index controller_ind
 				speed_scale = 50.0f;
 			}
 			real facing_scale = -(_pi / 1000.0f);
-			if (shell_get_game_engine())
+			if (shell_get_external_host())
 			{
 				facing_scale = -1.0f;
 			}

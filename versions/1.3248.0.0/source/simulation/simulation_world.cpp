@@ -35,6 +35,7 @@
 #include "physics/breakable_surfaces.h"
 #include "saved_games/game_state.h"
 #include "saved_games/game_state_procs.h"
+#include "shell/shell_halo_interface.h"
 #include "simulation/game_interface/simulation_game_interface.h"
 #include "simulation/simulation.h"
 #include "simulation/simulation_actors.h"
@@ -822,7 +823,6 @@ void c_simulation_world::update_authority_join_initiate()
 }
 
 void simulation_queue_game_global_event(long event_type);
-bool shell_flag_6(void);
 bool players_join_in_progress_allowed();
 
 void c_simulation_world::update_authority_join_progress()

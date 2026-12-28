@@ -188,21 +188,21 @@ def adapt_header(name, text):
     if name in ("networking/session/network_session.h", "networking/logic/network_session_interface.h"):
         text = "struct s_mcc_game_variant;\nstruct game_player_options;\n" + text
         text = text.replace("network_squad_session_set_coop_game_options(e_campaign_id campaign_id, e_map_id map_id, wchar_t const *scenario_path);",
-                            "network_squad_session_set_coop_game_options(s_halo_guid const &campaign_id, s_halo_guid const &mcc_map_id, wchar_t const *scenario_path, game_player_options const *players);")
+                            "network_squad_session_set_coop_game_options(i343::HaloMapId const &campaign_id, i343::HaloMapId const &mcc_map_id, wchar_t const *scenario_path, game_player_options const *players);")
         text = text.replace("network_squad_session_set_map(e_campaign_id campaign_id, e_map_id map_id,",
-                            "network_squad_session_set_map(s_halo_guid const &campaign_id, s_halo_guid const &mcc_map_id,")
+                            "network_squad_session_set_map(i343::HaloMapId const &campaign_id, i343::HaloMapId const &mcc_map_id,")
         text = text.replace("network_squad_session_set_game_variant(s_game_variant const *variant);",
                             "network_squad_session_set_game_variant(s_game_variant const *variant, s_mcc_game_variant const *mcc_variant);")
         text = text.replace("leader_request_parameters_set_map(e_campaign_id campaign_id, e_map_id map_id,",
-                            "leader_request_parameters_set_map(s_halo_guid const &campaign_id, s_halo_guid const &mcc_map_id,")
+                            "leader_request_parameters_set_map(i343::HaloMapId const &campaign_id, i343::HaloMapId const &mcc_map_id,")
         text = text.replace("bool leader_request_parameters_set_variant(s_game_variant const *game_variant);",
                             "bool leader_request_parameters_set_variant(s_game_variant const *game_variant, s_mcc_game_variant const *mcc_variant);\n"
                             "\tbool host_parameters_set_persistent_players(game_player_options const *players);")
     if name in ("networking/session/network_session.h", "networking/logic/network_session_interface.h",
                 "interface/user_interface_networking.h"):
-        text = "struct s_halo_guid;\n" + text
+        text = "namespace i343\n{\n\tstruct HaloMapId;\n}\n" + text
         text = text.replace("get_map(e_campaign_id *campaign_id, e_map_id *map_id,",
-                            "get_map(s_halo_guid *mcc_campaign_id, s_halo_guid *mcc_map_id,")
+                            "get_map(i343::HaloMapId *mcc_campaign_id, i343::HaloMapId *mcc_map_id,")
     text = text.replace("operator new(unsigned int size", "operator new(size_t size")
     if name == "camera/observer.h":
         # observer_update_command compares the relative identifier at 0x84.
@@ -245,7 +245,7 @@ def adapt_header(name, text):
     if name == "interface/screens/screen_multiplayer_pregame_lobby.h":
         text = '#include "shell/halo_guid.h"\n' + text
         text = text.replace("\tbool m_text_chat_allowed;\n", "")
-        text = text.replace("e_map_id m_last_map_id;", "s_halo_guid m_last_map_id;")
+        text = text.replace("e_map_id m_last_map_id;", "i343::HaloMapId m_last_map_id;")
         text = text.replace("\tvoid start_game(e_controller_index", "\tstatic void start_game(e_controller_index")
         text = text.replace("\trectangle2d m_start_game_button_bounds;\n", "")
         text = text.replace("\trectangle2d m_player_list_button_bounds;\n", "")
@@ -705,7 +705,7 @@ static_assert(sizeof(s_game_results) == 0xE7E8);
         # bytes apart. Existing session accessors fix the offsets of
         # custom_map_id and variant. The remaining fields are unresolved.
         text = text.replace("struct s_network_game_description\n{",
-                            "struct s_network_game_description\n{\n\ts_network_game_description();\n\ts_halo_guid mcc_map_id;")
+                            "struct s_network_game_description\n{\n\ts_network_game_description();\n\ti343::HaloMapId mcc_map_id;")
         text = text.replace("s_game_variant variant;\n};",
                             "s_game_variant variant;\n\tbyte unknown1A4[0x62C];\n};")
         text += '\nstatic_assert(sizeof(s_network_game_description) == 0x7d0, "s_network_game_description");\n'
@@ -725,7 +725,7 @@ static_assert(sizeof(s_game_results) == 0xE7E8);
                             "struct s_network_search_criteria\n{")
         text = text.replace("s_network_game_description game;", "s_network_search_game_description game;")
     elif name == "networking/session/network_session.h":
-        text = text.replace("bool get_map(s_halo_guid *", "bool get_game_map(wchar_t const **scenario_path) const;\n\tbool get_map(e_campaign_id *campaign_id, e_map_id *map_id, wchar_t const **scenario_path) const;\n\tbool get_map(s_halo_guid *")
+        text = text.replace("bool get_map(i343::HaloMapId *", "bool get_game_map(wchar_t const **scenario_path) const;\n\tbool get_map(e_campaign_id *campaign_id, e_map_id *map_id, wchar_t const **scenario_path) const;\n\tbool get_map(i343::HaloMapId *")
         text = re.sub(r"(NETWORK_SESSION_H, )(1271|1280|1288|1296|1304|1319|1339|1344|1424)(?=[,)])",
                       lambda m: m[1] + str(int(m[2]) + 108), text)
         text = text.replace("_network_session_mode_post_game,",
@@ -826,7 +826,7 @@ static_assert(sizeof(s_game_results) == 0xE7E8);
         text = '#include "shell/halo_guid.h"\n' + text
         # game_options_new, game_options_match and game_options_verify agree on
         # the offsets of the path (0xA8), variant (0x2C4) and players (0xABC).
-        text = text.replace("e_campaign_id campaign_id;", "byte unknown7E[2];\n\ts_halo_guid campaign_guid;\n\ts_halo_guid map_guid;\n\te_campaign_id campaign_id;")
+        text = text.replace("e_campaign_id campaign_id;", "byte unknown7E[2];\n\ti343::HaloMapId campaign_guid;\n\ti343::HaloMapId map_guid;\n\te_campaign_id campaign_id;")
         text = text.replace("short campaign_difficulty;", "byte unknown2B9;\n\tshort game_playback;\n\tbool unknown2BC;\n\tshort campaign_difficulty;")
         text = text.replace("game_machine_options machines;", "byte unknown3F8[0x62C];\n\tgame_machine_options machines;")
         text += '\nstatic_assert(sizeof(game_player_options) == 0xD4, "game_player_options");\n'
@@ -876,7 +876,7 @@ struct s_game_engine_globals""", 1)
     elif name == "networking/session/network_session_parameters.h":
         # The game stores both campaign characters for each player at
         # session+0x684C. Difficulty follows at 0x6BCC and the join flag at 0x6BD0.
-        text = text.replace("s_network_session_game_parameters game;", "alignas(8) s_halo_guid mcc_campaign_id;\n\ts_network_session_game_parameters game;")
+        text = text.replace("s_network_session_game_parameters game;", "alignas(8) i343::HaloMapId mcc_campaign_id;\n\ts_network_session_game_parameters game;")
         text = text.replace("short campaign_difficulty;",
                             "s_persistent_campaign_player persistent_players[k_network_maximum_players_per_session][k_persistent_campaign_character_count];\n"
                             "\tshort campaign_difficulty;")

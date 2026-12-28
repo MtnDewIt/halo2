@@ -1,4 +1,4 @@
-struct s_halo_guid;
+namespace i343 { struct HaloMapId; }
 struct s_mcc_game_variant;
 struct game_player_options;
 #ifndef __NETWORK_SESSION_H__
@@ -514,7 +514,7 @@ public:
 	bool get_custom_map_id(s_map_id const **out_map_id) const;
 	bool get_game_map(wchar_t const **scenario_path) const;
 	bool get_map(e_campaign_id *campaign_id, e_map_id *map_id, wchar_t const **scenario_path) const;
-	bool get_map(s_halo_guid *mcc_campaign_id, s_halo_guid *mcc_map_id, wchar_t const **scenario_path) const;
+	bool get_map(i343::HaloMapId *mcc_campaign_id, i343::HaloMapId *mcc_map_id, wchar_t const **scenario_path) const;
 	long get_next_games(s_network_game_description const **next_games) const;
 	bool get_map_file_path(wchar_t *map_file_path, long maximum_length) const;
 	unsigned __int64 get_game_instance() const;
@@ -588,7 +588,7 @@ public:
 	bool leader_request_parameters_set_end_game();
 	bool leader_request_parameters_set_restart_game();
 	bool leader_request_parameters_set_custom_map(s_map_id const *map_id);
-	bool leader_request_parameters_set_map(s_halo_guid const &campaign_id, s_halo_guid const &mcc_map_id, wchar_t const *scenario_path);
+	bool leader_request_parameters_set_map(i343::HaloMapId const &campaign_id, i343::HaloMapId const &mcc_map_id, wchar_t const *scenario_path);
 	bool leader_request_parameters_set_next_games(char const *scenario_path, s_network_game_description const *next_game, long next_game_count);
 	bool leader_request_parameters_set_simulation_protocol(long simulation_protocol);
 	bool leader_request_parameters_set_variant(s_game_variant const *game_variant, s_mcc_game_variant const *mcc_variant);

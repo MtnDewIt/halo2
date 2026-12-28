@@ -48,6 +48,8 @@
 #include "shell/shell.h"
 #include "tag_files/files.h"
 #include "tag_files/tag_files.h"
+#include "shell/haloshellinterface.h"
+#include "shell/shell_halo_interface.h"
 
 #include <stdio.h>
 
@@ -589,40 +591,16 @@ real cache_files_individual_map_progress(char const *map_name)
 	return 1.0f;
 }
 
-// The name of the host callback and the path types are inferred from its two calls.
+/* what the launcher takes for a name to look up; the names are ours */
 enum e_cache_map_path_type
 {
 	_cache_map_path_ugc,
 	_cache_map_path_builtin
 };
 
-struct s_cache_file_host;
-
-struct s_cache_file_host_vtable
-{
-	void *unused[48];
-	void (*prepare_map)(s_cache_file_host *host, e_cache_map_path_type type, char *path, long capacity);
-};
-
-struct s_cache_file_host
-{
-	s_cache_file_host_vtable const *vtable;
-
-	void prepare_map(e_cache_map_path_type type, char *path, long capacity)
-	{
-		vtable->prepare_map(this, type, path, capacity);
-	}
-};
-
-void *shell_get_game_engine(void);
 char const *shell_get_data_directory(void);
 char const *cache_get_map_directory(void);
 bool levels_path_is_ugc(char const *name);
-
-static inline s_cache_file_host *shell_get_external_host(void)
-{
-	return static_cast<s_cache_file_host *>(shell_get_game_engine());
-}
 
 long cache_files_get_moved_file_count(void)
 {
@@ -636,7 +614,7 @@ void canonicalize_map_path(char const *map_name, c_static_string<256> *path)
 		match_assert(THIS_FILE, 1755, shell_get_external_host());
 		char map_path[256];
 		csstrnzcpy(map_path, map_name, NUMBEROF(map_path));
-		shell_get_external_host()->prepare_map(_cache_map_path_ugc, map_path, NUMBEROF(map_path));
+		shell_get_external_host()->GetScenarioPathA(_cache_map_path_ugc, map_path, NUMBEROF(map_path));
 		path->set(map_path);
 	}
 	else if (string_is_absolute_path(map_name))
@@ -652,7 +630,7 @@ void canonicalize_map_path(char const *map_name, c_static_string<256> *path)
 		csstrtok(stripped, ".", true, &token_data);
 		csstrnlwr(stripped, NUMBEROF(stripped));
 		path->print("%s%s%s.map", shell_get_data_directory(), cache_get_map_directory(), stripped);
-		shell_get_external_host()->prepare_map(_cache_map_path_builtin, const_cast<char *>(path->get_string()), 256);
+		shell_get_external_host()->GetScenarioPathA(_cache_map_path_builtin, const_cast<char *>(path->get_string()), 256);
 	}
 }
 

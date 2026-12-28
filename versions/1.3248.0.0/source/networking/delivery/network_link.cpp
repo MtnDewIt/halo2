@@ -16,6 +16,7 @@
 #include "networking/transport/transport.h"
 #include "networking/transport/transport_address.h"
 #include "networking/transport/transport_endpoint_winsock.h"
+#include "shell/shell_halo_interface.h"
 
 /* ---------- macros */
 
@@ -24,8 +25,6 @@
 #define THIS_FILE "c:\\mcc\\main\\h2\\prjh2a2\\original\\source\\networking\\delivery\\network_link.cpp"
 
 bool network_broadcast_enabled();
-bool shell_has_external_host();
-void *shell_get_game_engine();
 
 extern long g_network_port_channel;
 extern long g_network_port_out_of_band;
@@ -1195,7 +1194,7 @@ void c_network_link::send_data_immediate(
 	}
 	else
 	{
-		if (shell_get_game_engine())
+		if (shell_get_external_host())
 		{
 			match_assert(THIS_FILE, 1466, 0);
 		}

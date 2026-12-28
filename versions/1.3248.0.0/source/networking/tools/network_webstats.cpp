@@ -9,6 +9,7 @@
 #include "game/game_options.h"
 #include "networking/tools/http_client.h"
 #include "networking/tools/network_webstats.h"
+#include "shell/shell_halo_interface.h"
 
 /* ---------- constants */
 
@@ -43,7 +44,6 @@ extern "C"
 	__declspec(dllimport) unsigned short __stdcall htons(unsigned short hostshort);
 }
 
-void *shell_get_game_engine(void);
 bool network_webstats_submit(void const *buffer, long size, char const *content_type);
 
 /* ---------- globals */
@@ -72,7 +72,7 @@ void network_webstats_memory_initialize(
 		buffer_size = k_large_upload_buffer_size;
 	}
 
-	if (buffer_size > 0 && shell_get_game_engine() == NULL)
+	if (buffer_size > 0 && shell_get_external_host() == NULL)
 	{
 		match_assert(THIS_FILE, 106, g_webstats_globals.upload_buffer==NULL);
 		g_webstats_globals.upload_buffer = (byte *)_physical_memory_malloc(_memory_stage_map_configuration, "webstats", buffer_size, 0, THIS_FILE, 107);

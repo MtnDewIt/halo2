@@ -161,8 +161,8 @@ extern "C"
 	__declspec(dllimport) int _ltow_s(long value, wchar_t *buffer, size_t size_in_words, int radix);
 	__declspec(dllimport) int _itow_s(int value, wchar_t *buffer, size_t size_in_words, int radix);
 }
-struct s_campaign_level_id;
-s_multiplayer_ui_level_definition *levels_get_multiplayer_ui_level(s_campaign_level_id const *map_id);
+namespace i343 { struct HaloMapId; }
+s_multiplayer_ui_level_definition *levels_get_multiplayer_ui_level(i343::HaloMapId const *map_id);
 
 s_network_search_criteria build_search_criteria(s_player_profile_search const *search)
 {
@@ -648,11 +648,11 @@ long compare_squads(long left_squad_index, long right_squad_index, s_squad_sort_
 		break;
 
 	case _squad_sort_field_custom_map:
-		if (left_data->games[0].mcc_map_id.IsNull() && right_data->games[0].mcc_map_id.IsNull())
+		if (left_data->games[0].mcc_map_id.is_null() && right_data->games[0].mcc_map_id.is_null())
 		{
 			result = 0;
 		}
-		else if (left_data->games[0].mcc_map_id.IsNull())
+		else if (left_data->games[0].mcc_map_id.is_null())
 		{
 			result = -1;
 		}
@@ -1447,7 +1447,7 @@ void c_network_squad_list::format_item(c_list_item_widget *item, e_list_item_ski
 		{
 			if (custom_map_bitmap != NULL)
 			{
-				bool custom_map = (status != NULL && status->games[0].mcc_map_id.IsNull()) || shell_command_line_flag_is_set((e_shell_command_line_flag)9);
+				bool custom_map = (status != NULL && status->games[0].mcc_map_id.is_null()) || shell_command_line_flag_is_set((e_shell_command_line_flag)9);
 				custom_map_bitmap->set_current_sprite_frame(custom_map);
 			}
 			if (friends_bitmap != NULL)
@@ -1876,7 +1876,7 @@ void c_screen_network_squad_browser::post_initialize(void)
 	while (multiplayer_maps != NULL && iterator.next())
 	{
 		s_level_handle_datum const *datum = iterator.get_datum();
-		s_multiplayer_ui_level_definition const *level_definition = levels_get_multiplayer_ui_level(reinterpret_cast<s_campaign_level_id const *>(&datum->map_id));
+		s_multiplayer_ui_level_definition const *level_definition = levels_get_multiplayer_ui_level(reinterpret_cast<i343::HaloMapId const *>(&datum->map_id));
 		if (level_definition != NULL && level_definition->bitmap.index != NONE)
 		{
 			user_interface_precache_bitmaps_from_tag(level_definition->bitmap.index);
@@ -2045,10 +2045,10 @@ void c_screen_network_squad_browser::update(void)
 
 			if (game_data != NULL)
 			{
-				s_halo_guid const &map_id = game_data->games[0].mcc_map_id;
+				i343::HaloMapId const &map_id = game_data->games[0].mcc_map_id;
 				if (!(map_id.data1 == 0 && map_id.data2 == 0 && map_id.data3 == 0 && map_id.tail() == 0))
 				{
-					s_multiplayer_ui_level_definition const *level = levels_get_multiplayer_ui_level(reinterpret_cast<s_campaign_level_id const *>(&map_id));
+					s_multiplayer_ui_level_definition const *level = levels_get_multiplayer_ui_level(&map_id);
 					if (level != NULL)
 					{
 						game_type_bitmap->set_bitmap(bitmap_group_try_and_get_bitmap(level->bitmap.index, 0));

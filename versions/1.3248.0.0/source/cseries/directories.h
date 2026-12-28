@@ -2,12 +2,7 @@
 
 #include "cseries/cseries.h"
 
-enum e_host_directory
-{
-	_host_directory_reports,
-	_host_directory_user,
-	_host_directory_saved_films
-};
+enum e_folder;
 
 template<long k_maximum_count>
 class c_static_string
@@ -67,7 +62,7 @@ public:
 	char const *get_saved_film_path(char const *name);
 
 private:
-	void ensure_directory(e_host_directory directory);
+	void ensure_directory(e_folder folder);
 	void append_subdirectory(c_static_string<260> const &subdirectory);
 	void append_name(char const *name);
 

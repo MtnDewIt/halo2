@@ -20,6 +20,8 @@ extern "C" void *memset(void *, int, size_t);
 #include "text/font_group.h"
 
 #include "cseries/system_headers.h"
+#include "shell/haloshellinterface.h"
+#include "shell/shell_halo_interface.h"
 
 enum { FILE_FLAG_RANDOM_ACCESS = 0x10000000, FILE_BEGIN = 0 };
 extern "C" __declspec(dllimport) DWORD SetFilePointer(HANDLE, long, long *, DWORD);
@@ -108,36 +110,12 @@ long get_run_length(word pen_color, word *src, long max, bool valid_encoding_onl
 char *get_font_table_name(char *font_table_name, long size);
 e_language get_current_text_language(void);
 char const *shell_get_data_directory(void);
-void *shell_get_game_engine(void);
-
-struct s_font_game_engine
-{
-#define FONT_ENGINE_SLOT(n) virtual void unknown_##n() = 0
-#define FONT_ENGINE_SLOTS(n) \
-	FONT_ENGINE_SLOT(n##0); FONT_ENGINE_SLOT(n##1); FONT_ENGINE_SLOT(n##2); FONT_ENGINE_SLOT(n##3); FONT_ENGINE_SLOT(n##4); \
-	FONT_ENGINE_SLOT(n##5); FONT_ENGINE_SLOT(n##6); FONT_ENGINE_SLOT(n##7); FONT_ENGINE_SLOT(n##8); FONT_ENGINE_SLOT(n##9)
-	FONT_ENGINE_SLOTS(0);
-	FONT_ENGINE_SLOTS(1);
-	FONT_ENGINE_SLOTS(2);
-	FONT_ENGINE_SLOTS(3);
-	FONT_ENGINE_SLOT(40);
-	FONT_ENGINE_SLOT(41);
-	FONT_ENGINE_SLOT(42);
-	FONT_ENGINE_SLOT(43);
-	FONT_ENGINE_SLOT(44);
-	FONT_ENGINE_SLOT(45);
-	FONT_ENGINE_SLOT(46);
-	FONT_ENGINE_SLOT(47);
-	virtual void resolve_path(long kind, char *path, long capacity) = 0;
-#undef FONT_ENGINE_SLOTS
-#undef FONT_ENGINE_SLOT
-};
 
 static void resolve_font_path(c_static_string<256> &path)
 {
-	s_font_game_engine *engine = static_cast<s_font_game_engine *>(shell_get_game_engine());
-	if (engine)
-		engine->resolve_path(5, (char *)path.get_string(), 256);
+	halo_interface::IGameEngineHost *host = shell_get_external_host();
+	if (host)
+		host->GetScenarioPathA(5, (char *)path.get_string(), 256);
 }
 
 extern void (*g_async_profile_begin)(char const *);

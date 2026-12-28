@@ -109,7 +109,7 @@ class c_controller_sign_in_setup;
 class c_user_interface_storage_work_pool;
 struct _XONLINE_USER;
 struct s_clan_member;
-struct s_halo_guid;
+namespace i343 { struct HaloMapId; }
 struct s_online_clan;
 struct s_player_configuration;
 struct s_player_identifier;
@@ -138,8 +138,8 @@ bool user_interface_controller_get_rumble_enabled(e_controller_index controller_
 e_controller_index user_interface_get_solo_campaign_player_controller_index(void);
 long user_interface_get_solo_campaign_player_profile_index(void);
 void user_interface_controller_set_saved_a_solo_level(e_controller_index controller_index);
-s_halo_guid user_interface_get_last_campaign_level(void);
-void user_interface_set_last_campaign_level(s_halo_guid const &map_id);
+i343::HaloMapId user_interface_get_last_campaign_level(void);
+void user_interface_set_last_campaign_level(i343::HaloMapId const &map_id);
 char const *user_interface_get_last_campaign_level_path(void);
 void user_interface_controller_set_user_index(e_controller_index controller_index, long user_index);
 void user_interface_controller_update_player_profile(e_controller_index controller_index, s_player_profile *profile, long profile_index);
@@ -154,7 +154,7 @@ void user_interface_controller_update_and_save_player_profile(e_controller_index
 void user_interface_controller_hack_invert_look_all_controllers(void);
 void user_interface_controller_hack_look_speed_all_controllers(short look_speed);
 void user_interface_controller_unlock_all_single_player_levels(short controller);
-s_halo_guid user_interface_controller_get_last_campaign_level(e_controller_index controller_index);
+i343::HaloMapId user_interface_controller_get_last_campaign_level(e_controller_index controller_index);
 short user_interface_controller_get_live_account_controllers_mask(void);
 bool user_interface_controller_xbox_live_account_signed_in(e_controller_index controller_index);
 void user_interface_controller_get_xbox_live_account(e_controller_index controller_index, _XONLINE_USER *account);

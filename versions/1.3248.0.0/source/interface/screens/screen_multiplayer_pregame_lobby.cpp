@@ -64,6 +64,7 @@
 #include "networking/transport/transport_security.h"
 #include "saved_games/game_variant.h"
 #include "shell/halo_guid.h"
+#include "shell/shell_halo_interface.h"
 #include "tag_files/string_ids.h"
 #include "tag_files/tag_group_tags.h"
 #include "text/font_group.h"
@@ -221,17 +222,16 @@ enum
 
 /* These functions have no header yet; their names are ours where no other file has them. */
 void parse_squad_leader_string(e_utf32 character, c_static_wchar_string<512> *text); /* interface/user_interface_text.cpp */
-void *shell_get_game_engine(void);
 bool user_interface_is_xbox_live_lobby(void);
 void user_interface_set_xbox_live_lobby(bool xbox_live_lobby);
-bool user_interface_game_settings_get_map(s_halo_guid *campaign_id, s_halo_guid *map_id, s_map_id const **custom_map_id);
+bool user_interface_game_settings_get_map(i343::HaloMapId *campaign_id, i343::HaloMapId *map_id, s_map_id const **custom_map_id);
 struct s_mcc_game_variant;
 bool user_interface_game_settings_set_game_variant(s_game_variant const *variant, s_mcc_game_variant const *mcc_variant);
-bool user_interface_game_settings_set_map(s_halo_guid const &campaign_id, s_halo_guid const &map_id);
-s_halo_guid user_interface_get_automation_variant_map_guid(void); /* interface/user_interface_automation.cpp */
-struct s_campaign_level_id;
-s_multiplayer_ui_level_definition *levels_get_multiplayer_ui_level(s_campaign_level_id const *map_id);
-s_campaign_ui_level_definition const *levels_get_ui_campaign_map(s_halo_guid const &campaign_id, s_halo_guid const &map_id);
+bool user_interface_game_settings_set_map(i343::HaloMapId const &campaign_id, i343::HaloMapId const &map_id);
+i343::HaloMapId user_interface_get_automation_variant_map_guid(void); /* interface/user_interface_automation.cpp */
+namespace i343 { struct HaloMapId; }
+s_multiplayer_ui_level_definition *levels_get_multiplayer_ui_level(i343::HaloMapId const *map_id);
+s_campaign_ui_level_definition const *levels_get_ui_campaign_map(i343::HaloMapId const &campaign_id, i343::HaloMapId const &map_id);
 
 int __cdecl sort_network_player_indices_by_team(void const *a, void const *b);
 static bool current_map_and_game_valid();
@@ -370,8 +370,8 @@ void c_screen_multiplayer_pregame_lobby::initialize_game_settings()
 
 	if (user_interface_squad_session_class_is_xbox_live() && user_interface_squad_is_leader())
 	{
-		s_halo_guid campaign_id;
-		s_halo_guid map_id;
+		i343::HaloMapId campaign_id;
+		i343::HaloMapId map_id;
 		s_map_id const *custom_map_id = NULL;
 		s_game_variant const *variant = user_interface_game_settings_get_game_variant();
 
@@ -493,8 +493,8 @@ void c_screen_multiplayer_pregame_lobby::dispose()
 	c_user_interface_widget::dispose();
 }
 
-/* The names are ours; the original does not call s_halo_guid::operator!= in update, the comparison is expanded there with its result kept. */
-static inline int compare_map_id_tails(s_halo_guid const &a, s_halo_guid const &b)
+/* The names are ours; the original does not call i343::HaloMapId::operator!= in update, the comparison is expanded there with its result kept. */
+static inline int compare_map_id_tails(i343::HaloMapId const &a, i343::HaloMapId const &b)
 {
 	for (size_t index = 0; index < 8; index++)
 	{
@@ -507,7 +507,7 @@ static inline int compare_map_id_tails(s_halo_guid const &a, s_halo_guid const &
 	return 0;
 }
 
-static inline int compare_map_ids(s_halo_guid const &a, s_halo_guid const &b)
+static inline int compare_map_ids(i343::HaloMapId const &a, i343::HaloMapId const &b)
 {
 	if (a.data1 != b.data1)
 	{
@@ -525,9 +525,9 @@ static inline int compare_map_ids(s_halo_guid const &a, s_halo_guid const &b)
 	return compare_map_id_tails(a, b);
 }
 
-static inline bool map_ids_equal(s_halo_guid const &a, s_halo_guid const &b)
+static inline bool map_ids_equal(i343::HaloMapId const &a, i343::HaloMapId const &b)
 {
-	s_halo_guid const &guid = a;
+	i343::HaloMapId const &guid = a;
 
 	return compare_map_ids(guid, b) == 0;
 }
@@ -656,8 +656,8 @@ void c_screen_multiplayer_pregame_lobby::update()
 		update_game_setup_changing();
 	}
 
-	s_halo_guid campaign_id;
-	s_halo_guid map_id = k_empty_map_id;
+	i343::HaloMapId campaign_id;
+	i343::HaloMapId map_id = k_empty_map_id;
 	s_map_id const *custom_map_id = NULL;
 
 	m_map_changed = false;
@@ -1261,8 +1261,8 @@ void c_screen_multiplayer_pregame_lobby::update_quick_options_data_fields(
 
 void c_screen_multiplayer_pregame_lobby::update_map_bitmap()
 {
-	s_halo_guid campaign_id;
-	s_halo_guid map_id;
+	i343::HaloMapId campaign_id;
+	i343::HaloMapId map_id;
 	s_map_id const *custom_map_id;
 
 	if (user_interface_game_settings_get_map(&campaign_id, &map_id, &custom_map_id))
@@ -1290,7 +1290,7 @@ void c_screen_multiplayer_pregame_lobby::update_map_bitmap()
 
 			if (custom_map_id == NULL)
 			{
-				s_multiplayer_ui_level_definition const *level = levels_get_multiplayer_ui_level(reinterpret_cast<s_campaign_level_id const *>(&map_id));
+				s_multiplayer_ui_level_definition const *level = levels_get_multiplayer_ui_level(&map_id);
 				if (level != NULL && level->bitmap.index != 0)
 				{
 					bitmap = bitmap_group_try_and_get_bitmap(level->bitmap.index, 0);
@@ -2183,7 +2183,7 @@ bool c_screen_multiplayer_pregame_lobby::handle_automation_event(s_event_record 
 					build_default_game_variant(&variant, user_interface_get_automation_variant_type());
 					if (user_interface_game_settings_set_game_variant(&variant, NULL))
 					{
-						s_halo_guid map_id = user_interface_get_automation_variant_map_guid();
+						i343::HaloMapId map_id = user_interface_get_automation_variant_map_guid();
 						if (!user_interface_game_settings_set_map(k_empty_campaign_id, map_id))
 						{
 							NETWORK_EVENT(_network_event_level_error, ("matchmaking:automation: failed to set mp map to the desired one"));
@@ -2820,7 +2820,7 @@ void c_screen_multiplayer_pregame_lobby::button_clicked(s_event_record *const &e
 void c_screen_multiplayer_pregame_lobby::start_game(e_controller_index controller_index)
 {
 	long countdown = get_initial_countdown_timer();
-	if (shell_get_game_engine())
+	if (shell_get_external_host())
 	{
 		countdown = 0;
 	}
@@ -3004,8 +3004,8 @@ static bool set_default_map_and_game()
 static bool current_map_and_game_valid()
 {
 	bool valid = false;
-	s_halo_guid campaign_id;
-	s_halo_guid map_id;
+	i343::HaloMapId campaign_id;
+	i343::HaloMapId map_id;
 	s_map_id const *custom_map_id = NULL;
 	s_game_variant const *game_variant = user_interface_game_settings_get_game_variant();
 	bool map_valid = user_interface_game_settings_get_map(&campaign_id, &map_id, &custom_map_id);
@@ -3031,8 +3031,8 @@ static long get_maximum_teams()
 
 	if (current_map_and_game_valid())
 	{
-		s_halo_guid campaign_id;
-		s_halo_guid map_id;
+		i343::HaloMapId campaign_id;
+		i343::HaloMapId map_id;
 		s_map_id const *custom_map_id;
 		s_game_variant const *game_variant = user_interface_game_settings_get_game_variant();
 
@@ -3040,7 +3040,7 @@ static long get_maximum_teams()
 
 		if (custom_map_id == NULL)
 		{
-			s_multiplayer_ui_level_definition const *level = levels_get_multiplayer_ui_level(reinterpret_cast<s_campaign_level_id const *>(&map_id));
+			s_multiplayer_ui_level_definition const *level = levels_get_multiplayer_ui_level(&map_id);
 			if (level != NULL &&
 				game_variant->game_engine_index >= k_first_usable_game_engine_type &&
 				game_variant->game_engine_index <= k_last_usable_game_engine_type)

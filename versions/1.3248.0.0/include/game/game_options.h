@@ -84,8 +84,8 @@ struct game_options
 	bool load_map_securely;
 	s_map_id secure_map_id;                          /* in place of scenario_path */
 	byte unknown7E[2];
-	s_halo_guid campaign_guid;
-	s_halo_guid map_guid;
+	i343::HaloMapId campaign_guid;
+	i343::HaloMapId map_guid;
 	e_campaign_id campaign_id;
 	e_map_id map_id;
 	wchar_t scenario_path[260];

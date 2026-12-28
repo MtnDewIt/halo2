@@ -50,6 +50,9 @@ NETWORK_SESSION.CPP
 #include "networking/transport/transport_qos.h"
 #include "networking/transport/transport_security.h"
 #include "saved_games/game_variant.h"
+#include "shell/gameenginehelpers.h"
+#include "shell/haloshellinterface.h"
+#include "shell/shell_halo_interface.h"
 #include "tag_files/tag_files.h"
 #include "text/unicode.h"
 
@@ -136,7 +139,7 @@ struct s_std_string
 	t_string_data<char> data;
 };
 
-static inline s_std_string halo_guid_to_string(s_halo_guid const &guid)
+static inline s_std_string halo_guid_to_string(i343::HaloMapId const &guid)
 {
 	return guid.to_string();
 }
@@ -146,37 +149,6 @@ struct s_halo_variant_data
 {
 	s_game_variant variant;
 	s_mcc_game_variant_base mcc_variant;
-};
-
-/* the interface of the program that hosts the game: only what is called here */
-struct s_network_session_game_engine
-{
-	virtual void slot_00(void);
-	virtual void slot_08(void);
-	virtual void slot_10(void);
-	virtual void slot_18(void);
-	virtual void slot_20(void);
-	virtual void slot_28(void);
-	virtual void slot_30(void);
-	virtual void slot_38(void);
-	virtual void slot_40(void);
-	virtual void slot_48(void);
-	virtual void slot_50(void);
-	virtual void slot_58(void);
-	virtual void slot_60(void);
-	virtual void slot_68(void);
-	virtual void slot_70(void);
-	virtual void slot_78(void);
-	virtual void slot_80(void);
-	virtual void slot_88(void);
-	virtual void slot_90(void);
-	virtual void slot_98(void);
-	virtual void slot_a0(void);
-	virtual void slot_a8(void);
-	virtual void slot_b0(void);
-	virtual void slot_b8(void);
-	virtual void slot_c0(void);
-	virtual void player_booted(s_player_identifier player_identifier, bool unknown_reason);
 };
 
 class c_network_election_decision_manipulator : public s_network_election_decision
@@ -205,7 +177,6 @@ private:
 /* xlive.dll, imported by ordinal */
 extern "C" unsigned long __stdcall XUserGetXUID(unsigned long user_index, unsigned __int64 *xuid);
 extern "C" unsigned long __stdcall XUserMuteListQuery(unsigned long user_index, unsigned __int64 xuid, int *muted);
-long legacy_map_id_from_guid(s_halo_guid const &map);
 static bool compare_peers_as_hosts(long peer_index_a, long peer_index_b, long peer_count, s_network_session_peer const *peers);
 extern bool g_shell_network_active;
 extern bool g_shell_launch_flag_6;
@@ -214,10 +185,7 @@ extern bool game_results_get_game_finalized();
 extern void game_results_finalize();
 void memmove_guarded(void *destination, void const *source, size_t size, void *bounds_start, size_t bounds_size);
 extern long g_network_port_out_of_band;
-void *shell_get_game_engine(void);
-bool shell_flag_14(void);
 void shell_publish_game_variant(s_halo_variant_data const *data);
-e_campaign_id campaign_id_from_guid(s_halo_guid const &campaign);
 void shell_network_session_membership_updated(void);
 
 /* ---------- globals */
@@ -3795,7 +3763,7 @@ bool c_network_session::handle_parameters_request(
 							memcmp(&m_session_parameters.game.next_game[map_index].custom_map_id, &message->secure_map_ids[map_index], sizeof(m_session_parameters.game.next_game[map_index].custom_map_id)) != 0)
 						{
 							m_session_parameters.game.next_game[map_index].mcc_map_id = message->mcc_map_ids[map_index];
-							m_session_parameters.game.next_game[map_index].map_id = (e_map_id)legacy_map_id_from_guid(message->mcc_map_ids[map_index]);
+							m_session_parameters.game.next_game[map_index].map_id = GameEngineHelpers::HaloMapIdToLocalMapId(message->mcc_map_ids[map_index]);
 							m_session_parameters.game.next_game[map_index].custom_map_id = message->secure_map_ids[map_index];
 							changed = true;
 						}
@@ -5433,15 +5401,15 @@ void c_network_session::session_membership_boot_peer(long peer_index, bool notif
 			peer_index,
 			notify_peer ? "NOTIFY" : "SILENT"));
 
-		if (shell_get_game_engine() != NULL)
+		if (shell_get_external_host() != NULL)
 		{
 			for (long user_index = 0; user_index < k_number_of_users; user_index++)
 			{
 				s_network_session_player const *player = get_player_of_peer_user(peer_index, user_index);
 				if (player != NULL)
 				{
-					s_player_identifier player_identifier = player->player_identifier;
-					((s_network_session_game_engine *)shell_get_game_engine())->player_booted(player_identifier, boot_reason == 9);
+					unsigned __int64 xuid = *(unsigned __int64 const *)&player->player_identifier;
+					shell_get_external_host()->OnPeerBooted(xuid, boot_reason == 9);
 				}
 			}
 		}
@@ -8221,8 +8189,8 @@ bool c_network_session::leader_request_parameters_set_custom_map(s_map_id const 
 }
 
 bool c_network_session::leader_request_parameters_set_map(
-	s_halo_guid const &mcc_campaign_id,
-	s_halo_guid const &mcc_map_id,
+	i343::HaloMapId const &mcc_campaign_id,
+	i343::HaloMapId const &mcc_map_id,
 	wchar_t const *scenario_path)
 {
 	bool result = false;
@@ -8233,7 +8201,7 @@ bool c_network_session::leader_request_parameters_set_map(
 
 	if (established())
 	{
-		if (is_leader() || (is_host() && shell_flag_14()))
+		if (is_leader() || (is_host() && shell_is_server_session()))
 		{
 			NETWORK_EVENT(_network_event_level_status, (
 				"networking:session:parameters: [%s] local host applying map change: cid=%s mid=%s %S",
@@ -8244,7 +8212,7 @@ bool c_network_session::leader_request_parameters_set_map(
 
 			m_session_parameters.game.mcc_campaign_id = mcc_campaign_id;
 			m_session_parameters.game.next_game[0].mcc_map_id = mcc_map_id;
-			m_session_parameters.game.next_game[0].map_id = (e_map_id)legacy_map_id_from_guid(mcc_map_id);
+			m_session_parameters.game.next_game[0].map_id = GameEngineHelpers::HaloMapIdToLocalMapId(mcc_map_id);
 			csstrnzcpy(m_session_parameters.game.scenario_path, scenario_path, NUMBEROF(m_session_parameters.game.scenario_path));
 			memset(&m_session_parameters.game.next_game[0].custom_map_id, 0, sizeof(m_session_parameters.game.next_game[0].custom_map_id));
 			m_session_parameters.update_number++;
@@ -9339,13 +9307,13 @@ bool c_network_session::preflight_parameters_update(
 		if (message->map_valid)
 		{
 			session_parameters->game.mcc_campaign_id = message->mcc_campaign_id;
-			session_parameters->game.campaign_id = campaign_id_from_guid(message->mcc_campaign_id);
+			session_parameters->game.campaign_id = GameEngineHelpers::HaloCampaignIdToLocalCampaignId(message->mcc_campaign_id);
 			csstrnzcpy(session_parameters->game.scenario_path, message->scenario_path, NUMBEROF(message->scenario_path));
 			session_parameters->game.next_game_count = message->map_count;
 			for (long map_index = 0; map_index < message->map_count; map_index++)
 			{
 				session_parameters->game.next_game[map_index].mcc_map_id = message->mcc_map_ids[map_index];
-				session_parameters->game.next_game[map_index].map_id = (e_map_id)legacy_map_id_from_guid(message->mcc_map_ids[map_index]);
+				session_parameters->game.next_game[map_index].map_id = GameEngineHelpers::HaloMapIdToLocalMapId(message->mcc_map_ids[map_index]);
 				memcpy(&session_parameters->game.next_game[map_index].custom_map_id, &message->secure_map_ids[map_index], sizeof(session_parameters->game.next_game[map_index].custom_map_id));
 			}
 		}
@@ -9372,7 +9340,7 @@ bool c_network_session::preflight_parameters_update(
 				session_parameters->game.next_game[variant_index].variant = message->variants[variant_index].variant;
 				session_parameters->game.next_game[variant_index].mcc_variant = message->variants[variant_index].mcc_variant;
 			}
-			if (shell_flag_14())
+			if (shell_is_server_session())
 			{
 				s_halo_variant_data variant_data = { message->variants[0].variant, message->variants[0].mcc_variant };
 
@@ -10161,7 +10129,7 @@ bool c_network_session::get_game_map(wchar_t const **scenario_path) const
 	return result;
 }
 
-bool c_network_session::get_map(s_halo_guid *mcc_campaign_id, s_halo_guid *mcc_map_id, wchar_t const **scenario_path) const
+bool c_network_session::get_map(i343::HaloMapId *mcc_campaign_id, i343::HaloMapId *mcc_map_id, wchar_t const **scenario_path) const
 {
 	bool result = false;
 
@@ -10181,7 +10149,6 @@ bool c_network_session::get_map(s_halo_guid *mcc_campaign_id, s_halo_guid *mcc_m
 	return result;
 }
 
-e_campaign_id campaign_id_from_guid(s_halo_guid const &campaign);
 bool c_network_session::get_map(e_campaign_id *campaign_id, e_map_id *map_id, wchar_t const **scenario_path) const
 {
 	bool result = false;
@@ -10193,8 +10160,8 @@ bool c_network_session::get_map(e_campaign_id *campaign_id, e_map_id *map_id, wc
 		m_session_parameters.game.next_game[0].mcc_map_id.data3 == 0x8888 && !m_session_parameters.game.next_game[0].mcc_map_id.tail() &&
 		m_session_parameters.game.scenario_path[0] != L'\0')
 	{
-		*campaign_id = campaign_id_from_guid(m_session_parameters.game.mcc_campaign_id);
-		*map_id = (e_map_id)legacy_map_id_from_guid(m_session_parameters.game.next_game[0].mcc_map_id);
+		*campaign_id = GameEngineHelpers::HaloCampaignIdToLocalCampaignId(m_session_parameters.game.mcc_campaign_id);
+		*map_id = GameEngineHelpers::HaloMapIdToLocalMapId(m_session_parameters.game.next_game[0].mcc_map_id);
 		*scenario_path = m_session_parameters.game.scenario_path;
 		result = true;
 	}
@@ -10207,7 +10174,7 @@ bool c_network_session::map_is_custom() const
 	bool result = false;
 
 	if (established() &&
-		(m_session_parameters.game.next_game[0].mcc_map_id.IsNull() ||
+		(m_session_parameters.game.next_game[0].mcc_map_id.is_null() ||
 		m_session_parameters.game.scenario_path[0] == L'\0') &&
 		m_session_parameters.game.next_game[0].custom_map_id.map_name[0] != L'\0')
 	{
@@ -10241,8 +10208,8 @@ bool c_network_session::get_map_file_path(
 	else
 	{
 		wchar_t const *scenario_path;
-		s_halo_guid campaign_id;
-		s_halo_guid map_id;
+		i343::HaloMapId campaign_id;
+		i343::HaloMapId map_id;
 		if (get_map(&campaign_id, &map_id, &scenario_path))
 		{
 			wchar_t const *map_name = tag_name_strip_path(scenario_path);
@@ -10408,7 +10375,7 @@ bool c_network_session::leader_request_parameters_set_simulation_protocol(long s
 
 	if (established())
 	{
-		if (is_leader() || (is_host() && shell_flag_14()))
+		if (is_leader() || (is_host() && shell_is_server_session()))
 		{
 			NETWORK_EVENT(_network_event_level_status, (
 				"networking:session:parameters: [%s] local host applying simulation protocol change",
@@ -10463,7 +10430,7 @@ bool c_network_session::leader_request_parameters_set_variant(
 
 	if (established())
 	{
-		if (is_leader() || (is_host() && shell_flag_14()))
+		if (is_leader() || (is_host() && shell_is_server_session()))
 		{
 			NETWORK_EVENT(_network_event_level_status, (
 				"networking:session:parameters: [%s] local host applying variant change",
@@ -10569,7 +10536,7 @@ bool c_network_session::leader_request_parameters_set_campaign_difficulty(short 
 
 	if (established())
 	{
-		if (is_leader() || (is_host() && shell_flag_14()))
+		if (is_leader() || (is_host() && shell_is_server_session()))
 		{
 			NETWORK_EVENT(_network_event_level_status, (
 				"networking:session:parameters: [%s] local host applying campaign difficulty change",
@@ -11276,7 +11243,7 @@ void c_network_session::build_membership_update(
 #pragma push_macro("memset")
 #undef memset
 /* maps that MCC does not know have no identifier of their own */
-static inline bool mcc_map_id_is_null(s_halo_guid const &mcc_map_id)
+static inline bool mcc_map_id_is_null(i343::HaloMapId const &mcc_map_id)
 {
 	return mcc_map_id.data1 == 0 && mcc_map_id.data2 == 0 && mcc_map_id.data3 == 0 && mcc_map_id.tail() == 0;
 }

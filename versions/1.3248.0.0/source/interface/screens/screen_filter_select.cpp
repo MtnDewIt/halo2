@@ -34,6 +34,7 @@ SCREEN_FILTER_SELECT.CPP
 #include "math/integer_math.h"
 #include "memory/data.h"
 #include "saved_games/player_profile.h"
+#include "shell/gameenginehelpers.h"
 #include "shell/halo_guid.h"
 #include "tag_files/string_ids.h"
 #include "tag_files/tag_files.h"
@@ -45,9 +46,8 @@ SCREEN_FILTER_SELECT.CPP
 /* ---------- prototypes */
 
 /* these functions have no header yet */
-struct s_campaign_level_id;
-s_multiplayer_ui_level_definition *levels_get_multiplayer_ui_level(s_campaign_level_id const *map_id);
-s_halo_guid legacy_map_id_to_guid(long map_id);
+namespace i343 { struct HaloMapId; }
+s_multiplayer_ui_level_definition *levels_get_multiplayer_ui_level(i343::HaloMapId const *map_id);
 
 /* ---------- public code */
 
@@ -119,8 +119,8 @@ void c_filter_select_list::format_item(c_list_item_widget *item, e_list_item_ski
 
 				if (search.maps == _player_profile_search_maps_specific)
 				{
-					s_halo_guid map_id = legacy_map_id_to_guid(search.map_id);
-					s_multiplayer_ui_level_definition const *level_data = levels_get_multiplayer_ui_level(reinterpret_cast<s_campaign_level_id const *>(&map_id));
+					i343::HaloMapId map_id = GameEngineHelpers::LocalMapIdToHaloMapId(search.map_id);
+					s_multiplayer_ui_level_definition const *level_data = levels_get_multiplayer_ui_level(&map_id);
 
 					match_assert(THIS_FILE, 133, level_data);
 					secondary_text->get_text()->set_string(level_data->name[get_current_language()]);

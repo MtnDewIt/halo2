@@ -37,6 +37,8 @@
 #include "saved_games/game_state.h"
 #include "saved_games/player_profile.h"
 #include "scenario/scenario.h"
+#include "shell/haloshellinterface.h"
+#include "shell/shell_halo_interface.h"
 #include "shell/shell.h"
 #include "simulation/simulation.h"
 #include "tag_files/tag_group_tags.h"
@@ -157,111 +159,6 @@ struct input_blob
 	s_aim_assist_targeting_result aim_assist_targeting;
 };
 
-struct s_player_control_game_engine
-{
-	virtual void slot_00(void);
-	virtual void slot_08(void);
-	virtual void slot_10(void);
-	virtual void slot_18(void);
-	virtual void slot_20(void);
-	virtual void slot_28(void);
-	virtual void slot_30(void);
-	virtual void slot_38(void);
-	virtual void show_roster(e_controller_index controller_index);
-	virtual void slot_48(void);
-	virtual void slot_50(void);
-	virtual void slot_58(void);
-	virtual void slot_60(void);
-	virtual void slot_68(void);
-	virtual void set_look_invert(e_controller_index controller_index, bool invert);
-	virtual void slot_78(void);
-	virtual void slot_80(void);
-	virtual void slot_88(void);
-	virtual void slot_90(void);
-	virtual void slot_98(void);
-	virtual void slot_a0(void);
-	virtual void slot_a8(void);
-	virtual void slot_b0(void);
-	virtual void slot_b8(void);
-	virtual void slot_c0(void);
-	virtual void slot_c8(void);
-	virtual void slot_d0(void);
-	virtual void slot_d8(void);
-	virtual void slot_e0(void);
-	virtual void slot_e8(void);
-	virtual void slot_f0(void);
-	virtual void slot_f8(void);
-	virtual void slot_100(void);
-	virtual void slot_108(void);
-	virtual void slot_110(void);
-	virtual void slot_118(void);
-	virtual void slot_120(void);
-	virtual void slot_128(void);
-	virtual void slot_130(void);
-	virtual void slot_138(void);
-	virtual void slot_140(void);
-	virtual void slot_148(void);
-	virtual void slot_150(void);
-	virtual void slot_158(void);
-	virtual void slot_160(void);
-	virtual void slot_168(void);
-	virtual void slot_170(void);
-	virtual void slot_178(void);
-	virtual void slot_180(void);
-	virtual void slot_188(void);
-	virtual void slot_190(void);
-	virtual void slot_198(void);
-	virtual void slot_1a0(void);
-	virtual void slot_1a8(void);
-	virtual void slot_1b0(void);
-	virtual void slot_1b8(void);
-	virtual void slot_1c0(void);
-	virtual void slot_1c8(void);
-	virtual void slot_1d0(void);
-	virtual void slot_1d8(void);
-	virtual void slot_1e0(void);
-	virtual void slot_1e8(void);
-	virtual void slot_1f0(void);
-	virtual void slot_1f8(void);
-	virtual void slot_200(void);
-	virtual void slot_208(void);
-	virtual void slot_210(void);
-	virtual void slot_218(void);
-	virtual void slot_220(void);
-	virtual void slot_228(void);
-	virtual void slot_230(void);
-	virtual void slot_238(void);
-	virtual void slot_240(void);
-	virtual void slot_248(void);
-	virtual void slot_250(void);
-	virtual void slot_258(void);
-	virtual void slot_260(void);
-	virtual void slot_268(void);
-	virtual void slot_270(void);
-	virtual void slot_278(void);
-	virtual void slot_280(void);
-	virtual void slot_288(void);
-	virtual void slot_290(void);
-	virtual void slot_298(void);
-	virtual void slot_2a0(void);
-	virtual void slot_2a8(void);
-	virtual void slot_2b0(void);
-	virtual void slot_2b8(void);
-	virtual void slot_2c0(void);
-	virtual void slot_2c8(void);
-	virtual void slot_2d0(void);
-	virtual void slot_2d8(void);
-	virtual void slot_2e0(void);
-	virtual void slot_2e8(void);
-	virtual void slot_2f0(void);
-	virtual void slot_2f8(void);
-	virtual void slot_300(void);
-	virtual void slot_308(void);
-	virtual void slot_310(void);
-	virtual void slot_318(void);
-	virtual void set_host_weapon_state(e_controller_index controller_index, long state);
-};
-
 /* ---------- prototypes */
 
 #undef profile_enter
@@ -270,13 +167,11 @@ void profile_enter(wchar_t const *name);
 void profile_exit(void);
 char const *tag_name_strip_path(char const *path);
 extern e_map_id const k_01a_tutorial_map_id;
-void *shell_get_game_engine(void);
 bool mcc_camera_get_field_of_view(long user_index, real *field_of_view);
 real_point3d *object_get_center_of_mass_interpolated(long object_index, real_point3d *center_of_mass);
 void player_control_build_action(long player_index, real world_seconds_elapsed, real game_seconds_elapsed, player_action *action, long game_ticks_elapsed);
 void player_control_get_controller_input(long input_user_index, e_controller_index input_controller_index, real world_seconds_elapsed, real game_seconds_elapsed, gamepad_state const **out_input_state, input_blob *input);
 bool input_host_is_using_gamepad(e_controller_index controller_index);
-bool shell_flag_4(void);
 void hud_nav_points_check_no_navpoints_message(long player_index);
 bool player_control_camera_control_is_active(void);
 bool player_control_unit_in_seat(long user_index);
@@ -287,7 +182,6 @@ static void player_control_action_test_input(game_input_state *input_state, inpu
 real player0_get_looking_pitch(void);
 real input_abstraction_get_player_setting_10(e_controller_index controller_index);
 long game_tick_rate_scalar(void);
-bool shell_has_external_host(void);
 real game_time_get_last_elapsed_ticks(void);
 bool player_control_update_vehicle_state(long player_index, e_controller_index controller_index);
 /* L"all", L"team", L"propose", L"vote", 0x83646d beside the text entry widget; the name is ours */
@@ -607,11 +501,11 @@ void player_control_get_controller_input(long input_user_index, e_controller_ind
 			&& input_abstraction_get_button_frames(input_controller_index, _button_back) > 0
 			&& input_abstraction_get_button_frames(input_controller_index, _button_roster) == 1)
 		{
-			s_player_control_game_engine *game_engine = static_cast<s_player_control_game_engine *>(shell_get_game_engine());
+			halo_interface::IGameEngineHost *host = shell_get_external_host();
 
-			if (game_engine)
+			if (host)
 			{
-				game_engine->show_roster(player->controller_index);
+				host->PostAsync_ControllerRequest((halo_interface::e_controller_index)player->controller_index);
 				return;
 			}
 		}
@@ -1722,7 +1616,7 @@ void player_control_build_action(long player_index, real world_seconds_elapsed, 
 			player_control->use_autolevel = false;
 		}
 
-		if (game_options_get() && !shell_flag_4())
+		if (game_options_get() && !shell_is_matchmade_game())
 		{
 			bool toggle_weapon = false;
 
@@ -2274,9 +2168,9 @@ void player0_controller_set_look_invert(bool invert)
 			profile.controller_settings.flags.set(_controller_settings_flag_mouse_invert_look, invert);
 			user_interface_controller_update_player_profile(controller_index, &profile, profile_index);
 
-			if (shell_get_game_engine())
+			if (shell_get_external_host())
 			{
-				static_cast<s_player_control_game_engine *>(shell_get_game_engine())->set_look_invert(controller_index, invert);
+				shell_get_external_host()->UserSettingsSetLookInversion((halo_interface::e_controller_index)controller_index, invert);
 			}
 
 			main_user_interface_save_files();
@@ -2389,10 +2283,10 @@ bool player_control_update_vehicle_state(long player_index, e_controller_index c
 		return false;
 	}
 
-	s_player_control_game_engine *engine = static_cast<s_player_control_game_engine *>(shell_get_game_engine());
-	if (engine)
+	halo_interface::IGameEngineHost *host = shell_get_external_host();
+	if (host)
 	{
-		engine->set_host_weapon_state(controller_index, state);
+		host->NotifyIdAndValue(controller_index, state);
 	}
 
 	return true;
@@ -2400,8 +2294,8 @@ bool player_control_update_vehicle_state(long player_index, e_controller_index c
 
 void player_control_update_host_weapon_state(void)
 {
-	s_player_control_game_engine *engine = static_cast<s_player_control_game_engine *>(shell_get_game_engine());
-	if (!engine)
+	halo_interface::IGameEngineHost *host = shell_get_external_host();
+	if (!host)
 	{
 		return;
 	}
@@ -2418,7 +2312,7 @@ void player_control_update_host_weapon_state(void)
 
 	if (!player_input_enabled())
 	{
-		engine->set_host_weapon_state(controller_index, 0);
+		host->NotifyIdAndValue(controller_index, 0);
 	}
 	else if (!player_control_update_vehicle_state(player_index, controller_index))
 	{
@@ -2436,7 +2330,7 @@ void player_control_update_host_weapon_state(void)
 				state = 1;
 			}
 
-			engine->set_host_weapon_state(controller_index, state);
+			host->NotifyIdAndValue(controller_index, state);
 		}
 	}
 }

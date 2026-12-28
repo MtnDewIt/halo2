@@ -134,14 +134,14 @@ struct s_private_use_character_entry
 
 /* ---------- prototypes */
 
-struct s_campaign_level_id;
-s_multiplayer_ui_level_definition *levels_get_multiplayer_ui_level(s_campaign_level_id const *map_id);
-s_halo_guid user_interface_get_selected_campaign_guid();
-s_halo_guid user_interface_get_selected_campaign_map_guid();
+namespace i343 { struct HaloMapId; }
+s_multiplayer_ui_level_definition *levels_get_multiplayer_ui_level(i343::HaloMapId const *map_id);
+i343::HaloMapId user_interface_get_selected_campaign_guid();
+i343::HaloMapId user_interface_get_selected_campaign_map_guid();
 
 void memmove_guarded(void *destination, void const *source, size_t size, void *bounds_start, size_t bounds_size);
 
-s_campaign_ui_level_definition const *levels_get_ui_campaign_map(s_halo_guid const &campaign_id, s_halo_guid const &map);
+s_campaign_ui_level_definition const *levels_get_ui_campaign_map(i343::HaloMapId const &campaign_id, i343::HaloMapId const &map);
 
 s_player_training_entry_data *player_training_get_current_entry_data(long user_index);
 bool parse_string_internal(wchar_t *text, long maximum_characters, bool second_pass);
@@ -1253,8 +1253,8 @@ void parse_mapname_string(e_utf32 character, c_static_wchar_string<512> *text)
 {
 	wchar_t const *name = NULL;
 	wchar_t censored_name[32];
-	s_halo_guid map_campaign_id;
-	s_halo_guid map_id;
+	i343::HaloMapId map_campaign_id;
+	i343::HaloMapId map_id;
 	s_map_id const *custom_map_id = NULL;
 	if (user_interface_game_settings_get_map(&map_campaign_id, &map_id, &custom_map_id))
 	{
@@ -1268,7 +1268,7 @@ void parse_mapname_string(e_utf32 character, c_static_wchar_string<512> *text)
 		}
 		else if (custom_map_id == NULL)
 		{
-			s_multiplayer_ui_level_definition const *level = levels_get_multiplayer_ui_level(reinterpret_cast<s_campaign_level_id const *>(&map_id));
+			s_multiplayer_ui_level_definition const *level = levels_get_multiplayer_ui_level(&map_id);
 			if (level)
 			{
 				name = multiplayer_ui_level_definition_get_name(level);
@@ -1291,8 +1291,8 @@ void parse_mapname_string(e_utf32 character, c_static_wchar_string<512> *text)
 	}
 	if (!name)
 	{
-		s_halo_guid campaign_id = user_interface_get_selected_campaign_guid();
-		s_halo_guid campaign_map_id = user_interface_get_selected_campaign_map_guid();
+		i343::HaloMapId campaign_id = user_interface_get_selected_campaign_guid();
+		i343::HaloMapId campaign_map_id = user_interface_get_selected_campaign_map_guid();
 		if (campaign_id.IsNotNull() && campaign_map_id.IsNotNull())
 		{
 			s_campaign_ui_level_definition const *level = levels_get_ui_campaign_map(campaign_id, campaign_map_id);
@@ -1977,8 +1977,8 @@ void parse_network_game_player_count(e_utf32 character, c_static_wchar_string<51
 
 void parse_coop_level_name(e_utf32 character, c_static_wchar_string<512> *text)
 {
-	s_halo_guid campaign_id = k_empty_campaign_id;
-	s_halo_guid campaign_map_id = k_empty_map_id;
+	i343::HaloMapId campaign_id = k_empty_campaign_id;
+	i343::HaloMapId campaign_map_id = k_empty_map_id;
 	s_map_id const *custom_map_id = NULL;
 	match_assert(THIS_FILE, 2056, text);
 	text->clear();
@@ -1996,8 +1996,8 @@ void parse_coop_level_name(e_utf32 character, c_static_wchar_string<512> *text)
 
 void parse_coop_level_description(e_utf32 character, c_static_wchar_string<512> *text)
 {
-	s_halo_guid campaign_id = k_empty_campaign_id;
-	s_halo_guid campaign_map_id = k_empty_map_id;
+	i343::HaloMapId campaign_id = k_empty_campaign_id;
+	i343::HaloMapId campaign_map_id = k_empty_map_id;
 	s_map_id const *custom_map_id = NULL;
 	match_assert(THIS_FILE, 2084, text);
 	text->clear();

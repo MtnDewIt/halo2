@@ -110,26 +110,6 @@ wchar_t *ustrnzcpy(wchar_t *destination, wchar_t const *source, long size);
 
 typedef float real;
 
-struct s_campaign_level_id
-{
-	unsigned long data1;
-	unsigned short data2;
-	unsigned short data3;
-	unsigned char data4[8];
-
-	s_campaign_level_id(void)
-	{
-		data1 = 0;
-		data2 = 0;
-		data3 = 0;
-		/* through a pointer, as in s_halo_guid (shell/halo_guid.h) */
-		void *tail = data4;
-
-		csmemset(tail, 0, sizeof(data4));
-	}
-};
-static_assert(sizeof(s_campaign_level_id) == 0x10, "s_campaign_level_id");
-
 struct s_map_id
 {
 	wchar_t map_name[32];
@@ -184,13 +164,13 @@ struct s_global_preferences_data
 	long version;
 	e_language last_language;
 	e_language last_font_language;
-	s_halo_guid last_campaign_level;
+	i343::HaloMapId last_campaign_level;
 	s_file_last_modification_date last_fonts_modification_date;
 	wchar_t last_used_player_profile_names[k_number_of_controllers][k_global_preferences_name_length];
 	s_game_variant last_used_custom_game_variant;
 	s_mcc_game_variant last_used_custom_game_variant_mcc;
 	s_map_id last_used_custom_game_map_id;
-	s_campaign_level_id last_used_custom_game_map;
+	i343::HaloMapId last_used_custom_game_map;
 	e_network_game_hopper last_used_xbox_live_hopper;
 	long last_campaign_difficulty;
 	long last_campaign_difficulty_coop;
@@ -284,13 +264,13 @@ void global_preferences_flush(void)
 	}
 }
 
-void global_preferences_set_last_campaign_level(s_halo_guid const &map_id)
+void global_preferences_set_last_campaign_level(i343::HaloMapId const &map_id)
 {
 	g_global_preferences.current.data.last_campaign_level = map_id;
 	g_global_preferences.dirty = true;
 }
 
-s_halo_guid global_preferences_get_last_campaign_level(void)
+i343::HaloMapId global_preferences_get_last_campaign_level(void)
 {
 	return g_global_preferences.current.data.last_campaign_level;
 }
@@ -401,7 +381,7 @@ void global_preferences_set_last_used_custom_game_map_id(s_map_id const *map_id)
 	g_global_preferences.dirty = true;
 }
 
-void global_preferences_set_last_used_custom_game_map(s_campaign_level_id const &map_id)
+void global_preferences_set_last_used_custom_game_map(i343::HaloMapId const &map_id)
 {
 	g_global_preferences.current.data.last_used_custom_game_map = map_id;
 	g_global_preferences.dirty = true;
@@ -412,7 +392,7 @@ s_map_id const *global_preferences_get_last_used_custom_game_map_id(void)
 	return &g_global_preferences.current.data.last_used_custom_game_map_id;
 }
 
-s_campaign_level_id global_preferences_get_last_used_custom_game_map(void)
+i343::HaloMapId global_preferences_get_last_used_custom_game_map(void)
 {
 	return g_global_preferences.current.data.last_used_custom_game_map;
 }

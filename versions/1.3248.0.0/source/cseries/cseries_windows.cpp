@@ -1,6 +1,7 @@
 #include "cseries/cseries.h"
 #include "cseries/cseries_system_memory.h"
 #include "cseries/cseries_windows.h"
+#include "shell/shell_halo_interface.h"
 
 #define THIS_FILE "c:\\mcc\\main\\h2\\prjh2a2\\original\\source\\cseries\\cseries_windows.cpp"
 #define LONG_MAX 0x7fffffffL
@@ -76,7 +77,6 @@ extern "C"
 }
 
 // The name of the host lookup is inferred.
-void *shell_get_game_engine(void);
 void debug_memory_get_tracked_sizes(long *current_heap_size, long *current_nonheap_size);
 char *csstrnzcat(char *s1, char const *s2, size_t size);
 char *csnzappendf(char *buffer, size_t size, char const *format, ...);
@@ -225,7 +225,7 @@ void *get_library_procedure(char const *library_name, char const *procedure_name
 
 bool debugging_dialogs_enabled(void)
 {
-	if (shell_get_game_engine())
+	if (shell_get_external_host())
 	{
 		return false;
 	}

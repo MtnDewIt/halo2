@@ -19,6 +19,8 @@
 #include "rasterizer_dx11_set_constants.inl"
 #include "rasterizer_dx11_context.h"
 #include "rasterizer_dx11_states.h"
+#include "shell/haloshellinterface.h"
+#include "shell/shell_halo_interface.h"
 #include "text/host_font.h"
 #undef memcpy
 #undef memset
@@ -269,10 +271,10 @@ void rasterizer_text_draw_and_flush(void)
 {
 	if (rasterizer_dx11_text_globals.string_vertex_index>0)
 	{
-		s_text_game_engine *host = static_cast<s_text_game_engine *>(shell_get_game_engine());
+		halo_interface::IGameEngineHost *host = shell_get_external_host();
 		if (host && rasterizer_dx11_text_globals.font_texture_index >= 0)
 		{
-			rasterizer_submit_texture(0, host->get_font_texture(rasterizer_dx11_text_globals.font_texture_index));
+			rasterizer_submit_texture(0, (ID3D11ShaderResourceView *)host->FontGetTexture(rasterizer_dx11_text_globals.font_texture_index));
 			rasterizer_set_texture_resolution(0, 1024, 1024);
 		}
 

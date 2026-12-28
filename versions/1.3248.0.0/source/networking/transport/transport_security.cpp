@@ -77,7 +77,7 @@ extern "C"
 
 /* ---------- globals */
 
-extern void const *g_shell_launch_unknown_58;
+extern void const *g_external_host_address;
 
 extern s_transport_secure_nonce const *global_invalid_nonce;
 
@@ -104,9 +104,9 @@ void transport_security_startup(
 {
 	s_transport_secure_address local_address;
 
-	if (g_shell_launch_unknown_58 != NULL)
+	if (g_external_host_address != NULL)
 	{
-		local_address = *(s_transport_secure_address const *)g_shell_launch_unknown_58;
+		local_address = *(s_transport_secure_address const *)g_external_host_address;
 	}
 	else
 	{

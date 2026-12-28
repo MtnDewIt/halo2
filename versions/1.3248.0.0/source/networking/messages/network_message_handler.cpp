@@ -28,6 +28,7 @@
 #include "networking/transport/transport.h"
 #include "networking/transport/transport_address.h"
 #include "networking/transport/transport_security.h"
+#include "shell/shell_halo_interface.h"
 #include "simulation/simulation.h"
 #include "simulation/simulation_update.h"
 #include "simulation/simulation_view.h"
@@ -41,7 +42,6 @@ struct s_network_message_directed_search
 
 extern c_network_message_gateway *g_network_message_gateway;
 
-bool shell_has_external_host();
 c_network_channel *network_channel_try_get(long channel_index);
 void simulation_update_dispose(struct simulation_update *update);
 void network_process_global_flags(unsigned long const *flags);

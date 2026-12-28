@@ -29,7 +29,7 @@ enum
 /* The name of the type is a guess; assertions show the member `game`. */
 struct s_network_session_game_parameters
 {
-	s_halo_guid mcc_campaign_id;
+	i343::HaloMapId mcc_campaign_id;
 	e_campaign_id campaign_id;
 	wchar_t scenario_path[k_network_session_scenario_path_length];
 	byte unknown104[0xC];

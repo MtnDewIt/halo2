@@ -10,6 +10,8 @@
 
 #include "text/unicode.h"
 #include "memory/static_arrays.h"
+#include "shell/haloshellinterface.h"
+#include "shell/shell_halo_interface.h"
 #include <string.h>
 #include <wchar.h>
 #include <stdarg.h>
@@ -33,22 +35,6 @@ extern "C"
 	__declspec(dllimport) BOOL WINAPI CreateDirectoryW(wchar_t const *, _SECURITY_ATTRIBUTES *);
 }
 
-void *shell_get_game_engine(void);
-
-// The MCC engine supplies a path through its vtable at offset 0x178.
-struct s_file_game_engine
-{
-	struct s_vtable
-	{
-		void *unknown[0x178 / sizeof(void *)];
-		bool (*get_path)(s_file_game_engine *, long, wchar_t *, long);
-	} *vtable;
-
-	bool get_path(long directory, wchar_t *path, long count)
-	{
-		return vtable->get_path(this, directory, path, count);
-	}
-};
 
 // Inferred shared formatting helper.
 struct c_string_builder
@@ -172,7 +158,7 @@ bool pc_file_system_get_path(e_file_type type, wchar_t const *file_name, wchar_t
 			uninitialize = true;
 		}
 
-		if (!shell_get_game_engine())
+		if (!shell_get_external_host())
 		{
 			if (SUCCEEDED(result))
 			{
@@ -239,10 +225,10 @@ bool pc_file_system_get_path(e_file_type type, wchar_t const *file_name, wchar_t
 			{
 			case _file_type_saved_games:
 			case _file_type_secondary:
-				directory = 2;
+				directory = _folder_temporary;
 				break;
 			case _file_type_documents:
-				directory = 1;
+				directory = _folder_config;
 				break;
 			case _file_type_local_maps:
 			case _file_type_maps:
@@ -255,7 +241,7 @@ bool pc_file_system_get_path(e_file_type type, wchar_t const *file_name, wchar_t
 				match_unreachable(THIS_FILE, 177);
 			}
 			if (directory != NONE &&
-				((s_file_game_engine *)shell_get_game_engine())->get_path(directory, const_cast<wchar_t *>(base_path.get_string()), MAX_PATH))
+				shell_get_external_host()->GetGameFolderPath((e_folder)directory, const_cast<wchar_t *>(base_path.get_string()), MAX_PATH))
 			{
 				copy_path(full_path, MAX_PATH, base_path);
 				success = true;

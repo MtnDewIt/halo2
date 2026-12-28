@@ -15,6 +15,8 @@
 #include "saved_games/game_state_reference.h"
 #include "saved_games/game_state_allocation.h"
 #include "saved_games/game_state.h"
+#include "shell/haloshellinterface.h"
+#include "shell/shell_halo_interface.h"
 
 extern "C" void *memcpy(void *, void const *, size_t);
 extern "C" void *memset(void *, int, size_t);
@@ -137,8 +139,8 @@ struct game_options
 	unsigned long random_seed; // +0x18
 	bool load_map_securely; // +0x1c
 	byte pad_1d[0x63]; // +0x1d
-	s_halo_guid campaign_id; // +0x80
-	s_halo_guid map_id; // +0x90
+	i343::HaloMapId campaign_id; // +0x80
+	i343::HaloMapId map_id; // +0x90
 	long pad_a0; // +0xa0
 	long local_map_id; // +0xa4
 	wchar_t scenario_path[260]; // +0xa8
@@ -269,16 +271,6 @@ struct s_saved_game_io_completion
 	byte data[0x800];
 };
 
-struct s_game_state_host_interface
-{
-	virtual void v0();
-	virtual void v1();
-	virtual void v2();
-	virtual void v3();
-	virtual void v4();
-	virtual void on_game_state_saved(void *base_address, unsigned long size);
-};
-
 static s_game_state_globals game_state_globals;
 extern bool recover_saved_games_hack;
 game_state_header load_from_persistent_storage_origin_header = {};
@@ -311,7 +303,6 @@ void main_reset_map(void);
 void main_save_core_name(char const *core_name);
 void network_life_cycle_end(void);
 bool shell_build_string_is_compatible(char const *build_string);
-void *shell_get_game_engine(void);
 s_cache_file_header const *cache_files_get_header(void);
 unsigned long cache_files_get_checksum(void);
 long game_time_get(void);
@@ -344,7 +335,7 @@ bool game_state_header_valid(game_state_header *header);
 bool game_state_header_matches(game_state_header const *current_header, game_state_header *file_header);
 bool game_state_header_prepare_to_load(game_state_header *header, bool allow_networking, bool allow_change_maps, bool *out_changed_maps);
 void game_state_verify(void);
-struct s_halo_guid;
+namespace i343 { struct HaloMapId; }
 enum e_user_interface_channel;
 enum e_ui_error;
 enum e_window_index;
@@ -763,10 +754,10 @@ void game_state_save(bool duplicate, bool notify_host)
 
 	if (notify_host)
 	{
-		s_game_state_host_interface *host = (s_game_state_host_interface *)shell_get_game_engine();
+		halo_interface::IGameEngineHost *host = shell_get_external_host();
 		if (host)
 		{
-			host->on_game_state_saved(game_state_globals.base_address, k_game_state_size);
+			host->SaveDataPersistCampaignSave((byte const *)game_state_globals.base_address, k_game_state_size);
 		}
 	}
 
@@ -942,7 +933,7 @@ bool game_state_read_persistent_storage_header_nonblocking(long saved_game_file_
 	return game_state_read_header_from_persistent_storage_nonblocking(saved_game_file_index, header_storage, sizeof(game_state_header), k_game_state_size, completion);
 }
 
-bool game_state_query_persistent_storage_header(byte const (&header_storage)[k_maximum_game_state_header_size], s_halo_guid *out_map_id, e_campaign_difficulty_level *out_difficulty)
+bool game_state_query_persistent_storage_header(byte const (&header_storage)[k_maximum_game_state_header_size], i343::HaloMapId *out_map_id, e_campaign_difficulty_level *out_difficulty)
 {
 	match_assert(THIS_FILE, 864, header_storage);
 	match_assert(THIS_FILE, 866, out_map_id);

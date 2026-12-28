@@ -19,6 +19,7 @@
 #include "main/levels.h"
 #include "math/integer_math.h"
 #include "memory/data.h"
+#include "shell/gameenginehelpers.h"
 #include "shell/halo_guid.h"
 #include "tag_files/string_ids.h"
 #include "tag_files/tag_files.h"
@@ -29,12 +30,11 @@
 
 /* ---------- types */
 
-struct s_campaign_level_id;
+namespace i343 { struct HaloMapId; }
 
 /* ---------- prototypes */
 
-s_multiplayer_ui_level_definition *levels_get_multiplayer_ui_level(s_campaign_level_id const *map_id);
-s_halo_guid legacy_map_id_to_guid(long map_id);
+s_multiplayer_ui_level_definition *levels_get_multiplayer_ui_level(i343::HaloMapId const *map_id);
 
 /* ---------- public code */
 
@@ -312,8 +312,8 @@ void c_screen_search_options::update_options()
 	default:
 		if (search.maps == _player_profile_search_maps_specific)
 		{
-			s_halo_guid map_id = legacy_map_id_to_guid(search.map_id);
-			s_multiplayer_ui_level_definition const *level_definition = levels_get_multiplayer_ui_level(reinterpret_cast<s_campaign_level_id const *>(&map_id));
+			i343::HaloMapId map_id = GameEngineHelpers::LocalMapIdToHaloMapId(search.map_id);
+			s_multiplayer_ui_level_definition const *level_definition = levels_get_multiplayer_ui_level(&map_id);
 
 			map_text_block->get_text()->append_string(multiplayer_ui_level_definition_get_name(level_definition));
 			map_bitmap_block->set_bitmap(bitmap_group_try_and_get_bitmap(level_definition->bitmap.index, 0));

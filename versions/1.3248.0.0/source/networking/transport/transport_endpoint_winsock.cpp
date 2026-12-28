@@ -10,6 +10,8 @@
 #include "networking/transport/transport_endpoint_set_winsock.h"
 #include "networking/transport/transport_endpoint_winsock.h"
 #include "networking/transport/transport_private.h"
+#include "shell/haloshellinterface.h"
+#include "shell/shell_halo_interface.h"
 #include "transport_winsock.h"
 
 #undef memcpy
@@ -29,23 +31,6 @@ enum
 /* The sockets of an endpoint are those of Winsock or those of xlive.dll: calls the function of the one or of the other. The name is ours. */
 #define ENDPOINT_SOCKET_CALL(endpoint, winsock_function, xlive_function, arguments) \
 	(TEST_BIT((endpoint)->flags, _endpoint_alpha) ? winsock_function arguments : xlive_function arguments)
-
-struct s_network_host;
-
-struct s_network_host_vtable
-{
-	void *unknown[41];
-	long (*send)(s_network_host *, unsigned __int64 destination, void const *buffer, long length, long port);
-	void *unknown150;
-	long (*receive)(s_network_host *, void *buffer, long length, unsigned __int64 *source, long port);
-};
-
-struct s_network_host
-{
-	s_network_host_vtable *vtable;
-};
-
-extern s_network_host *g_network_host;
 
 bool network_broadcast_enabled();
 
@@ -343,7 +328,7 @@ bool transport_endpoint_bind(transport_endpoint *endpoint, transport_address *ad
 			transport_endpoint_create_socket(endpoint, address))
 		{
 			endpoint->port = address->port;
-			if (g_network_host && (endpoint->port != 4600 || endpoint->type != _transport_type_tcp))
+			if (g_pExternalGameEngineHost && (endpoint->port != 4600 || endpoint->type != _transport_type_tcp))
 				return true;
 
 			if (TEST_BIT(endpoint->flags, _endpoint_alpha))
@@ -434,7 +419,7 @@ bool transport_endpoint_test(transport_endpoint *endpoint, transport_address con
 /* the name is ours: the program that has loaded the game carries everything but the connection for debugging */
 bool transport_endpoint_uses_network_host(transport_endpoint const *endpoint)
 {
-	return g_network_host && (endpoint->port != 4600 || endpoint->type != _transport_type_tcp);
+	return g_pExternalGameEngineHost && (endpoint->port != 4600 || endpoint->type != _transport_type_tcp);
 }
 
 void transport_endpoint_disconnect(transport_endpoint *endpoint)
@@ -660,10 +645,10 @@ long transport_endpoint_read_from(transport_endpoint *endpoint, void *buffer, lo
 
 	if (transport_available())
 	{
-		if (g_network_host && (endpoint->port != 4600 || endpoint->type != _transport_type_tcp))
+		if (g_pExternalGameEngineHost && (endpoint->port != 4600 || endpoint->type != _transport_type_tcp))
 		{
 			unsigned __int64 host_address = 0;
-			bytes_read = g_network_host->vtable->receive(g_network_host, buffer, length, &host_address, endpoint->port);
+			bytes_read = g_pExternalGameEngineHost->NetworkReceiveFrom((char *)buffer, length, &host_address, endpoint->port);
 			if (bytes_read > 0)
 			{
 				source->address_length = sizeof(host_address);
@@ -734,9 +719,9 @@ long transport_endpoint_write_to(transport_endpoint *endpoint, void const *buffe
 	{
 		if (destination->address_length == sizeof(destination->address.host_address))
 		{
-			if (g_network_host && (endpoint->port != 4600 || endpoint->type != _transport_type_tcp))
+			if (g_pExternalGameEngineHost && (endpoint->port != 4600 || endpoint->type != _transport_type_tcp))
 			{
-				return g_network_host->vtable->send(g_network_host, destination->address.host_address, buffer, length, destination->port);
+				return g_pExternalGameEngineHost->NetworkSendToUnreliable(destination->address.host_address, (char const *)buffer, length, destination->port);
 			}
 			else
 			{

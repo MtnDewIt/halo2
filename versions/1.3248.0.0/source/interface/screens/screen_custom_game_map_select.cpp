@@ -28,6 +28,7 @@
 #include "math/integer_math.h"
 #include "memory/data.h"
 #include "saved_games/player_profile.h"
+#include "shell/gameenginehelpers.h"
 #include "shell/halo_guid.h"
 #include "tag_files/string_ids.h"
 
@@ -37,23 +38,18 @@
 
 /* ---------- types */
 
-struct s_campaign_level_id : s_halo_guid
-{
-};
-
 struct s_map_selection_datum
 {
 	short identifier;
 	unsigned short flags;
-	s_halo_guid map_id;
+	i343::HaloMapId map_id;
 };
 static_assert(sizeof(s_map_selection_datum) == 0x14, "s_map_selection_datum");
 
 /* ---------- prototypes */
 
-s_multiplayer_ui_level_definition *levels_get_multiplayer_ui_level(s_campaign_level_id const *map_id);
-long legacy_map_id_from_guid(s_halo_guid const &map);
-bool user_interface_game_settings_set_map(s_halo_guid const &campaign, s_halo_guid const &map);
+s_multiplayer_ui_level_definition *levels_get_multiplayer_ui_level(i343::HaloMapId const *map_id);
+bool user_interface_game_settings_set_map(i343::HaloMapId const &campaign, i343::HaloMapId const &map);
 
 /* of user_interface_memory.cpp */
 void user_interface_memory_print_usage(void);
@@ -86,7 +82,7 @@ c_custom_game_map_list::c_custom_game_map_list(short controller_mask) :
 		s_map_selection_datum const *datum = iterator.get_datum();
 		long index = datum_new(m_list_data);
 		s_map_selection_datum *list_datum = DATUM_GET(m_list_data, index, s_map_selection_datum);
-		s_multiplayer_ui_level_definition const *level = levels_get_multiplayer_ui_level(reinterpret_cast<s_campaign_level_id const *>(&datum->map_id));
+		s_multiplayer_ui_level_definition const *level = levels_get_multiplayer_ui_level(&datum->map_id);
 		list_datum->flags = 0;
 		list_datum->map_id = datum->map_id;
 		if (level != NULL && level->bitmap.index != NONE)
@@ -110,16 +106,16 @@ void c_custom_game_map_list::initialize()
 
 void c_custom_game_map_list::try_setting_list_to_last_used_profile()
 {
-	s_campaign_level_id last_map_id = global_preferences_get_last_used_custom_game_map();
+	i343::HaloMapId last_map_id = global_preferences_get_last_used_custom_game_map();
 	if (last_map_id.data1 != 0 || last_map_id.data2 != 0 || last_map_id.data3 != 0 || last_map_id.tail() != 0)
 	{
-		long last_map = legacy_map_id_from_guid(last_map_id);
+		long last_map = GameEngineHelpers::HaloMapIdToLocalMapId(last_map_id);
 		c_data_iterator<s_map_selection_datum> iterator;
 		iterator.begin(m_list_data);
 		while (iterator.next())
 		{
 			s_map_selection_datum *datum = iterator.get_datum();
-			s_multiplayer_ui_level_definition const *level_def = levels_get_multiplayer_ui_level(reinterpret_cast<s_campaign_level_id const *>(&datum->map_id));
+			s_multiplayer_ui_level_definition const *level_def = levels_get_multiplayer_ui_level(&datum->map_id);
 			if (level_def->map_id == last_map)
 			{
 				restore_focused_list_item_by_datum_index(iterator.get_index());
@@ -137,7 +133,7 @@ void c_custom_game_map_list::format_item(c_list_item_widget *item, e_list_item_s
 	if (datum_index != NONE)
 	{
 		s_map_selection_datum *datum = DATUM_GET(m_list_data, datum_index, s_map_selection_datum);
-		s_multiplayer_ui_level_definition const *level_def = levels_get_multiplayer_ui_level(reinterpret_cast<s_campaign_level_id const *>(&datum->map_id));
+		s_multiplayer_ui_level_definition const *level_def = levels_get_multiplayer_ui_level(&datum->map_id);
 		c_text_widget *text = item->try_and_get_nth_text_widget(0);
 		if (text != NULL)
 		{
@@ -162,12 +158,12 @@ void c_custom_game_map_list::custom_game_map_selected(s_event_record *const &eve
 			{
 				s_player_profile *profile = user_interface_get_edit_player_profile();
 				profile->search.maps = _player_profile_search_maps_specific;
-				profile->search.map_id = (e_map_id)legacy_map_id_from_guid(datum->map_id);
+				profile->search.map_id = GameEngineHelpers::HaloMapIdToLocalMapId(datum->map_id);
 #pragma push_macro("memset")
 #undef memset
 				memset(&profile->search.custom_map_id, 0, sizeof(profile->search.custom_map_id));
 #pragma pop_macro("memset")
-				s_multiplayer_ui_level_definition const *level_definition = levels_get_multiplayer_ui_level(reinterpret_cast<s_campaign_level_id const *>(&datum->map_id));
+				s_multiplayer_ui_level_definition const *level_definition = levels_get_multiplayer_ui_level(&datum->map_id);
 				wcscpy_s(
 					profile->search.custom_map_name,
 					NUMBEROF(profile->search.custom_map_name),
@@ -318,7 +314,7 @@ void c_screen_custom_game_map_select::update()
 
 		if (datum != NULL)
 		{
-			s_multiplayer_ui_level_definition const *level_definition = levels_get_multiplayer_ui_level(reinterpret_cast<s_campaign_level_id const *>(&datum->map_id));
+			s_multiplayer_ui_level_definition const *level_definition = levels_get_multiplayer_ui_level(&datum->map_id);
 			header_text->set_string_from_string_id(_string_id_mp_base_map_select_default_map_header);
 			if (level_definition != NULL)
 			{

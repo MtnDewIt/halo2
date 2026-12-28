@@ -1,6 +1,6 @@
 # VA (hex), size (decimal), source file, symbol. A dash marks an external function (f) or data (d).
 # Evidence for repeated code and selected virtual methods (zero-based slots):
-# 1800090e0 ?__Eg_shell_launch_parameters by g_shell_launch_parameters, whose constructor it calls
+# 1800090e0 ?__Eg_externalLaunchOptions by g_externalLaunchOptions, whose constructor it calls
 # 1800897e0 ?__Efire_controls by the alphabetical order of input_abstraction.cpp between game_sound.cpp and font_cache.cpp, which has six masks of controls
 # 180089800 ?__Eheld_controls by the alphabetical order of input_abstraction.cpp between game_sound.cpp and font_cache.cpp, which has six masks of controls
 # 180089820 ?__Epick_up_primary_controls by the alphabetical order of input_abstraction.cpp between game_sound.cpp and font_cache.cpp, which has six masks of controls
@@ -114,86 +114,86 @@
 # 1800c5b30 ?shell_sound_disabled by sound_initialize at 180d350a0
 # 1800c63e0 ?shell_unused0 between shell_get_data_directory and shell_get_game_options, nothing calls it
 # 1800c6420 ?is_dedicated_server by stream_initialize at 1810922d0 and texture_cache_preload at 1811e5c30
-# 1800c6820 ?shell_interface_dispose behind shell_interface_initialize, called first by the function of c_legacy_game_engine that undoes initialize (1800f6e20)
+# 1800c6820 ?shell_interface_dispose behind shell_interface_initialize, called first by the function of LegacyGameEngine that undoes initialize (1800f6e20)
 # 1800c7c50 ?shell_launch_parameters_get by the address it returns and its place before shell_load_player_profile
 # 1800ca060 ?shell_translate_color by its constant 489, which shell_load_player_profile has in line for the colors
-# 1800ca5b0 ?0s_shell_player_sub_settings by s_shell_player_settings (1800ca670), which calls it
-# 1800ca9f0 ?unknown10 by slot 10 of the virtual table of c_legacy_game_engine
-# 1800cae60 ?unknown8 by slot 8 of the virtual table of c_legacy_game_engine
-# 1800cae70 ?unknown7 by slot 7 of the virtual table of c_legacy_game_engine
-# 1800caf40 ?unknown6 by slot 6 of the virtual table of c_legacy_game_engine
-# 1800caf50 ?unknown4 by slot 4 of the virtual table of c_legacy_game_engine
-# 1800caf60 ?unknown5 by slot 5 of the virtual table of c_legacy_game_engine
-# 1800cce80 ?teams_enabled by vtable 181647b30 slot 14 (inferred class, no RTTI)
-# 1800cce90 ?values_equal by vtable 181647b30 slot 22 (inferred class, no RTTI)
-# 1800ccea0 ?unknown6 by vtable 181647f38 slot 6 (inferred class, no RTTI)
-# 1800ccf00 ?unknown8 by vtable 181647f38 slot 8 (inferred class, no RTTI)
-# 1800ccf10 ?get_engine_type by vtable 181647f38 slot 13 (inferred class, no RTTI)
-# 1800cd010 ?unknown17 by vtable 181647b30 slot 17 (inferred class, no RTTI)
-# 1800cd020 ?copy_team_settings by vtable 181647b30 slot 28 (inferred class, no RTTI)
-# 1800cd290 ?create_game_variant by vtable 181647f38 slot 5 (inferred class, no RTTI)
-# 1800cd370 ?read_game_variant by vtable 181647f38 slot 4 (inferred class, no RTTI)
-# 1800cd4e0 ?unknown1 by vtable 181647f38 slot 1 (inferred class, no RTTI)
-# 1800cd520 ?unknown7 by vtable 181647f38 slot 7 (inferred class, no RTTI)
-# 1800cd780 ?unknown16 by vtable 181647f38 slot 16 (inferred class, no RTTI)
-# 1800cd790 ?unknown15 by vtable 181647f38 slot 15 (inferred class, no RTTI)
-# 1800cd7c0 ?dispose by vtable 181647b30 slot 0 (inferred class, no RTTI)
-# 1800cd7d0 ?unknown0 by vtable 181647f38 slot 0 (inferred class, no RTTI)
-# 1800cdac0 ?v12 by vtable 181647cf8 slot 12 (inferred class, no RTTI)
-# 1800cdad0 ?v14 by vtable 181647eb0 slot 14 (inferred class, no RTTI)
-# 1800cdb80 ?get_item_size by vtable 181647e98 slot 1 (inferred class, no RTTI)
-# 1800cdb90 ?get_item_size by vtable 181647e00 slot 1 (inferred class, no RTTI)
-# 1800cdba0 ?get_header_ptr by vtable 181647e18 slot 5 (inferred class, no RTTI)
-# 1800cdbd0 ?get_game_type by vtable 181647b30 slot 11 (inferred class, no RTTI)
-# 1800cdd10 ?v3 by vtable 181647eb0 slot 3 (inferred class, no RTTI)
-# 1800cdd20 ?v3 by vtable 181647e58 slot 3 (inferred class, no RTTI)
-# 1800cdd30 ?v3 by vtable 181647e18 slot 3 (inferred class, no RTTI)
-# 1800cdd40 ?get_description by vtable 181647b30 slot 3 (inferred class, no RTTI)
+# 1800ca5b0 ?0PlayerCustomization by halo_interface::UserSettingsData (1800ca670), which calls it
+# 1800ca9f0 ?Reserved_10 by slot 10 of the virtual table of LegacyGameEngine
+# 1800cae60 ?Reserved_8 by slot 8 of the virtual table of LegacyGameEngine
+# 1800cae70 ?Reserved_7 by slot 7 of the virtual table of LegacyGameEngine
+# 1800caf40 ?PreloadCancel by slot 6 of the virtual table of LegacyGameEngine
+# 1800caf50 ?PreloadCommonBegin by slot 4 of the virtual table of LegacyGameEngine
+# 1800caf60 ?PreloadLevelBegin by slot 5 of the virtual table of LegacyGameEngine
+# 1800cce80 ?AreTeamsEnabled by vtable 181647b30 slot 14 (inferred class, no RTTI)
+# 1800cce90 ?AreValuesEqual by vtable 181647b30 slot 22 (inferred class, no RTTI)
+# 1800ccea0 ?AreVariantsCompatible by vtable 181647f38 slot 6 (inferred class, no RTTI)
+# 1800ccf00 ?Reserved_8 by vtable 181647f38 slot 8 (inferred class, no RTTI)
+# 1800ccf10 ?ConvertGameCategoryToEngineTypeIndex by vtable 181647f38 slot 13 (inferred class, no RTTI)
+# 1800cd010 ?ConvertToForgeVariant by vtable 181647b30 slot 17 (inferred class, no RTTI)
+# 1800cd020 ?CopyTeamOptionsFrom by vtable 181647b30 slot 28 (inferred class, no RTTI)
+# 1800cd290 ?CreateGameVariant by vtable 181647f38 slot 5 (inferred class, no RTTI)
+# 1800cd370 ?CreateGameVariantFromBuffer by vtable 181647f38 slot 4 (inferred class, no RTTI)
+# 1800cd4e0 ?CreateMapVariantFromBuffer by vtable 181647f38 slot 1 (inferred class, no RTTI)
+# 1800cd520 ?CreateSaveFilmMetadataFromBuffer by vtable 181647f38 slot 7 (inferred class, no RTTI)
+# 1800cd780 ?DebugInitializeEngineShell by vtable 181647f38 slot 16 (inferred class, no RTTI)
+# 1800cd790 ?DebugInitializeEngineShellCore by vtable 181647f38 slot 15 (inferred class, no RTTI)
+# 1800cd7c0 ?Destroy by vtable 181647b30 slot 0 (inferred class, no RTTI)
+# 1800cd7d0 ?Destroy by vtable 181647f38 slot 0 (inferred class, no RTTI)
+# 1800cdac0 ?ForceSetIsBuiltFromScenario by vtable 181647cf8 slot 12 (inferred class, no RTTI)
+# 1800cdad0 ?GetAuthorName by vtable 181647eb0 slot 14 (inferred class, no RTTI)
+# 1800cdb80 ?GetBufferLength by vtable 181647e98 slot 1 (inferred class, no RTTI)
+# 1800cdb90 ?GetBufferLength by vtable 181647e00 slot 1 (inferred class, no RTTI)
+# 1800cdba0 ?GetCampaignId by vtable 181647e18 slot 5 (inferred class, no RTTI)
+# 1800cdbd0 ?GetCategoryIndex by vtable 181647b30 slot 11 (inferred class, no RTTI)
+# 1800cdd10 ?GetDescStringDataAccessWritable by vtable 181647eb0 slot 3 (inferred class, no RTTI)
+# 1800cdd20 ?GetDescStringDataAccessWritable by vtable 181647e58 slot 3 (inferred class, no RTTI)
+# 1800cdd30 ?Reserved_3 by vtable 181647e18 slot 3 (inferred class, no RTTI)
+# 1800cdd40 ?GetDescription by vtable 181647b30 slot 3 (inferred class, no RTTI)
 # 1800cdd60 ?get_map_id by vtable 181647cf8 slot 13 (inferred class, no RTTI)
-# 1800cdd60 ?get_options by vtable 181647cf8 slot 13 (inferred class, no RTTI)
-# 1800cddb0 ?get_count by vtable 181647e98 slot 0 (inferred class, no RTTI)
-# 1800cddc0 ?get_count by vtable 181647e00 slot 0 (inferred class, no RTTI)
-# 1800cded0 ?get_ptr_18 by vtable 181647eb0 slot 7 (inferred class, no RTTI)
-# 1800cdee0 ?get_flag_item_count by vtable 181647eb0 slot 4 (inferred class, no RTTI)
-# 1800cdef0 ?get_chunk_count by vtable 181647e18 slot 4 (inferred class, no RTTI)
-# 1800cdf00 ?get_maximum_teams by vtable 181647b30 slot 16 (inferred class, no RTTI)
-# 1800cdf70 ?unknown30 by vtable 181647b30 slot 30 (inferred class, no RTTI)
-# 1800cdf80 ?v15 by vtable 181647eb0 slot 15 (inferred class, no RTTI)
-# 1800cdf90 ?v6 by vtable 181647eb0 slot 6 (inferred class, no RTTI)
-# 1800cdfa0 ?get_name by vtable 181647b30 slot 1 (inferred class, no RTTI)
-# 1800cdff0 ?v2 by vtable 181647e58 slot 2 (inferred class, no RTTI)
-# 1800ce000 ?get_byte_count by vtable 181647eb0 slot 5 (inferred class, no RTTI)
-# 1800ce010 ?v6 by vtable 181647e58 slot 6 (inferred class, no RTTI)
-# 1800ce020 ?get_equipment by vtable 181647b30 slot 29 (inferred class, no RTTI)
-# 1800ce050 ?get_ptr_28 by vtable 181647eb0 slot 11 (inferred class, no RTTI)
-# 1800ce2f0 ?get_setting_value by vtable 181647b30 slot 20 (inferred class, no RTTI)
-# 1800ce390 ?enumerate_values by vtable 181647b30 slot 19 (inferred class, no RTTI)
-# 1800ce5d0 ?unknown26 by vtable 181647b30 slot 26 (inferred class, no RTTI)
-# 1800ce5e0 ?unknown23 by vtable 181647b30 slot 23 (inferred class, no RTTI)
-# 1800ce5f0 ?get_serialized_data by vtable 181647b30 slot 9 (inferred class, no RTTI)
-# 1800ce600 ?get_data by vtable 181647b30 slot 8 (inferred class, no RTTI)
-# 1800ce670 ?v8 by vtable 181647cf8 slot 8 (inferred class, no RTTI)
-# 1800ce680 ?get_metadata by vtable 181647b30 slot 5 (inferred class, no RTTI)
-# 1800ce6a0 ?v5 by vtable 181647cf8 slot 5 (inferred class, no RTTI)
-# 1800ce6b0 ?v4 by vtable 181647e58 slot 4 (inferred class, no RTTI)
-# 1800ce6c0 ?v5 by vtable 181647e58 slot 5 (inferred class, no RTTI)
-# 1800ce6d0 ?v11 by vtable 181647cf8 slot 11 (inferred class, no RTTI)
-# 1800ce6e0 ?v10 by vtable 181647cf8 slot 10 (inferred class, no RTTI)
-# 1800ce6f0 ?unknown12 by vtable 181647b30 slot 12 (inferred class, no RTTI)
-# 1800ce700 ?is_special_variant by vtable 181647b30 slot 13 (inferred class, no RTTI)
-# 1800ce9c0 ?set_description by vtable 181647b30 slot 4 (inferred class, no RTTI)
-# 1800ce9e0 ?v4 by vtable 181647cf8 slot 4 (inferred class, no RTTI)
-# 1800ceea0 ?set_name by vtable 181647b30 slot 2 (inferred class, no RTTI)
-# 1800ceef0 ?v2 by vtable 181647cf8 slot 2 (inferred class, no RTTI)
-# 1800cef00 ?v7 by vtable 181647e58 slot 7 (inferred class, no RTTI)
-# 1800cef10 ?set_setting_value by vtable 181647b30 slot 21 (inferred class, no RTTI)
-# 1800cef40 ?set_teams_enabled by vtable 181647b30 slot 15 (inferred class, no RTTI)
-# 1800cef60 ?unknown24 by vtable 181647b30 slot 24 (inferred class, no RTTI)
-# 1800cef70 ?set_metadata by vtable 181647b30 slot 6 (inferred class, no RTTI)
-# 1800cef90 ?v6 by vtable 181647cf8 slot 6 (inferred class, no RTTI)
-# 1800cefa0 ?unknown12 by vtable 181647f38 slot 12 (inferred class, no RTTI)
-# 1800cf0e0 ?copy_to_buffer by vtable 181647b30 slot 7 (inferred class, no RTTI)
-# 1800cf170 ?v7 by vtable 181647cf8 slot 7 (inferred class, no RTTI)
+# 1800cdd60 ?GetHaloMapId by vtable 181647cf8 slot 13 (inferred class, no RTTI)
+# 1800cddb0 ?GetLanguageCount by vtable 181647e98 slot 0 (inferred class, no RTTI)
+# 1800cddc0 ?GetLanguageCount by vtable 181647e00 slot 0 (inferred class, no RTTI)
+# 1800cded0 ?GetMapId by vtable 181647eb0 slot 7 (inferred class, no RTTI)
+# 1800cdee0 ?GetInsertionPointCount by vtable 181647eb0 slot 4 (inferred class, no RTTI)
+# 1800cdef0 ?GetMaximumEntryCount by vtable 181647e18 slot 4 (inferred class, no RTTI)
+# 1800cdf00 ?GetMaximumTeamCount by vtable 181647b30 slot 16 (inferred class, no RTTI)
+# 1800cdf70 ?GetMultiplayerObjectTypeMaskBuffer by vtable 181647b30 slot 30 (inferred class, no RTTI)
+# 1800cdf80 ?GetMultiplayerObjectTypeMaskDwordBuffer by vtable 181647eb0 slot 15 (inferred class, no RTTI)
+# 1800cdf90 ?GetMultiplayerObjectTypeMaximumCount by vtable 181647eb0 slot 6 (inferred class, no RTTI)
+# 1800cdfa0 ?GetName by vtable 181647b30 slot 1 (inferred class, no RTTI)
+# 1800cdff0 ?GetNameStringDataAccessWritable by vtable 181647e58 slot 2 (inferred class, no RTTI)
+# 1800ce000 ?GetNumberOfGameEngineTypes by vtable 181647eb0 slot 5 (inferred class, no RTTI)
+# 1800ce010 ?GetOdstReturnFromMapId by vtable 181647e58 slot 6 (inferred class, no RTTI)
+# 1800ce020 ?GetPlayerCharactersStartingEquipment by vtable 181647b30 slot 29 (inferred class, no RTTI)
+# 1800ce050 ?GetScenarioTagName by vtable 181647eb0 slot 11 (inferred class, no RTTI)
+# 1800ce2f0 ?GetSettingCurrentValue by vtable 181647b30 slot 20 (inferred class, no RTTI)
+# 1800ce390 ?GetSettingPossibleValues by vtable 181647b30 slot 19 (inferred class, no RTTI)
+# 1800ce5d0 ?GetSpartanOpsMissionId by vtable 181647b30 slot 26 (inferred class, no RTTI)
+# 1800ce5e0 ?GetUserCreatedState by vtable 181647b30 slot 23 (inferred class, no RTTI)
+# 1800ce5f0 ?GetVariantDataForNetwork by vtable 181647b30 slot 9 (inferred class, no RTTI)
+# 1800ce600 ?GetVariantDataForPersist by vtable 181647b30 slot 8 (inferred class, no RTTI)
+# 1800ce670 ?GetVariantDataForPersist by vtable 181647cf8 slot 8 (inferred class, no RTTI)
+# 1800ce680 ?GetVariantHistory by vtable 181647b30 slot 5 (inferred class, no RTTI)
+# 1800ce6a0 ?GetVariantHistory by vtable 181647cf8 slot 5 (inferred class, no RTTI)
+# 1800ce6b0 ?GetZoneSetIndex by vtable 181647e58 slot 4 (inferred class, no RTTI)
+# 1800ce6c0 ?GetZoneSetString by vtable 181647e58 slot 5 (inferred class, no RTTI)
+# 1800ce6d0 ?IsBuiltFromScenario by vtable 181647cf8 slot 11 (inferred class, no RTTI)
+# 1800ce6e0 ?IsDefaultMapVariant by vtable 181647cf8 slot 10 (inferred class, no RTTI)
+# 1800ce6f0 ?IsForgeVariant by vtable 181647b30 slot 12 (inferred class, no RTTI)
+# 1800ce700 ?IsCgbPreGameVariant by vtable 181647b30 slot 13 (inferred class, no RTTI)
+# 1800ce9c0 ?SetDescription by vtable 181647b30 slot 4 (inferred class, no RTTI)
+# 1800ce9e0 ?SetDescription by vtable 181647cf8 slot 4 (inferred class, no RTTI)
+# 1800ceea0 ?SetName by vtable 181647b30 slot 2 (inferred class, no RTTI)
+# 1800ceef0 ?SetName by vtable 181647cf8 slot 2 (inferred class, no RTTI)
+# 1800cef00 ?SetOdstReturnFromMapId by vtable 181647e58 slot 7 (inferred class, no RTTI)
+# 1800cef10 ?SetSettingCurrentValue by vtable 181647b30 slot 21 (inferred class, no RTTI)
+# 1800cef40 ?SetTeamsEnabled by vtable 181647b30 slot 15 (inferred class, no RTTI)
+# 1800cef60 ?SetUserCreatedState by vtable 181647b30 slot 24 (inferred class, no RTTI)
+# 1800cef70 ?SetVariantHistory by vtable 181647b30 slot 6 (inferred class, no RTTI)
+# 1800cef90 ?SetVariantHistory by vtable 181647cf8 slot 6 (inferred class, no RTTI)
+# 1800cefa0 ?SupportsMegaloScript by vtable 181647f38 slot 12 (inferred class, no RTTI)
+# 1800cf0e0 ?WriteToGameOptions by vtable 181647b30 slot 7 (inferred class, no RTTI)
+# 1800cf170 ?WriteToGameOptions by vtable 181647cf8 slot 7 (inferred class, no RTTI)
 # 1800cf240 ?shell_platform_initialize by shell_initialize at 1800c5100
 # 1800cf250 ?shell_platform_verify by shell_initialize at 1800c5100
 # 1800cf260 ?shell_platform_dispose by shell_dispose at 1800c5580
@@ -383,16 +383,16 @@
 # 180ccb0d0 ?coordinate_conversion_unused0 by neighbour 180ccb0e0
 # 180ccb370 ?main_time_get_tick_limit_factor by caller 180d60130
 # 180ccb5d0 ?main_time_throttle by main_loop_pregame at 180c78f60 and main_loop_blocking_load at 180c78460
-# 180ccc0e0 ??0s_campaign_level_id by build_campaign_map_handles at 180ccc1f0 and leader_request_parameters_set_map at 18102bdd0
-# 180ccc180 ?is_null by levels_load_ugc_campaign at 180ccc7c0
+# 180ccc0e0 ?0HaloMapId by build_campaign_map_handles at 180ccc1f0 and leader_request_parameters_set_map at 18102bdd0
+# 180ccc180 ?IsNull by levels_load_ugc_campaign at 180ccc7c0
 # 180ccffc0 ?main_loading_idle by caller 180c784b0
 # 180cd0020 ?main_loading_is_idle by attract_mode_should_start at 180fa6380
 # 180cd0330 ??0c_language_pack by text_group constructor before find_format_type at 180cd0350 and get_string_utf8 at 180cd03e0, just after main_tag_load_end
 # 180cd2880 ?player_control_dispose by player_control system table 18179b410 slot 18179b420
 # 180cd2890 ?player_control_dispose_from_old_map by player_control system table 18179b410 slot 18179b430
-# 180cd7330 ?get_game_engine_id by caller levels_initialize
-# 180cd7340 ?get_game_engine_name by the function that it jumps to and caller scavenger_hunt_objects_handle_pickup
-# 180cd8420 ?is_valid by legacy_map_id_from_guid at 180cd7f30
+# 180cd7330 ?GetCurrentModule by caller levels_initialize
+# 180cd7340 ?GetCurrentModuleName by the function that it jumps to and caller scavenger_hunt_objects_handle_pickup
+# 180cd8420 ?is_valid by GameEngineHelpers::HaloMapIdToLocalMapId at 180cd7f30
 # 180cd87a0 ?deallocate by allocator vtable slot
 # 180cd8860 ?game_state_debug_server_file_uploading_enabled by the order of the names between game_state_can_save_to_persistent_storage and game_state_dispose
 # 180cd8940 ?game_state_dispose_from_old_map by game_state system table 18179b2d0 slot 18179b2f0
@@ -456,9 +456,9 @@
 # 180cf5f00 ?replace_map by caller 1800c1890
 # 180cf5f10 ?save_maps by the order of names, between replace_map and start_map_synchronize
 # 180cf5f20 ?start_map_synchronize by caller 180c78e00
-# 180cf5f30 ?$swprintf_s by game_incidents_notify_deaths and game_incidents_notify_kills, which format a user id into 32 characters with it
-# 180cf63a0 ?game_incidents_can_notify_44 by the variable that it reads
-# 180cf63b0 ?game_incidents_disable_notify_44 by the variable that it sets
+# 180cf5f30 ?$swprintf_s by game_incidents_broadcast_death and game_incidents_broadcast_kill, which format a user id into 32 characters with it
+# 180cf63a0 ?game_incidents_can_notify_doll_found by the variable that it reads
+# 180cf63b0 ?game_incidents_disable_notify_doll_found by the variable that it sets
 # 180cf63c0 ?game_incidents_dispose by game_incidents system table 18179beb0 slot 18179bec0
 # 180cf63d0 ?game_incidents_dispose_from_old_map by game_incidents system table 18179beb0 slot 18179bed0
 # 180cf63e0 ?game_incidents_initialize by game_incidents system table 18179beb0 slot 18179beb8
@@ -1270,7 +1270,7 @@
 # 180f6d320 ?xbox_live_logon_failure_account_requires_maintainance by the alphabetical order of the names of these functions in this file
 # 180f6d380 ?xbox_live_logon_failure_account_requires_recovery by the alphabetical order of the names of these functions in this file
 # 180f6d4e0 ?xbox_live_logon_success_account_has_message by the alphabetical order of the names of these functions in this file
-# 180f6d6b0 ?IsNull by map_is_custom at 18102e5c0 and user_interface_get_last_campaign_level at 180f72a40
+# 180f6d6b0 ?is_null by map_is_custom at 18102e5c0 and user_interface_get_last_campaign_level at 180f72a40
 # 180f73130 connect<c_campaign_options_list> inferred by COFF sections 4/5/9 before ctor 180f73150 and dtor 180f732f0, slot vtable 181877588, Vista 821dde
 # 180f732f0 ~c_slot2<c_campaign_options_list> by owner 180f73150 unwind 181c1a848 state 2 cleanup 1815fd190
 # 180f73340 ??_Gc_screen_loading_progress by vtable 181877670 slot 0
@@ -2933,7 +2933,7 @@
 180009040   54 interface/screens/screen_postgame_statistics.cpp ??__Eg_postgame_teams@@YAXXZ
 180009080   32 main/main_game.cpp ??__Emain_game_globals@@YAXXZ
 1800090a0   54 shell/shell.cpp ??__Eg_shell_player_settings@@YAXXZ
-1800090e0   12 shell/shell.cpp ??__Eg_shell_launch_parameters@@YAXXZ
+1800090e0   12 shell/shell.cpp ??__Eg_externalLaunchOptions@@YAXXZ
 1800090f0  116 shell/shell.cpp ??__Eg_shell_game_options@@YAXXZ
 180088290  138 ai/behavior.cpp ??__Ecoordinated_ambush_behavior@@YAXXZ
 180088320  187 ai/behavior.cpp ??__Eemerge_behavior@@YAXXZ
@@ -3357,12 +3357,9 @@
 1800c24a0    - f ??0game_player_options@@QEAA@XZ
 1800c24b0   95 main/main_game.cpp ??1s_std_string@@QEAA@XZ
 1800c2510  282 main/main_game.cpp ?main_game_preload_sound_definition@@YAJJ@Z
-1800c2630  112 main/main_game.cpp ?is_campaign@s_halo_guid@@QEBA_NXZ
-1800c26a0  100 shell/halo_guid.cpp ?IsBuiltInMapAndInsertionPointPair@s_halo_guid@@QEBA_NXZ
-1800c26a0    - f ?is_built_in_map_id@s_campaign_level_id@@QEBA_NXZ
-1800c26a0    - f ?is_built_in_map_id@s_halo_guid@@QEBA_NXZ
-1800c2710  108 shell/halo_guid.cpp ?IsNotNull@s_halo_guid@@QEBA_NXZ
-1800c2710    - f ?is_valid@s_mcc_map_id@@QEBA_NXZ
+1800c2630  112 main/main_game.cpp ?is_campaign@HaloMapId@i343@@QEBA_NXZ
+1800c26a0  100 shell/halo_guid.cpp ?IsBuiltInMapAndInsertionPointPair@HaloMapId@i343@@QEBA_NXZ
+1800c2710  108 shell/halo_guid.cpp ?IsNotNull@HaloMapId@i343@@QEBA_NXZ
 1800c2780    3 physics/havok_component.cpp ?__empty_global_delete@@YAXPEAX@Z
 1800c2790    3 physics/havok_component.cpp ?__empty_global_delete@@YAXPEAXW4align_val_t@std@@@Z
 1800c27a0    3 physics/havok_component.cpp ?__empty_global_delete@@YAXPEAX_K@Z
@@ -3412,23 +3409,23 @@
 1800c5650   92 shell/shell.cpp ?shell_command_line_flag_is_set@@YA_NW4e_shell_command_line_flag@@@Z
 1800c56c0  102 shell/shell.cpp ?shell_command_line_flag_get@@YAJW4e_shell_command_line_flag@@@Z
 1800c5730    8 shell/shell.cpp ?shell_get_unknown_data@@YAPEAXXZ
-1800c5740    8 shell/shell.cpp ?shell_console_input_suppressed@@YA_NXZ
+1800c5740    8 shell/shell.cpp ?shell_is_external_ui_active@@YA_NXZ
 1800c5750    8 shell/shell.cpp ?shell_game_start_requested@@YA_NXZ
 1800c5760    8 shell/shell.cpp ?shell_clear_game_start_request@@YAXXZ
-1800c5770    8 shell/shell.cpp ?shell_get_game_engine@@YAPEAXXZ
+1800c5770    8 shell/shell.cpp ?shell_get_external_host@@YAPEAVIGameEngineHost@halo_interface@@XZ
 1800c5780   12 shell/shell.cpp ?shell_has_external_host@@YA_NXZ
 1800c57a0   91 shell/shell.cpp ?debug_assert_if_has_external_host@@YA_NXZ
-1800c5810   21 shell/shell.cpp ?shell_get_host_launch_parameters@@YAPEBUs_shell_launch_parameters@@XZ
-1800c5830   21 shell/shell.cpp ?shell_get_launch_parameters@@YAPEBUs_shell_launch_parameters@@XZ
+1800c5810   21 shell/shell.cpp ?shell_get_host_launch_parameters@@YAPEBUs_game_options@halo_interface@@XZ
+1800c5830   21 shell/shell.cpp ?shell_get_launch_parameters@@YAPEBUs_game_options@halo_interface@@XZ
 1800c5830    - f ?get_host_input_override@@YAPEAUs_host_input_override@@XZ
-1800c5850   61 shell/shell.cpp ?shell_set_restart_override@@YAXJPEAX@Z
-1800c58a0  230 shell/shell.cpp ?shell_ready_to_restart@@YAXJPEAX@Z
+1800c5850   61 shell/shell.cpp ?shell_set_restart_override@@YAXW4EGameRestartReason@halo_interface@@PEBD@Z
+1800c58a0  230 shell/shell.cpp ?shell_ready_to_restart@@YAXW4EGameRestartReason@halo_interface@@PEBD@Z
 1800c5990   87 shell/shell.cpp ?shell_get_launch_local_player_index@@YAJXZ
-1800c59f0   13 shell/shell.cpp ?shell_flag_14@@YA_NXZ
-1800c5a10    8 shell/shell.cpp ?shell_launch_option@@YAJXZ
-1800c5a20   88 shell/shell.cpp ?shell_launch_player_team@@YAJ_K@Z
-1800c5a80   31 shell/shell.cpp ?shell_launch_mode_4@@YA_NXZ
-1800c5ab0   26 shell/shell.cpp ?shell_flag_4@@YA_NXZ
+1800c59f0   13 shell/shell.cpp ?shell_is_server_session@@YA_NXZ
+1800c5a10    8 shell/shell.cpp ?shell_get_peer_count_threshold@@YAJXZ
+1800c5a20   88 shell/shell.cpp ?shell_get_external_team_assignment@@YAJ_K@Z
+1800c5a80   31 shell/shell.cpp ?shell_has_four_teams@@YA_NXZ
+1800c5ab0   26 shell/shell.cpp ?shell_is_matchmade_game@@YA_NXZ
 1800c5ad0   26 shell/shell.cpp ?shell_flag_5@@YA_NXZ
 1800c5af0   26 shell/shell.cpp ?shell_flag_6@@YA_NXZ
 1800c5b10    7 shell/shell.cpp ?shell_set_launch_flag@@YAX_N@Z
@@ -3448,8 +3445,8 @@
 1800c6430   66 shell/shell.cpp ?shell_get_product_id@@YAPEB_WXZ
 1800c6480  315 shell/shell.cpp ?shell_get_title_version@@YAJXZ
 1800c65d0    7 shell/shell.cpp ?shell_get_external_launch_state@@YAJXZ
-1800c65e0    7 shell/shell.cpp ?shell_get_restart_override@@YAJXZ
-1800c65f0    8 shell/shell.cpp ?shell_get_restart_override_context@@YAPEAXXZ
+1800c65e0    7 shell/shell.cpp ?shell_get_restart_override@@YA?AW4EGameRestartReason@halo_interface@@XZ
+1800c65f0    8 shell/shell.cpp ?shell_get_restart_override_context@@YAPEBDXZ
 1800c6600    8 shell/shell.cpp ?shell_interface_engine_is_using_legacy@@YA_NXZ
 1800c6600    - f ?shell_uses_original_audio@@YA_NXZ
 1800c6610   24 shell/shell.cpp ?shell_can_use_remastered_audio@@YA_NXZ
@@ -3457,11 +3454,11 @@
 1800c6650  446 shell/shell.cpp ?shell_interface_initialize@@YAXXZ
 1800c6820    3 shell/shell.cpp ?shell_interface_dispose@@YAXXZ
 1800c6830 2068 shell/shell.cpp ?shell_process_events@@YAXXZ
-1800c7050  411 shell/shell.cpp ?shell_interface_post_event@@YAXJPEBX@Z
+1800c7050  411 shell/shell.cpp ?shell_interface_post_event@@YAXW4EGameShellEvent@halo_interface@@PEBX@Z
 1800c7200  162 shell/shell.cpp ?shell_interface_post_command@@YAXPEBD@Z
 1800c72b0   24 shell/shell.cpp ?shell_interface_s3d_is_ready@@YA_NXZ
 1800c72d0  182 shell/shell.cpp ?shell_interface_s3d_level_load_mark_finished@@YAX_N@Z
-1800c7390  139 shell/shell.cpp ?shell_create_legacy_game_engine@@YAHPEAPEAVc_legacy_game_engine@@@Z
+1800c7390  139 shell/shell.cpp ?shell_create_legacy_game_engine@@YAHPEAPEAVLegacyGameEngine@@@Z
 1800c7430   28 shell/shell.cpp CreateDataAccess
 1800c7460  160 shell/shell.cpp ?shell_get_audio_device_id@@YAPEB_WXZ
 1800c7510 1419 shell/shell.cpp ?shell_network_session_membership_updated@@YAXXZ
@@ -3469,7 +3466,7 @@
 1800c7b00  103 shell/shell.cpp ?shell_refresh_display_resolution@@YAXXZ
 1800c7b70  149 shell/shell.cpp ?shell_get_host_path@@YA_NPEADJ@Z
 1800c7c10   54 shell/shell.cpp ?shell_get_save_path@@YA_NPEA_WJ@Z
-1800c7c50    8 shell/shell.cpp ?shell_launch_parameters_get@@YAPEAUs_shell_launch_parameters@@XZ
+1800c7c50    8 shell/shell.cpp ?shell_launch_parameters_get@@YAPEAUs_game_options@halo_interface@@XZ
 1800c7c60 3216 shell/shell.cpp ?shell_load_player_profile@@YA_NW4e_controller_index@@PEAUs_player_profile@@@Z
 1800c8900  174 shell/shell.cpp ?shell_game_thread@@YAKPEAX@Z
 1800c89c0   28 shell/shell.cpp ?shell_begin_frame@@YAXXZ
@@ -3477,15 +3474,15 @@
 1800c8a50  131 shell/shell.cpp ?shell_save_training_data@@YAXJPEBUs_player_profile@@J@Z
 1800c8ae0  239 shell/shell.cpp ?shell_sign_in_profiles@@YA_NXZ
 1800c8be0   43 shell/shell.cpp ?shell_initialize_profile_callbacks@@YAXXZ
-1800c8c20  701 shell/shell.cpp ?shell_apply_skulls@@YAXPEBUs_shell_launch_parameters@@@Z
-1800c8ef0  198 shell/shell.cpp ?shell_get_host_map@@YA_NPEAUs_halo_guid@@PEAFPEAPEB_WPEAJ@Z
+1800c8c20  701 shell/shell.cpp ?shell_apply_skulls@@YAXPEBUs_game_options@halo_interface@@@Z
+1800c8ef0  198 shell/shell.cpp ?shell_get_host_map@@YA_NPEAUHaloMapId@i343@@PEAFPEAPEAEPEAK@Z
 1800c8fc0   31 shell/shell.cpp ?shell_reset_network_timeouts@@YAXXZ
 1800c8ff0  155 shell/shell.cpp ?network_connection_player_booted_return_to_uui@@YA_NW4e_controller_index@@@Z
 1800c90a0  465 shell/shell.cpp ?h2a2_safely_return_to_menu@@YAXJ@Z
 1800c9280  824 shell/shell.cpp ?shell_update_external_launch@@YAXXZ
 1800c95c0  107 shell/shell.cpp ?shell_initialize_network_callbacks@@YAXXZ
 1800c9640   15 shell/shell.cpp ?shell_set_initialize_session_callback@@YAXXZ
-1800c9660  869 shell/shell.cpp ?shell_configure_launch@@YAXPEBUs_shell_launch_parameters@@@Z
+1800c9660  869 shell/shell.cpp ?shell_configure_launch@@YAXPEBUs_game_options@halo_interface@@@Z
 1800c99d0  634 shell/shell.cpp ?shell_publish_current_game_variant@@YAXXZ
 1800c9c50  281 shell/shell.cpp ?shell_publish_map_variant@@YAXXZ
 1800c9d70   57 shell/shell.cpp ?shell_is_main_window@@YAHPEAUHWND__@@@Z
@@ -3502,24 +3499,23 @@
 1800ca3d0  117 shell/shell.cpp ?host_set_controller_vibration@@YA_NKGGGG@Z
 1800ca3d0    - f ?host_set_controller_vibration@@YAXKGGGG@Z
 1800ca450  332 shell/shell.cpp ?shell_assume_squad_leadership@@YAXXZ
-1800ca5a0   11 shell/shell.cpp ??0s_shell_player_entry_stub@@QEAA@XZ
-1800ca5b0  185 shell/shell.cpp ??0s_shell_player_sub_settings@@QEAA@XZ
-1800ca670  124 shell/shell.cpp ??0s_shell_player_settings@@QEAA@XZ
-1800ca6f0   12 shell/shell.cpp ??0s_shell_player_triplet@@QEAA@XZ
-1800ca700   31 shell/shell.cpp ??0s_shell_map_key@@QEAA@XZ
-1800ca720  108 shell/shell.cpp ?compare@s_halo_guid@@QEBAHAEBU1@@Z
-1800ca720    - f ?shell_compare_guids@@YAJAEBUs_halo_guid@@0@Z
-1800ca790  188 shell/shell.cpp ?dispose@c_legacy_game_engine@@UEAAXXZ
-1800ca850  411 shell/shell.cpp ?post_event@c_legacy_game_engine@@UEAAXJPEBX@Z
-1800ca9f0    3 shell/shell.cpp ?unknown10@c_legacy_game_engine@@UEAAJXZ
-1800caa00  931 shell/shell.cpp ?initialize@c_legacy_game_engine@@UEAAXPEAUID3D11Device@@PEAUID3D11DeviceContext@@PEAUs_shell_display@@PEAUs_shell_resource@@@Z
-1800cadb0  162 shell/shell.cpp ?post_command@c_legacy_game_engine@@UEAAXPEBD@Z
-1800cae60    3 shell/shell.cpp ?unknown8@c_legacy_game_engine@@UEAAXXZ
-1800cae70    3 shell/shell.cpp ?unknown7@c_legacy_game_engine@@UEAAXXZ
-1800cae80  183 shell/shell.cpp ?launch@c_legacy_game_engine@@UEAAXPEAUs_game_state_host@@PEBUs_shell_launch_parameters@@@Z
-1800caf40    3 shell/shell.cpp ?unknown6@c_legacy_game_engine@@UEAAXXZ
-1800caf50    3 shell/shell.cpp ?unknown4@c_legacy_game_engine@@UEAAXXZ
-1800caf60    3 shell/shell.cpp ?unknown5@c_legacy_game_engine@@UEAAXXZ
+1800ca5a0   11 shell/shell.cpp ??0SkinCustomization@@QEAA@XZ
+1800ca5b0  185 shell/shell.cpp ??0PlayerCustomization@@QEAA@XZ
+1800ca670  124 shell/shell.cpp ??0UserSettingsData@halo_interface@@QEAA@XZ
+1800ca6f0   12 shell/shell.cpp ??0WeaponDisplayOffset_Entry@@QEAA@XZ
+1800ca700   31 shell/shell.cpp ??0s_game_player_options@halo_interface@@QEAA@XZ
+1800ca720  108 shell/shell.cpp ?compare@HaloMapId@i343@@QEBAHAEBU12@@Z
+1800ca790  188 shell/shell.cpp ?Free@LegacyGameEngine@@UEAAXXZ
+1800ca850  411 shell/shell.cpp ?GameShellEvent@LegacyGameEngine@@UEAAXW4EGameShellEvent@halo_interface@@PEBX@Z
+1800ca9f0    3 shell/shell.cpp ?Reserved_10@LegacyGameEngine@@UEAAPEAXXZ
+1800caa00  931 shell/shell.cpp ?InitializeAsDLL@LegacyGameEngine@@UEAAXPEAUID3D11Device@@PEAUID3D11DeviceContext@@PEAUIDXGISwapChain1@@PEAUIDXGISwapChain@@@Z
+1800cadb0  162 shell/shell.cpp ?SendEngineCommand@LegacyGameEngine@@UEAAXPEBD@Z
+1800cae60    3 shell/shell.cpp ?Reserved_8@LegacyGameEngine@@UEAAXJJ@Z
+1800cae70    3 shell/shell.cpp ?Reserved_7@LegacyGameEngine@@UEAAXXZ
+1800cae80  183 shell/shell.cpp ?PlayGame@LegacyGameEngine@@UEAAPEAXPEAVIGameEngineHost@halo_interface@@PEBUs_game_options@3@@Z
+1800caf40    3 shell/shell.cpp ?PreloadCancel@LegacyGameEngine@@UEAAXXZ
+1800caf50    3 shell/shell.cpp ?PreloadCommonBegin@LegacyGameEngine@@UEAAXPEAUID3D11Device@@@Z
+1800caf60    3 shell/shell.cpp ?PreloadLevelBegin@LegacyGameEngine@@UEAAXW4e_map_id@halo_interface@@E@Z
 1800caf70  779 shell/shell.cpp ?shell_request_team_change_for_player@@YAXJJ@Z
 1800cb280  104 networking/logic/life_cycle/life_cycle_handler_joining.cpp ?current_local_state@c_network_session@@QEBAJXZ
 1800cb2f0  156 networking/logic/life_cycle/life_cycle_handler_joining.cpp ?established@c_network_session@@QEBA_NXZ
@@ -3533,124 +3529,120 @@
 1800cc5e0  376 shell/shell.cpp ?parse_command_line@@YAXPEA_WPEAPEA_WJPEAJ@Z
 1800cc760   33 shell/shell.cpp ?valid_event@c_shell_event_queue@@QEBA_NPEBUs_shell_event@@@Z
 1800cc7a0    - f sscanf_s
-1800cc800   39 shell/shell_halo_interface_data_access.cpp ?shell_halo_interface_create_data_access@@YAPEAVc_halo2_data_access@@XZ
-1800cc800    - f ?shell_create_data_access@@YAPEAVc_halo2_data_access@@XZ
-1800cc830  334 shell/shell_halo_interface_data_access.cpp ?campaign_data_access_read@@YAPEAVc_levels_a_wrapper@@PEAXJ@Z
-1800cc980  575 shell/shell_halo_interface_data_access.cpp ?scenario_data_access_read@@YAPEAVc_levels_b_wrapper@@PEAXJ@Z
-1800ccbc0  217 shell/shell_halo_interface_data_access.cpp ??0c_levels_a_wrapper@@QEAA@XZ
-1800ccca0  476 shell/shell_halo_interface_data_access.cpp ??0c_levels_b_wrapper@@QEAA@XZ
-1800cce80    7 shell/shell_halo_interface_data_access.cpp ?teams_enabled@c_halo2_game_variant@@UEBA_NXZ
-1800cce90   12 shell/shell_halo_interface_data_access.cpp ?values_equal@c_halo2_game_variant@@UEBA_NPEBUs_variant_value@@0@Z
-1800ccea0    3 shell/shell_halo_interface_data_access.cpp ?unknown6@c_halo2_data_access@@UEAA_NXZ
-1800cceb0   19 shell/shell_halo_interface_data_access.cpp ?get_eof_chunk_size@c_blf_data_access@@UEAAJC@Z
-1800cced0   35 shell/shell_halo_interface_data_access.cpp ?get_eof_auth_data_size@c_blf_data_access@@UEAAJC@Z
-1800ccf00    3 shell/shell_halo_interface_data_access.cpp ?unknown8@c_halo2_data_access@@UEAA_NXZ
-1800ccf10  224 shell/shell_halo_interface_data_access.cpp ?get_engine_type@c_halo2_data_access@@UEBAJJ@Z
-1800ccff0   24 shell/shell_halo_interface_data_access.cpp ?map_variant_kind@c_halo2_data_access@@UEAAJC@Z
-1800cd010    3 shell/shell_halo_interface_data_access.cpp ?unknown17@c_halo2_game_variant@@UEBAJXZ
-1800cd020  201 shell/shell_halo_interface_data_access.cpp ?copy_team_settings@c_halo2_game_variant@@UEAA_NPEBV1@@Z
-1800cd0f0  345 shell/shell_halo_interface_data_access.cpp ?read_campaign@c_halo2_data_access@@UEAAPEAVc_levels_a_wrapper@@PEAXJ@Z
-1800cd250   58 shell/shell_halo_interface_data_access.cpp ?create_default_variant@c_halo2_data_access@@UEAAPEAVc_default_variant_wrapper@@PEBUs_game_variant_options_16@@@Z
-1800cd250    - f ?create_map_variant@c_halo2_data_access@@UEAAPEAVc_halo2_map_variant@@AEBUs_halo_guid@@@Z
-1800cd290  212 shell/shell_halo_interface_data_access.cpp ?create_game_variant@c_halo2_data_access@@UEAAPEAVc_halo2_game_variant@@PEBUs_halo_variant_data@@@Z
-1800cd370  302 shell/shell_halo_interface_data_access.cpp ?read_game_variant@c_halo2_data_access@@UEAAPEAVc_halo2_game_variant@@PEBXJ@Z
-1800cd4a0   55 shell/shell_halo_interface_data_access.cpp ?create_empty_map_variant@c_halo2_data_access@@UEAAPEAVc_halo2_map_variant@@PEBX@Z
-1800cd4e0    3 shell/shell_halo_interface_data_access.cpp ?unknown1@c_halo2_data_access@@UEAAPEAXXZ
-1800cd4f0   39 shell/shell_halo_interface_data_access.cpp ?create_blf_data_access@c_halo2_data_access@@UEAAPEAVc_blf_data_access@@XZ
-1800cd520    3 shell/shell_halo_interface_data_access.cpp ?unknown7@c_halo2_data_access@@UEAAPEAXXZ
-1800cd530  589 shell/shell_halo_interface_data_access.cpp ?read_scenario@c_halo2_data_access@@UEAAPEAVc_levels_b_wrapper@@PEAXJ@Z
-1800cd780    3 shell/shell_halo_interface_data_access.cpp ?unknown16@c_halo2_data_access@@UEAAJXZ
-1800cd790    3 shell/shell_halo_interface_data_access.cpp ?unknown15@c_halo2_data_access@@UEAAJXZ
-1800cd7a0   10 shell/shell_halo_interface_data_access.cpp ?destroy@c_levels_a_wrapper@@UEAAXXZ
-1800cd7b0   10 shell/shell_halo_interface_data_access.cpp ?destroy@c_levels_b_wrapper@@UEAAXXZ
-1800cd7c0   10 shell/shell_halo_interface_data_access.cpp ?dispose@c_halo2_game_variant@@UEAAXXZ
-1800cd7d0    3 shell/shell_halo_interface_data_access.cpp ?unknown0@c_halo2_data_access@@UEAAXXZ
-1800cd7e0   10 shell/shell_halo_interface_data_access.cpp ?destroy@c_default_variant_wrapper@@UEAAXXZ
-1800cd7e0    - f ?dispose@c_halo2_map_variant@@UEAAXXZ
-1800cd7f0   10 shell/shell_halo_interface_data_access.cpp ?destroy@c_blf_data_access@@UEAAXXZ
-1800cd800  289 shell/shell_halo_interface_data_access.cpp ?find_chunk_by_type@c_blf_data_access@@UEAAJPEBUs_blf_buffer_view@@PEBUs_blf_chunk_query@@PEAUs_blf_chunk_ref@@PEAE@Z
-1800cd930  398 shell/shell_halo_interface_data_access.cpp ?find_end_of_file@c_blf_data_access@@UEAAJPEBUs_blf_buffer_view@@PEBUs_blf_chunk_query@@PEAUs_blf_chunk_ref@@PEAJPEAE@Z
-1800cdac0    3 shell/shell_halo_interface_data_access.cpp ?v12@c_default_variant_wrapper@@UEAAXXZ
-1800cdad0    3 shell/shell_halo_interface_data_access.cpp ?v14@c_levels_b_wrapper@@UEAAJXZ
-1800cdae0   71 shell/shell_halo_interface_data_access.cpp ?serialize@c_levels_a_wrapper@@UEAA_NPEAPEAEPEAJ@Z
-1800cdb30   74 shell/shell_halo_interface_data_access.cpp ?serialize@c_levels_b_wrapper@@UEAA_NPEAPEAEPEAJ@Z
-1800cdb80    6 shell/shell_halo_interface_data_access.cpp ?get_item_size@c_levels_b_entries_wrapper@@UEAAJXZ
-1800cdb90    6 shell/shell_halo_interface_data_access.cpp ?get_item_size@c_levels_a_entries_wrapper@@UEAAJXZ
-1800cdba0    5 shell/shell_halo_interface_data_access.cpp ?get_header_ptr@c_levels_a_wrapper@@UEAAPEAXXZ
-1800cdbb0   22 shell/shell_halo_interface_data_access.cpp ?get_chunk@c_levels_a_wrapper@@UEAAPEAXK@Z
-1800cdbd0  292 shell/shell_halo_interface_data_access.cpp ?get_game_type@c_halo2_game_variant@@UEBAJXZ
-1800cdd00    8 shell/shell_halo_interface_data_access.cpp ?unknown10@c_halo2_game_variant@@UEBAPEB_WXZ
-1800cdd10    3 shell/shell_halo_interface_data_access.cpp ?v3@c_levels_b_wrapper@@UEAAPEAXXZ
-1800cdd20    3 shell/shell_halo_interface_data_access.cpp ?v3@c_levels_b_flag_item_wrapper@@UEAAPEAXXZ
-1800cdd30    3 shell/shell_halo_interface_data_access.cpp ?v3@c_levels_a_wrapper@@UEAAPEAXXZ
-1800cdd40    8 shell/shell_halo_interface_data_access.cpp ?get_description@c_halo2_game_variant@@UEBAPEB_WXZ
-1800cdd50    8 shell/shell_halo_interface_data_access.cpp ?get_description@c_default_variant_wrapper@@UEAAPEB_WXZ
-1800cdd60    5 shell/shell_halo_interface_data_access.cpp ?get_options@c_default_variant_wrapper@@UEAAPEAXXZ
-1800cdd60    - f ?get_map_id@c_halo2_map_variant@@UEBAAEBUs_halo_guid@@XZ
-1800cdd70   24 shell/shell_halo_interface_data_access.cpp ?get_flags@c_levels_b_flag_item_wrapper@@UEAA?AUs_halo_interface_flag_out@@XZ
-1800cdd90   24 shell/shell_halo_interface_data_access.cpp ?get_flag_item@c_levels_b_wrapper@@UEAAPEAXK@Z
-1800cddb0    6 shell/shell_halo_interface_data_access.cpp ?get_count@c_levels_b_entries_wrapper@@UEAAJXZ
-1800cddc0    6 shell/shell_halo_interface_data_access.cpp ?get_count@c_levels_a_entries_wrapper@@UEAAJXZ
-1800cddd0   19 shell/shell_halo_interface_data_access.cpp ?get_item@c_levels_b_entries_wrapper@@UEAAPEAXK@Z
-1800cddf0   19 shell/shell_halo_interface_data_access.cpp ?get_item@c_levels_a_entries_wrapper@@UEAAPEAXK@Z
-1800cde10  189 shell/shell_halo_interface_data_access.cpp ?get_flags_11@c_levels_b_wrapper@@UEAA?AUs_halo_interface_flags_11@@XZ
-1800cded0    5 shell/shell_halo_interface_data_access.cpp ?get_ptr_18@c_levels_b_wrapper@@UEAAPEAXXZ
-1800cdee0    6 shell/shell_halo_interface_data_access.cpp ?get_flag_item_count@c_levels_b_wrapper@@UEAAJXZ
-1800cdef0    6 shell/shell_halo_interface_data_access.cpp ?get_chunk_count@c_levels_a_wrapper@@UEAAJXZ
-1800cdf00   71 shell/shell_halo_interface_data_access.cpp ?get_maximum_teams@c_halo2_game_variant@@UEBAJJ@Z
-1800cdf50   27 shell/shell_halo_interface_data_access.cpp ?get_byte@c_levels_b_wrapper@@UEAAJJ@Z
-1800cdf70    3 shell/shell_halo_interface_data_access.cpp ?unknown30@c_halo2_game_variant@@UEBAJXZ
-1800cdf80    3 shell/shell_halo_interface_data_access.cpp ?v15@c_levels_b_wrapper@@UEAAJXZ
-1800cdf90    3 shell/shell_halo_interface_data_access.cpp ?v6@c_levels_b_wrapper@@UEAAJXZ
-1800cdfa0   18 shell/shell_halo_interface_data_access.cpp ?get_name@c_halo2_game_variant@@UEBAPEB_WXZ
-1800cdfc0    8 shell/shell_halo_interface_data_access.cpp ?get_name@c_default_variant_wrapper@@UEAAPEB_WXZ
-1800cdfd0    8 shell/shell_halo_interface_data_access.cpp ?get_entries@c_levels_a_wrapper@@UEAAPEAXXZ
-1800cdfe0    8 shell/shell_halo_interface_data_access.cpp ?get_entries@c_levels_b_wrapper@@UEAAPEAXXZ
-1800cdff0    3 shell/shell_halo_interface_data_access.cpp ?v2@c_levels_b_flag_item_wrapper@@UEAAJXZ
-1800ce000    6 shell/shell_halo_interface_data_access.cpp ?get_byte_count@c_levels_b_wrapper@@UEAAJXZ
-1800ce010    3 shell/shell_halo_interface_data_access.cpp ?v6@c_levels_b_flag_item_wrapper@@UEAAJXZ
-1800ce020   42 shell/shell_halo_interface_data_access.cpp ?get_equipment@c_halo2_game_variant@@UEBA_NPEAUs_variant_equipment@@@Z
-1800ce050    5 shell/shell_halo_interface_data_access.cpp ?get_ptr_28@c_levels_b_wrapper@@UEAAPEAXXZ
-1800ce060  648 shell/shell_halo_interface_data_access.cpp ?get_limits@c_halo2_game_variant@@UEBA_NPEAUs_variant_limits@@@Z
-1800ce2f0  151 shell/shell_halo_interface_data_access.cpp ?get_setting_value@c_halo2_game_variant@@UEBA_NPEBUs_variant_setting@@PEAUs_variant_value@@@Z
-1800ce390  210 shell/shell_halo_interface_data_access.cpp ?enumerate_values@c_halo2_game_variant@@UEBAJPEBUs_variant_setting@@PEAUs_variant_value@@@Z
-1800ce470  344 shell/shell_halo_interface_data_access.cpp ?enumerate_settings@c_halo2_game_variant@@UEBAJPEBUs_variant_setting@@PEAU2@@Z
-1800ce5d0    6 shell/shell_halo_interface_data_access.cpp ?unknown26@c_halo2_game_variant@@UEBAJXZ
-1800ce5e0    6 shell/shell_halo_interface_data_access.cpp ?unknown23@c_halo2_game_variant@@UEBAJXZ
-1800ce5f0    7 shell/shell_halo_interface_data_access.cpp ?get_serialized_data@c_halo2_game_variant@@UEAA_NPEAPEAXPEAJ@Z
-1800ce600  112 shell/shell_halo_interface_data_access.cpp ?get_data@c_halo2_game_variant@@UEAA_NPEAPEAXPEAJ@Z
-1800ce670    3 shell/shell_halo_interface_data_access.cpp ?v8@c_default_variant_wrapper@@UEAA_NXZ
-1800ce680   24 shell/shell_halo_interface_data_access.cpp ?get_metadata@c_halo2_game_variant@@UEBA_NPEAUs_variant_metadata@@@Z
-1800ce6a0    3 shell/shell_halo_interface_data_access.cpp ?v5@c_default_variant_wrapper@@UEAA_NXZ
-1800ce6b0    3 shell/shell_halo_interface_data_access.cpp ?v4@c_levels_b_flag_item_wrapper@@UEAAJXZ
-1800ce6c0    3 shell/shell_halo_interface_data_access.cpp ?v5@c_levels_b_flag_item_wrapper@@UEAAJXZ
-1800ce6d0    3 shell/shell_halo_interface_data_access.cpp ?v11@c_default_variant_wrapper@@UEAA_NXZ
-1800ce6e0    3 shell/shell_halo_interface_data_access.cpp ?v10@c_default_variant_wrapper@@UEAA_NXZ
-1800ce6f0    3 shell/shell_halo_interface_data_access.cpp ?unknown12@c_halo2_game_variant@@UEBA_NXZ
-1800ce700    9 shell/shell_halo_interface_data_access.cpp ?is_special_variant@c_halo2_game_variant@@UEBA_NXZ
-1800ce710   64 shell/shell_halo_interface_data_access.cpp ?finalize@c_levels_a_wrapper@@UEAAXXZ
-1800ce750  305 shell/shell_halo_interface_data_access.cpp ?finalize@c_levels_b_wrapper@@UEAAXXZ
-1800ce890  289 shell/shell_halo_interface_data_access.cpp ?find_chunk@c_blf_data_access@@UEAAJPEBUs_blf_buffer_view@@PEBUs_blf_chunk_query@@PEAUs_blf_chunk_ref@@PEAE@Z
-1800ce9c0   27 shell/shell_halo_interface_data_access.cpp ?set_description@c_halo2_game_variant@@UEAAXPEB_W@Z
-1800ce9e0    3 shell/shell_halo_interface_data_access.cpp ?v4@c_default_variant_wrapper@@UEAAXXZ
-1800ce9f0  866 shell/shell_halo_interface_data_access.cpp ?write_end_of_file@c_blf_data_access@@UEAAJPEAEJJJCPEBEJ@Z
-1800ced60   10 shell/shell_halo_interface_data_access.cpp ?set_flags@c_levels_b_flag_item_wrapper@@UEAAXUs_halo_interface_flag_out@@@Z
-1800ced70  259 shell/shell_halo_interface_data_access.cpp ?set_flags_11@c_levels_b_wrapper@@UEAAXUs_halo_interface_flags_11@@@Z
-1800cee80   26 shell/shell_halo_interface_data_access.cpp ?set_byte@c_levels_b_wrapper@@UEAA_NJC@Z
-1800ceea0   78 shell/shell_halo_interface_data_access.cpp ?set_name@c_halo2_game_variant@@UEAAXPEB_W@Z
-1800ceef0    3 shell/shell_halo_interface_data_access.cpp ?v2@c_default_variant_wrapper@@UEAAXXZ
-1800cef00    3 shell/shell_halo_interface_data_access.cpp ?v7@c_levels_b_flag_item_wrapper@@UEAA_NXZ
-1800cef10   34 shell/shell_halo_interface_data_access.cpp ?set_setting_value@c_halo2_game_variant@@UEAA_NPEBUs_variant_setting@@PEBUs_variant_value@@@Z
-1800cef40   27 shell/shell_halo_interface_data_access.cpp ?set_teams_enabled@c_halo2_game_variant@@UEAA_N_N@Z
-1800cef60    3 shell/shell_halo_interface_data_access.cpp ?unknown24@c_halo2_game_variant@@UEBA_NXZ
-1800cef70   24 shell/shell_halo_interface_data_access.cpp ?set_metadata@c_halo2_game_variant@@UEAA_NPEBUs_variant_metadata@@@Z
-1800cef90    3 shell/shell_halo_interface_data_access.cpp ?v6@c_default_variant_wrapper@@UEAA_NXZ
-1800cefa0    3 shell/shell_halo_interface_data_access.cpp ?unknown12@c_halo2_data_access@@UEAA_NXZ
-1800cefb0   23 shell/shell_halo_interface_data_access.cpp ?blf_buffer_view_is_valid@@YA_NPEBUs_blf_buffer_view@@@Z
-1800cefd0  125 shell/shell_halo_interface_data_access.cpp ?verify_end_of_file@c_blf_data_access@@UEAAJPEBUs_blf_buffer_view@@JC@Z
-1800cf050  138 shell/shell_halo_interface_data_access.cpp ?read_start_of_file@c_blf_data_access@@UEAAJPEBUs_blf_buffer_view@@PEAK@Z
-1800cf0e0  138 shell/shell_halo_interface_data_access.cpp ?copy_to_buffer@c_halo2_game_variant@@UEBAXPEAUs_halo_variant_buffer@@@Z
-1800cf170    3 shell/shell_halo_interface_data_access.cpp ?v7@c_default_variant_wrapper@@UEAAXXZ
+1800cc800   39 shell/shell_halo_interface_data_access.cpp ?shell_create_data_access@@YAPEAVIDataAccess@halo_interface@@XZ
+1800cc830  334 shell/shell_halo_interface_data_access.cpp ?campaign_data_access_read@@YAPEAVDataAccessBlfCampaign@@PEBEK@Z
+1800cc980  575 shell/shell_halo_interface_data_access.cpp ?scenario_data_access_read@@YAPEAVDataAccessBlfScenario@@PEBEK@Z
+1800ccbc0  217 shell/shell_halo_interface_data_access.cpp ??0DataAccessBlfCampaign@@QEAA@XZ
+1800ccca0  476 shell/shell_halo_interface_data_access.cpp ??0DataAccessBlfScenario@@QEAA@XZ
+1800cce80    7 shell/shell_halo_interface_data_access.cpp ?AreTeamsEnabled@DataAccessGameVariant@@UEAA_NXZ
+1800cce90   12 shell/shell_halo_interface_data_access.cpp ?AreValuesEqual@DataAccessGameVariant@@UEAA_NPEAUGameOptionsValue@halo_interface@@0@Z
+1800ccea0    3 shell/shell_halo_interface_data_access.cpp ?AreVariantsCompatible@DataAccessLayer@@UEAA_NPEBVIGameVariant@halo_interface@@PEBVIMapVariant@3@PEBVIGameEngineHost@3@@Z
+1800cceb0   19 shell/shell_halo_interface_data_access.cpp ?CalculateChunkSizeForAuthenticationType@DataAccessNetworkBlf@@UEAAHW4EBlfFileAuthenticationType@halo_interface@@@Z
+1800cced0   35 shell/shell_halo_interface_data_access.cpp ?CalculateEndOfFileChunkAuthenticationPayloadOffset@DataAccessNetworkBlf@@UEAAHW4EBlfFileAuthenticationType@halo_interface@@@Z
+1800ccf00    3 shell/shell_halo_interface_data_access.cpp ?Reserved_8@DataAccessLayer@@UEAA_NXZ
+1800ccf10  224 shell/shell_halo_interface_data_access.cpp ?ConvertGameCategoryToEngineTypeIndex@DataAccessLayer@@UEAAJW4EGameCategoryIndex@halo_interface@@@Z
+1800ccff0   24 shell/shell_halo_interface_data_access.cpp ?ConvertHostLanguageToEngineLanguageIndex@DataAccessLayer@@UEAAJW4EExternalHostLanguage@halo_interface@@@Z
+1800cd010    3 shell/shell_halo_interface_data_access.cpp ?ConvertToForgeVariant@DataAccessGameVariant@@UEAAPEAVIGameVariant@halo_interface@@XZ
+1800cd020  201 shell/shell_halo_interface_data_access.cpp ?CopyTeamOptionsFrom@DataAccessGameVariant@@UEAA_NPEBVIGameVariant@halo_interface@@@Z
+1800cd0f0  345 shell/shell_halo_interface_data_access.cpp ?CreateCampaignBlfFromBuffer@DataAccessLayer@@UEAAPEAVIHaloLevelsCampaignDataAccess@i343@@PEBEK@Z
+1800cd250   58 shell/shell_halo_interface_data_access.cpp ?CreateDefaultMapVariant@DataAccessLayer@@UEAAPEAVIMapVariant@halo_interface@@PEBUHaloMapId@i343@@@Z
+1800cd290  212 shell/shell_halo_interface_data_access.cpp ?CreateGameVariant@DataAccessLayer@@UEAAPEAVIGameVariant@halo_interface@@PEBX@Z
+1800cd370  302 shell/shell_halo_interface_data_access.cpp ?CreateGameVariantFromBuffer@DataAccessLayer@@UEAAPEAVIGameVariant@halo_interface@@PEBEJ@Z
+1800cd4a0   55 shell/shell_halo_interface_data_access.cpp ?CreateMapVariant@DataAccessLayer@@UEAAPEAVIMapVariant@halo_interface@@PEBX@Z
+1800cd4e0    3 shell/shell_halo_interface_data_access.cpp ?CreateMapVariantFromBuffer@DataAccessLayer@@UEAAPEAVIMapVariant@halo_interface@@PEBEJ@Z
+1800cd4f0   39 shell/shell_halo_interface_data_access.cpp ?CreateNetworkBlfInterface@DataAccessLayer@@UEAAPEAVINetworkBlfInterface@halo_interface@@XZ
+1800cd520    3 shell/shell_halo_interface_data_access.cpp ?CreateSaveFilmMetadataFromBuffer@DataAccessLayer@@UEAAPEAVISaveFilmMetadata@halo_interface@@PEBEJ@Z
+1800cd530  589 shell/shell_halo_interface_data_access.cpp ?CreateScenarioBlfFromBuffer@DataAccessLayer@@UEAAPEAVIHaloLevelsScenarioDataAccess@i343@@PEBEK@Z
+1800cd780    3 shell/shell_halo_interface_data_access.cpp ?DebugInitializeEngineShell@DataAccessLayer@@UEAA?AW4EGameEngineDebugInitializeShellResult@halo_interface@@XZ
+1800cd790    3 shell/shell_halo_interface_data_access.cpp ?DebugInitializeEngineShellCore@DataAccessLayer@@UEAA?AW4EGameEngineDebugInitializeShellResult@halo_interface@@XZ
+1800cd7a0   10 shell/shell_halo_interface_data_access.cpp ?Destroy@DataAccessBlfCampaign@@UEAAXXZ
+1800cd7b0   10 shell/shell_halo_interface_data_access.cpp ?Destroy@DataAccessBlfScenario@@UEAAXXZ
+1800cd7c0   10 shell/shell_halo_interface_data_access.cpp ?Destroy@DataAccessGameVariant@@UEAAXXZ
+1800cd7d0    3 shell/shell_halo_interface_data_access.cpp ?Destroy@DataAccessLayer@@UEAAXXZ
+1800cd7e0   10 shell/shell_halo_interface_data_access.cpp ?Destroy@DataAccessMapVariant@@UEAAXXZ
+1800cd7f0   10 shell/shell_halo_interface_data_access.cpp ?Destroy@DataAccessNetworkBlf@@UEAAXXZ
+1800cd800  289 shell/shell_halo_interface_data_access.cpp ?FindChunk@DataAccessNetworkBlf@@UEAA?AW4EBlfOperationResult@halo_interface@@PEAUs_blf_buffer@3@PEAUs_blf_known_chunk@3@PEAUs_blf_found_chunk@3@PEA_N@Z
+1800cd930  398 shell/shell_halo_interface_data_access.cpp ?FindChunkAndEndOfFile@DataAccessNetworkBlf@@UEAA?AW4EBlfOperationResult@halo_interface@@PEAUs_blf_buffer@3@PEBUs_blf_known_chunk@3@PEAUs_blf_found_chunk@3@PEAHPEAW4EBlfFileAuthenticationType@3@@Z
+1800cdac0    3 shell/shell_halo_interface_data_access.cpp ?ForceSetIsBuiltFromScenario@DataAccessMapVariant@@UEAAXXZ
+1800cdad0    3 shell/shell_halo_interface_data_access.cpp ?GetAuthorName@DataAccessBlfScenario@@UEAAPEAY0BA@DXZ
+1800cdae0   71 shell/shell_halo_interface_data_access.cpp ?GetDataForPersist@DataAccessBlfCampaign@@UEAA_NPEAPEAEPEAK@Z
+1800cdb30   74 shell/shell_halo_interface_data_access.cpp ?GetDataForPersist@DataAccessBlfScenario@@UEAA_NPEAPEAEPEAK@Z
+1800cdb80    6 shell/shell_halo_interface_data_access.cpp ?GetBufferLength@?$HaloLevelsLocStringBufferDefaultWrapper@$08$0CA@@i343@@UEAAKXZ
+1800cdb90    6 shell/shell_halo_interface_data_access.cpp ?GetBufferLength@?$HaloLevelsLocStringBufferDefaultWrapper@$08$0EA@@i343@@UEAAKXZ
+1800cdba0    5 shell/shell_halo_interface_data_access.cpp ?GetCampaignId@DataAccessBlfCampaign@@UEAAPEAUHaloCampaignId@i343@@XZ
+1800cdbb0   22 shell/shell_halo_interface_data_access.cpp ?GetCampaignMapId@DataAccessBlfCampaign@@UEAAPEAUHaloMapId@i343@@K@Z
+1800cdbd0  292 shell/shell_halo_interface_data_access.cpp ?GetCategoryIndex@DataAccessGameVariant@@UEAA?AW4EGameCategoryIndex@halo_interface@@XZ
+1800cdd00    8 shell/shell_halo_interface_data_access.cpp ?GetCategoryName@DataAccessGameVariant@@UEAAPEB_WXZ
+1800cdd10    3 shell/shell_halo_interface_data_access.cpp ?GetDescStringDataAccessWritable@DataAccessBlfScenario@@UEAAPEAVIHaloLevelsLocStringBuffer@i343@@XZ
+1800cdd20    3 shell/shell_halo_interface_data_access.cpp ?GetDescStringDataAccessWritable@DataAccessScenarioInsertionPoint@@UEAAPEAVIHaloLevelsLocStringBuffer@i343@@XZ
+1800cdd30    3 shell/shell_halo_interface_data_access.cpp ?Reserved_3@DataAccessBlfCampaign@@UEAAPEAXXZ
+1800cdd40    8 shell/shell_halo_interface_data_access.cpp ?GetDescription@DataAccessGameVariant@@UEAAPEB_WXZ
+1800cdd50    8 shell/shell_halo_interface_data_access.cpp ?GetDescription@DataAccessMapVariant@@UEAAPEB_WXZ
+1800cdd60    5 shell/shell_halo_interface_data_access.cpp ?GetHaloMapId@DataAccessMapVariant@@UEAAPEBUHaloMapId@i343@@XZ
+1800cdd70   24 shell/shell_halo_interface_data_access.cpp ?GetInsertionFlags@DataAccessScenarioInsertionPoint@@UEAA?AU?$FlagsZeroInit@W4EFlag@IHaloLevelsScenarioInsertionPointDataAccess@i343@@E$02@i343@@XZ
+1800cdd90   24 shell/shell_halo_interface_data_access.cpp ?GetInsertionPoint@DataAccessBlfScenario@@UEAAPEAVIHaloLevelsScenarioInsertionPointDataAccess@i343@@K@Z
+1800cddb0    6 shell/shell_halo_interface_data_access.cpp ?GetLanguageCount@?$HaloLevelsLocStringBufferDefaultWrapper@$08$0CA@@i343@@UEAAKXZ
+1800cddc0    6 shell/shell_halo_interface_data_access.cpp ?GetLanguageCount@?$HaloLevelsLocStringBufferDefaultWrapper@$08$0EA@@i343@@UEAAKXZ
+1800cddd0   19 shell/shell_halo_interface_data_access.cpp ?GetLanguagePointerWritable@?$HaloLevelsLocStringBufferDefaultWrapper@$08$0CA@@i343@@UEAAPEA_WK@Z
+1800cddf0   19 shell/shell_halo_interface_data_access.cpp ?GetLanguagePointerWritable@?$HaloLevelsLocStringBufferDefaultWrapper@$08$0EA@@i343@@UEAAPEA_WK@Z
+1800cde10  189 shell/shell_halo_interface_data_access.cpp ?GetLevelFlags@DataAccessBlfScenario@@UEAA?AU?$FlagsZeroInit@W4EFlag@IHaloLevelsScenarioDataAccess@i343@@K$0L@@i343@@XZ
+1800cded0    5 shell/shell_halo_interface_data_access.cpp ?GetMapId@DataAccessBlfScenario@@UEAAPEAUHaloMapId@i343@@XZ
+1800cdee0    6 shell/shell_halo_interface_data_access.cpp ?GetInsertionPointCount@DataAccessBlfScenario@@UEAAKXZ
+1800cdef0    6 shell/shell_halo_interface_data_access.cpp ?GetMaximumEntryCount@DataAccessBlfCampaign@@UEAAKXZ
+1800cdf00   71 shell/shell_halo_interface_data_access.cpp ?GetMaximumTeamCount@DataAccessGameVariant@@UEAAJW4e_map_id@halo_interface@@@Z
+1800cdf50   27 shell/shell_halo_interface_data_access.cpp ?GetMaximumTeamsByEngineTypeIndex@DataAccessBlfScenario@@UEAAJJ@Z
+1800cdf70    3 shell/shell_halo_interface_data_access.cpp ?GetMultiplayerObjectTypeMaskBuffer@DataAccessGameVariant@@UEAAPEBKXZ
+1800cdf80    3 shell/shell_halo_interface_data_access.cpp ?GetMultiplayerObjectTypeMaskDwordBuffer@DataAccessBlfScenario@@UEAAPEAY0EA@KXZ
+1800cdf90    3 shell/shell_halo_interface_data_access.cpp ?GetMultiplayerObjectTypeMaximumCount@DataAccessBlfScenario@@UEAAKXZ
+1800cdfa0   18 shell/shell_halo_interface_data_access.cpp ?GetName@DataAccessGameVariant@@UEAAPEB_WXZ
+1800cdfc0    8 shell/shell_halo_interface_data_access.cpp ?GetName@DataAccessMapVariant@@UEAAPEB_WXZ
+1800cdfd0    8 shell/shell_halo_interface_data_access.cpp ?GetNameStringDataAccessWritable@DataAccessBlfCampaign@@UEAAPEAVIHaloLevelsLocStringBuffer@i343@@XZ
+1800cdfe0    8 shell/shell_halo_interface_data_access.cpp ?GetNameStringDataAccessWritable@DataAccessBlfScenario@@UEAAPEAVIHaloLevelsLocStringBuffer@i343@@XZ
+1800cdff0    3 shell/shell_halo_interface_data_access.cpp ?GetNameStringDataAccessWritable@DataAccessScenarioInsertionPoint@@UEAAPEAVIHaloLevelsLocStringBuffer@i343@@XZ
+1800ce000    6 shell/shell_halo_interface_data_access.cpp ?GetNumberOfGameEngineTypes@DataAccessBlfScenario@@UEAAKXZ
+1800ce010    3 shell/shell_halo_interface_data_access.cpp ?GetOdstReturnFromMapId@DataAccessScenarioInsertionPoint@@UEAAPEBUHaloMapId@i343@@XZ
+1800ce020   42 shell/shell_halo_interface_data_access.cpp ?GetPlayerCharactersStartingEquipment@DataAccessGameVariant@@UEAA_NPEAUs_player_characters_starting_equipment@halo_interface@@@Z
+1800ce050    5 shell/shell_halo_interface_data_access.cpp ?GetScenarioTagName@DataAccessBlfScenario@@UEAAPEAY0BAA@DXZ
+1800ce060  648 shell/shell_halo_interface_data_access.cpp ?GetScoringInfo@DataAccessGameVariant@@UEAA_NPEAUs_game_variant_scoring_info@halo_interface@@@Z
+1800ce2f0  151 shell/shell_halo_interface_data_access.cpp ?GetSettingCurrentValue@DataAccessGameVariant@@UEAA_NPEBUGameOptionsSetting@halo_interface@@PEAUGameOptionsValue@3@@Z
+1800ce390  210 shell/shell_halo_interface_data_access.cpp ?GetSettingPossibleValues@DataAccessGameVariant@@UEAAJPEBUGameOptionsSetting@halo_interface@@PEAUGameOptionsValue@3@@Z
+1800ce470  344 shell/shell_halo_interface_data_access.cpp ?GetSettings@DataAccessGameVariant@@UEAAJPEBUGameOptionsSetting@halo_interface@@PEAU23@@Z
+1800ce5d0    6 shell/shell_halo_interface_data_access.cpp ?GetSpartanOpsMissionId@DataAccessGameVariant@@UEAAHXZ
+1800ce5e0    6 shell/shell_halo_interface_data_access.cpp ?GetUserCreatedState@DataAccessGameVariant@@UEAA?AW4EVariantUserCreatedState@halo_interface@@XZ
+1800ce5f0    7 shell/shell_halo_interface_data_access.cpp ?GetVariantDataForNetwork@DataAccessGameVariant@@UEAA_NPEAPEAEPEAK@Z
+1800ce600  112 shell/shell_halo_interface_data_access.cpp ?GetVariantDataForPersist@DataAccessGameVariant@@UEAA_NPEAPEAEPEAK@Z
+1800ce670    3 shell/shell_halo_interface_data_access.cpp ?GetVariantDataForPersist@DataAccessMapVariant@@UEAA_NPEAPEAEPEAK@Z
+1800ce680   24 shell/shell_halo_interface_data_access.cpp ?GetVariantHistory@DataAccessGameVariant@@UEAA_NPEAUVariantHistory@halo_interface@@@Z
+1800ce6a0    3 shell/shell_halo_interface_data_access.cpp ?GetVariantHistory@DataAccessMapVariant@@UEAA_NPEAUVariantHistory@halo_interface@@@Z
+1800ce6b0    3 shell/shell_halo_interface_data_access.cpp ?GetZoneSetIndex@DataAccessScenarioInsertionPoint@@UEAAPEAGXZ
+1800ce6c0    3 shell/shell_halo_interface_data_access.cpp ?GetZoneSetString@DataAccessScenarioInsertionPoint@@UEAAPEAY0IA@DXZ
+1800ce6d0    3 shell/shell_halo_interface_data_access.cpp ?IsBuiltFromScenario@DataAccessMapVariant@@UEAA_NXZ
+1800ce6e0    3 shell/shell_halo_interface_data_access.cpp ?IsDefaultMapVariant@DataAccessMapVariant@@UEAA_NXZ
+1800ce6f0    3 shell/shell_halo_interface_data_access.cpp ?IsForgeVariant@DataAccessGameVariant@@UEAA_NXZ
+1800ce700    9 shell/shell_halo_interface_data_access.cpp ?IsCgbPreGameVariant@DataAccessGameVariant@@UEAA_NXZ
+1800ce710   64 shell/shell_halo_interface_data_access.cpp ?PrepareForPersist@DataAccessBlfCampaign@@UEAAXXZ
+1800ce750  305 shell/shell_halo_interface_data_access.cpp ?PrepareForPersist@DataAccessBlfScenario@@UEAAXXZ
+1800ce890  289 shell/shell_halo_interface_data_access.cpp ?ReadForKnownChunk@DataAccessNetworkBlf@@UEAA?AW4EBlfOperationResult@halo_interface@@PEAUs_blf_buffer@3@PEAUs_blf_known_chunk@3@PEAUs_blf_found_chunk@3@PEA_N@Z
+1800ce9c0   27 shell/shell_halo_interface_data_access.cpp ?SetDescription@DataAccessGameVariant@@UEAAXPEB_W@Z
+1800ce9e0    3 shell/shell_halo_interface_data_access.cpp ?SetDescription@DataAccessMapVariant@@UEAAXPEB_W@Z
+1800ce9f0  866 shell/shell_halo_interface_data_access.cpp ?SetEndOfFileChunkPayload@DataAccessNetworkBlf@@UEAA?AW4EBlfOperationResult@halo_interface@@PEAXH_NHW4EBlfFileAuthenticationType@3@PEBXH@Z
+1800ced60   10 shell/shell_halo_interface_data_access.cpp ?SetInsertionFlags@DataAccessScenarioInsertionPoint@@UEAAXU?$FlagsZeroInit@W4EFlag@IHaloLevelsScenarioInsertionPointDataAccess@i343@@E$02@i343@@@Z
+1800ced70  259 shell/shell_halo_interface_data_access.cpp ?SetLevelFlags@DataAccessBlfScenario@@UEAAXU?$FlagsZeroInit@W4EFlag@IHaloLevelsScenarioDataAccess@i343@@K$0L@@i343@@@Z
+1800cee80   26 shell/shell_halo_interface_data_access.cpp ?SetMaximumTeamsByEngineTypeIndex@DataAccessBlfScenario@@UEAA_NJJ@Z
+1800ceea0   78 shell/shell_halo_interface_data_access.cpp ?SetName@DataAccessGameVariant@@UEAAXPEB_W@Z
+1800ceef0    3 shell/shell_halo_interface_data_access.cpp ?SetName@DataAccessMapVariant@@UEAAXPEB_W@Z
+1800cef00    3 shell/shell_halo_interface_data_access.cpp ?SetOdstReturnFromMapId@DataAccessScenarioInsertionPoint@@UEAA_NPEBUHaloMapId@i343@@@Z
+1800cef10   34 shell/shell_halo_interface_data_access.cpp ?SetSettingCurrentValue@DataAccessGameVariant@@UEAA_NPEBUGameOptionsSetting@halo_interface@@PEBUGameOptionsValue@3@@Z
+1800cef40   27 shell/shell_halo_interface_data_access.cpp ?SetTeamsEnabled@DataAccessGameVariant@@UEAA_N_N@Z
+1800cef60    3 shell/shell_halo_interface_data_access.cpp ?SetUserCreatedState@DataAccessGameVariant@@UEAA_NW4EVariantUserCreatedState@halo_interface@@@Z
+1800cef70   24 shell/shell_halo_interface_data_access.cpp ?SetVariantHistory@DataAccessGameVariant@@UEAA_NPEBUVariantHistory@halo_interface@@@Z
+1800cef90    3 shell/shell_halo_interface_data_access.cpp ?SetVariantHistory@DataAccessMapVariant@@UEAA_NPEBUVariantHistory@halo_interface@@@Z
+1800cefa0    3 shell/shell_halo_interface_data_access.cpp ?SupportsMegaloScript@DataAccessLayer@@UEAA_NXZ
+1800cefb0   23 shell/shell_halo_interface_data_access.cpp ?blf_buffer_is_valid@@YA_NPEBUs_blf_buffer@halo_interface@@@Z
+1800cefd0  125 shell/shell_halo_interface_data_access.cpp ?VerifyEndOfFile@DataAccessNetworkBlf@@UEAA?AW4EBlfOperationResult@halo_interface@@PEBUs_blf_buffer@3@HW4EBlfFileAuthenticationType@3@@Z
+1800cf050  138 shell/shell_halo_interface_data_access.cpp ?VerifyStartOfFile@DataAccessNetworkBlf@@UEAA?AW4EBlfOperationResult@halo_interface@@PEAUs_blf_buffer@3@PEAH@Z
+1800cf0e0  138 shell/shell_halo_interface_data_access.cpp ?WriteToGameOptions@DataAccessGameVariant@@UEAAXPEAUs_game_options@halo_interface@@@Z
+1800cf170    3 shell/shell_halo_interface_data_access.cpp ?WriteToGameOptions@DataAccessMapVariant@@UEAAXPEAUs_game_options@halo_interface@@@Z
 1800cf180  184 shell/shell_halo_interface_data_access.cpp ?get_range@c_wrapped_byte_array@@QEAAPEAE_K0@Z
 1800cf240    3 shell/shell_pc.cpp ?shell_platform_initialize@@YA_NXZ
 1800cf250    3 shell/shell_pc.cpp ?shell_platform_verify@@YAXXZ
@@ -3673,19 +3665,18 @@
 180100bf0    - f ?movie_stop_notify_180100bf0@@YAXXZ
 1801124c0    - f ?shell_notify_map_initialized@@YAXXZ
 18011fa30    - f fprintf
-180121840    - f ?to_string@s_halo_guid@@QEBA?AUs_std_string@@XZ
-180121840    - f ?to_string@s_mcc_guid_str@@QEBA?AUs_std_string@@XZ
+180121840    - f ?to_string@HaloMapId@i343@@QEBA?AUs_std_string@@XZ
 180121910    - f ??0s_mcc_game_variant_sub@@QEAA@XZ
 180121910    - f ??0s_main_game_launch_data@@QEAA@XZ
 180121930    - f ??0s_mcc_fileshare_metadata@@QEAA@XZ
-180121950    - f ??0s_shell_launch_parameters@@QEAA@XZ
+180121950    - f ??0s_game_options@halo_interface@@QEAA@XZ
 180121ba0    - f ?mcc_get_game_engine_name@@YAPEB_WJJ@Z
-180121dc0    - f ??0s_shell_audio_settings@@QEAA@XZ
-180121e00    - f ?reset@s_shell_video_ranges@@QEAAXXZ
-180121f20    - f ?reset@s_shell_video_settings@@QEAAXXZ
-1801222a0    - f ?set_primary@s_variant_equipment@@QEAAXJ@Z
-1801222e0    - f ?set_score_limit@s_variant_limits@@QEAAXJ@Z
-180122300    - f ?set_time_to_win@s_variant_limits@@QEAAXJ@Z
+180121dc0    - f ??0s_game_audio_settings@@QEAA@XZ
+180121e00    - f ?reset@s_render_settings@@QEAAXXZ
+180121f20    - f ?reset@s_game_video_settings@@QEAAXXZ
+1801222a0    - f ?set_primary_weapon@s_player_characters_starting_equipment@halo_interface@@QEAAXJ@Z
+1801222e0    - f ?set_score_to_win@s_game_variant_scoring_info@halo_interface@@QEAAXJ@Z
+180122300    - f ?set_time_to_win@s_game_variant_scoring_info@halo_interface@@QEAAXJ@Z
 180123730    - f sprintf_s
 180149c90    - f ??2@YAPEAX_K@Z
 180149ce0    - f ??3@YAXPEAX_K@Z
@@ -6128,13 +6119,13 @@
 180c7b7a0    7 main/game_preferences.cpp ?global_preferences_get_eviction_count@@YAJXZ
 180c7b7b0  110 main/game_preferences.cpp ?global_preferences_get_last_campaign_difficulty@@YAXPEAJ@Z
 180c7b820  110 main/game_preferences.cpp ?global_preferences_get_last_campaign_difficulty_coop@@YAXPEAJ@Z
-180c7b890   14 main/game_preferences.cpp ?global_preferences_get_last_campaign_level@@YA?AUs_halo_guid@@XZ
+180c7b890   14 main/game_preferences.cpp ?global_preferences_get_last_campaign_level@@YA?AUHaloMapId@i343@@XZ
 180c7b8a0    7 main/game_preferences.cpp ?global_preferences_get_last_font_language@@YA?AW4e_language@@XZ
 180c7b8b0  116 main/game_preferences.cpp ?global_preferences_get_last_fonts_modification_date@@YAXPEAUs_file_last_modification_date@@@Z
 180c7b930    7 main/game_preferences.cpp ?global_preferences_get_last_language@@YA?AW4e_language@@XZ
 180c7b940    7 main/game_preferences.cpp ?global_preferences_get_last_main_menu_item@@YA?AW4e_main_menu_item@@XZ
 180c7b950    8 main/game_preferences.cpp ?global_preferences_get_last_used_custom_game_map_id@@YAPEBUs_map_id@@XZ
-180c7b960   14 main/game_preferences.cpp ?global_preferences_get_last_used_custom_game_map@@YA?AUs_campaign_level_id@@XZ
+180c7b960   14 main/game_preferences.cpp ?global_preferences_get_last_used_custom_game_map@@YA?AUHaloMapId@i343@@XZ
 180c7b970  295 main/game_preferences.cpp ?global_preferences_get_last_used_custom_game_variant@@YAJPEAUs_game_variant@@PEAUs_mcc_game_variant@@@Z
 180c7baa0  138 main/game_preferences.cpp ?global_preferences_get_last_used_player_profile@@YAXW4e_controller_index@@PEAJ@Z
 180c7bb30 1223 main/game_preferences.cpp ?global_preferences_init@@YAXXZ
@@ -6146,13 +6137,13 @@
 180c7c100   14 main/game_preferences.cpp ?global_preferences_set_eviction_count@@YAXJ@Z
 180c7c110  120 main/game_preferences.cpp ?global_preferences_set_last_campaign_difficulty@@YAXJ@Z
 180c7c190  120 main/game_preferences.cpp ?global_preferences_set_last_campaign_difficulty_coop@@YAXJ@Z
-180c7c210   18 main/game_preferences.cpp ?global_preferences_set_last_campaign_level@@YAXAEBUs_halo_guid@@@Z
+180c7c210   18 main/game_preferences.cpp ?global_preferences_set_last_campaign_level@@YAXAEBUHaloMapId@i343@@@Z
 180c7c230  110 main/game_preferences.cpp ?global_preferences_set_last_font_language@@YAXW4e_language@@@Z
 180c7c2a0  101 main/game_preferences.cpp ?global_preferences_set_last_fonts_modification_date@@YAXPEBUs_file_last_modification_date@@@Z
 180c7c310  107 main/game_preferences.cpp ?global_preferences_set_last_language@@YAXW4e_language@@@Z
 180c7c380   14 main/game_preferences.cpp ?global_preferences_set_last_main_menu_item@@YAXW4e_main_menu_item@@@Z
 180c7c390  148 main/game_preferences.cpp ?global_preferences_set_last_used_custom_game_map_id@@YAXPEBUs_map_id@@@Z
-180c7c430   18 main/game_preferences.cpp ?global_preferences_set_last_used_custom_game_map@@YAXAEBUs_campaign_level_id@@@Z
+180c7c430   18 main/game_preferences.cpp ?global_preferences_set_last_used_custom_game_map@@YAXAEBUHaloMapId@i343@@@Z
 180c7c450  321 main/game_preferences.cpp ?global_preferences_set_last_used_custom_game_variant@@YAXPEBUs_game_variant@@PEBUs_mcc_game_variant@@@Z
 180c7c5a0  189 main/game_preferences.cpp ?global_preferences_set_last_used_player_profile@@YAXW4e_controller_index@@QEB_W@Z
 180c7c660  444 main/game_preferences.cpp ?global_preferences_update@@YAXXZ
@@ -6369,10 +6360,10 @@
 180c86d90    - f fscanf_s
 180c86de0    - f fwscanf
 180c86e30    4 game/game_results.cpp ??0s_game_results_player_data@@QEAA@XZ
-180c86e40   55 game/game_results.cpp ??0s_postgame_player@@QEAA@XZ
-180c86e80  185 game/game_results.cpp ??0s_postgame_player_appearance@@QEAA@XZ
+180c86e40   55 game/game_results.cpp ??0s_game_results_player_data@halo_interface@@QEAA@XZ
+180c86e80  185 game/game_results.cpp ??0s_shell_player_appearance@@QEAA@XZ
 180c86f40  160 game/game_results.cpp ?postgame_statistic_from_game_results_statistic@@YAJJ@Z
-180c86fe0 4416 game/game_results.cpp ?postgame_results_populate@@YAXPEAUs_postgame_game_results@@PEBVc_game_results@@@Z
+180c86fe0 4416 game/game_results.cpp ?postgame_results_populate@@YAXPEAUs_game_results@halo_interface@@PEBVc_game_results@@@Z
 180c88120  187 game/game_results.cpp ?add_machine@c_game_results@@QEAAJPEBUs_machine_identifier@@@Z
 180c881e0 1050 game/game_results.cpp ?fixup_player_machine_references@c_game_results@@QEAAXXZ
 180c88600  115 game/game_results.cpp ?game_results_record_distance_driven@@YAXJM@Z
@@ -6391,7 +6382,7 @@
 180c89120 7492 game/game_results.cpp ?game_results_apply_incremental_update@@YAXPEAUs_game_results_incremental@@PEBUs_game_results_incremental_update@@@Z
 180c8ae70  296 game/game_results.cpp ?game_results_calculate_incremental_statistics_update@@YA_NPEBUs_integer_statistic@@0JPEAUs_integer_statistic_update@@J@Z
 180c8afa0 3074 game/game_results.cpp ?game_results_calculate_incremental_update@@YAXPEBUs_game_results_incremental@@0PEAUs_game_results_incremental_update@@@Z
-180c8bbb0  615 game/game_results.cpp ?postgame_results_finalize_slayer_medal@@YAXPEAUs_postgame_game_results@@@Z
+180c8bbb0  615 game/game_results.cpp ?postgame_results_finalize_slayer_medal@@YAXPEAUs_game_results@halo_interface@@@Z
 180c8be20  188 game/game_results.cpp ?game_results_clear@@YAXXZ
 180c8bee0  462 game/game_results.cpp ?game_results_damage_statistic_increment@@YAXJW4e_game_results_damage_statistic@@W4e_game_results_tracked_damage_type@@J@Z
 180c8c0b0  167 game/game_results.cpp ?game_results_dispose@@YAXXZ
@@ -7183,20 +7174,21 @@
 180ccb8d0    - f ?levels_add_campaign@@YAXPEAUs_campaign_file@@PEBD_N@Z
 180ccbb40 1434 main/levels.cpp ?add_level@@YAPEAUs_level_datum@@PEBUs_blf_chunk_scenario@@PEBD_N@Z
 180ccbb40    - f ?levels_add_mapinfo@@YAXPEAUs_mapinfo_file@@PEBD_N@Z
-180ccc0e0   13 main/levels.cpp ??0s_campaign_level_id@@QEAA@XZ
+180ccc0e0   13 main/levels.cpp ??0HaloMapId@i343@@QEAA@XZ
+180ccc0e0    - f ??0HaloMapId@i343@@QEAA@W4e_map_id@halo_interface@@@Z
+180ccc0e0    - f ??0HaloMapId@i343@@QEAA@W4e_campaign_id@@@Z
 180ccc0e0    - f ??0s_halo_guid@@QEAA@XZ
 180ccc0f0   10 main/levels.cpp ??1c_critical_section_scope@@QEAA@XZ
-180ccc100  118 main/levels.cpp ??8s_campaign_level_id@@QEBA_NAEBU0@@Z
-180ccc100    - f ??8@YA_NAEBUs_halo_guid@@0@Z
-180ccc180  108 main/levels.cpp ?is_null@s_campaign_level_id@@QEBA_NXZ
+180ccc100  118 main/levels.cpp ??8HaloMapId@i343@@QEBA_NAEBU01@@Z
+180ccc180  108 main/levels.cpp ?IsNull@HaloMapId@i343@@QEBA_NXZ
 180ccc1f0  870 main/levels.cpp ?build_campaign_map_handles@@YAXPEAUs_data_array@@W4e_campaign_id@@@Z
 180ccc560  507 main/levels.cpp ?build_multiplayer_map_handles@@YAXPEAUs_data_array@@@Z
 180ccc760   18 main/levels.cpp ?clear_level_handle@@YAXPEAUs_mcc_level_handle_datum@@@Z
 180ccc780   22 main/levels.cpp ?copy_scenario_file_to_image_file@@YAXPEAUs_level_datum@@@Z
 180ccc7a0    5 main/levels.cpp ?levels_add_campaign_chunk@@YAXPEBUs_blf_chunk_campaign@@PEBD_N@Z
 180ccc7b0    5 main/levels.cpp ?levels_add_scenario_chunk@@YAXPEBUs_blf_chunk_scenario@@PEBD_N@Z
-180ccc7c0  430 main/levels.cpp ?levels_load_ugc_campaign@@YAXPEBUs_campaign_level_id@@@Z
-180ccc970  482 main/levels.cpp ?levels_load_ugc_scenario@@YAXPEBUs_campaign_level_id@@@Z
+180ccc7c0  430 main/levels.cpp ?levels_load_ugc_campaign@@YAXPEBUHaloMapId@i343@@@Z
+180ccc970  482 main/levels.cpp ?levels_load_ugc_scenario@@YAXPEBUHaloMapId@i343@@@Z
 180cccb60  253 main/levels.cpp ?levels_begin_dvd_enumeration@@YA_NXZ
 180cccc60  322 main/levels.cpp ?levels_dispose@@YAXXZ
 180cccdb0   32 main/levels.cpp ?levels_dispose_from_old_map@@YAXXZ
@@ -7204,22 +7196,22 @@
 180cccdd0    - f ?levels_enumerate_callback@@YA?AW4e_async_completion@@PEAUs_async_task@@@Z
 180ccd0b0   35 main/levels.cpp ?levels_enumeration_complete@@YA_NXZ
 180ccd0e0   26 main/levels.cpp ?levels_enumeration_in_progress@@YA_NXZ
-180ccd100  116 main/levels.cpp ?find_level_path_by_id@@YAPEBDPEAUs_data_array@@PEBUs_campaign_level_id@@@Z
-180ccd180  181 main/levels.cpp ?try_and_get_level_path@@YA_NPEAUs_data_array@@PEBUs_campaign_level_id@@PEADJ@Z
+180ccd100  116 main/levels.cpp ?find_level_path_by_id@@YAPEBDPEAUs_data_array@@PEBUHaloMapId@i343@@@Z
+180ccd180  181 main/levels.cpp ?try_and_get_level_path@@YA_NPEAUs_data_array@@PEBUHaloMapId@i343@@PEADJ@Z
 180ccd240  295 main/levels.cpp ?levels_get_campaign_highest_map_id@@YA?AW4e_map_id@@W4e_campaign_id@@@Z
-180ccd370  600 main/levels.cpp ?levels_get_campaign_id_from_path@@YA?AUs_campaign_level_id@@PEB_W@Z
-180ccd5d0  468 main/levels.cpp ?levels_get_campaign_id_for_scenario@@YA_NPEBDPEAUs_campaign_level_id@@@Z
+180ccd370  600 main/levels.cpp ?levels_get_campaign_id_from_path@@YA?AUHaloMapId@i343@@PEB_W@Z
+180ccd5d0  468 main/levels.cpp ?levels_get_campaign_id_for_scenario@@YA_NPEBDPEAUHaloMapId@i343@@@Z
 180ccd7b0   33 main/levels.cpp ?levels_get_campaign_map_handles@@YAPEAUs_data_array@@W4e_campaign_id@@@Z
-180ccd7b0    - f ?levels_get_campaign_map_handles@@YAPEAUs_data_array@@AEBUs_halo_guid@@@Z
-180ccd7e0  503 main/levels.cpp ?levels_get_campaign_map_ids@@YAXPEBUs_campaign_level_id@@PEAU1@PEAJ@Z
-180ccd9e0  824 main/levels.cpp ?levels_get_campaign_next_map@@YA?AUs_halo_guid@@AEBU1@0@Z
+180ccd7b0    - f ?levels_get_campaign_map_handles@@YAPEAUs_data_array@@AEBUHaloMapId@i343@@@Z
+180ccd7e0  503 main/levels.cpp ?levels_get_campaign_map_ids@@YAXPEBUHaloMapId@i343@@PEAU12@PEAJ@Z
+180ccd9e0  824 main/levels.cpp ?levels_get_campaign_next_map@@YA?AUHaloMapId@i343@@AEBU12@0@Z
 180ccdd20  399 main/levels.cpp ?levels_get_campaign_next_map_id@@YA?AW4e_map_id@@W4e_campaign_id@@W41@@Z
-180ccdeb0  444 main/levels.cpp ?levels_get_default_multiplayer_map_id@@YA?AUs_campaign_level_id@@XZ
-180cce070  210 main/levels.cpp ?levels_get_map_id_from_path@@YA?AUs_campaign_level_id@@PEB_W@Z
+180ccdeb0  444 main/levels.cpp ?levels_get_default_multiplayer_map_id@@YA?AUHaloMapId@i343@@XZ
+180cce070  210 main/levels.cpp ?levels_get_map_id_from_path@@YA?AUHaloMapId@i343@@PEB_W@Z
 180cce150   33 main/levels.cpp ?levels_get_multiplayer_map_handles@@YAPEAUs_data_array@@XZ
 180cce180  344 main/levels.cpp ?levels_get_multiplayer_level_from_map_id@@YA_NPEBUs_map_id@@PEAUs_multiplayer_map_level_definition@@@Z
-180cce2e0  317 main/levels.cpp ?levels_get_path_copy@@YAPEADPEBUs_campaign_level_id@@0PEADJ@Z
-180cce420  598 main/levels.cpp ?levels_get_path@@YAPEBDAEBUs_halo_guid@@0@Z
+180cce2e0  317 main/levels.cpp ?levels_get_path_copy@@YAPEADPEBUHaloMapId@i343@@0PEADJ@Z
+180cce420  598 main/levels.cpp ?levels_get_path@@YAPEBDAEBUHaloMapId@i343@@0@Z
 180cce680  257 main/levels.cpp ?levels_get_runtime_campaign_map@@YAPEBUs_campaign_runtime_level_definition@@W4e_campaign_id@@W4e_map_id@@@Z
 180cce790  293 main/levels.cpp ?levels_get_runtime_level_from_path@@YAPEBUs_campaign_runtime_level_definition@@PEB_W@Z
 180cce8c0 1197 main/levels.cpp ?levels_initialize@@YAXXZ
@@ -7227,15 +7219,14 @@
 180ccedb0   82 main/levels.cpp ?levels_path_is_ugc@@YA_NPEBD@Z
 180ccee10   83 main/levels.cpp ?levels_path_is_ugc@@YA_NPEB_W@Z
 180ccee70   47 main/levels.cpp ?levels_use_hardcoded_maps@@YA_NXZ
-180cceea0  404 main/levels.cpp ?try_and_get_level_datum@@YA_NPEAUs_data_array@@PEBUs_campaign_level_id@@PEAUs_level_datum@@@Z
-180cceea0    - f ?levels_get_level@@YA_NPEAUs_data_array@@AEBUs_halo_guid@@PEAUs_mcc_level@@@Z
-180ccf040  220 main/levels.cpp ?levels_try_get_campaign_id_for_map@@YA_NPEBUs_campaign_level_id@@PEAU1@@Z
-180ccf040    - f ?levels_get_campaign_from_map@@YA_NAEBUs_halo_guid@@PEAU1@@Z
-180ccf120  317 main/levels.cpp ?levels_try_and_get_campaign_insertion@@YA_NPEBUs_campaign_level_id@@PEAUs_campaign_insertion_datum@@@Z
-180ccf260  105 main/levels.cpp ?levels_try_and_get_campaign_map@@YA_NPEBUs_campaign_level_id@@PEAUs_level_datum@@@Z
-180ccf260    - f ?levels_get_campaign_level@@YA_NAEBUs_halo_guid@@PEAUs_mcc_level@@@Z
-180ccf2d0  105 main/levels.cpp ?levels_try_and_get_multiplayer_map@@YA_NPEBUs_campaign_level_id@@PEAUs_level_datum@@@Z
-180ccf2d0    - f ?levels_get_multiplayer_level@@YA_NAEBUs_halo_guid@@PEAUs_mcc_level@@@Z
+180cceea0  404 main/levels.cpp ?try_and_get_level_datum@@YA_NPEAUs_data_array@@PEBUHaloMapId@i343@@PEAUs_level_datum@@@Z
+180ccf040  220 main/levels.cpp ?levels_try_get_campaign_id_for_map@@YA_NPEBUHaloMapId@i343@@PEAU12@@Z
+180ccf040    - f ?levels_get_campaign_from_map@@YA_NAEBUHaloMapId@i343@@PEAU12@@Z
+180ccf120  317 main/levels.cpp ?levels_try_and_get_campaign_insertion@@YA_NPEBUHaloMapId@i343@@PEAUs_campaign_insertion_datum@@@Z
+180ccf260  105 main/levels.cpp ?levels_try_and_get_campaign_map@@YA_NPEBUHaloMapId@i343@@PEAUs_level_datum@@@Z
+180ccf260    - f ?levels_get_campaign_level@@YA_NAEBUHaloMapId@i343@@PEAUs_mcc_level@@@Z
+180ccf2d0  105 main/levels.cpp ?levels_try_and_get_multiplayer_map@@YA_NPEBUHaloMapId@i343@@PEAUs_level_datum@@@Z
+180ccf2d0    - f ?levels_get_multiplayer_level@@YA_NAEBUHaloMapId@i343@@PEAUs_mcc_level@@@Z
 180ccf340  100 main/levels.cpp ?levels_update@@YAXXZ
 180ccf3b0  300 main/levels.cpp ?sort_and_build_level_handles@@YAXPEAUs_data_array@@PEAW4e_map_id@@J_N@Z
 180ccf4e0    6 main/levels.cpp ?sort_level_indices@@YA_NJJPEBX@Z
@@ -7346,16 +7337,16 @@
 180cd7000  127 shell/gameenginehelpers_input.cpp ?mcc_normalize_group_id@@YAJJ@Z
 180cd7080  414 shell/gameenginehelpers_input.cpp ?mcc_action_to_game_control@@YAJE@Z
 180cd7220  264 shell/gameenginehelpers_input.cpp ?mcc_get_group_id_range@@YAXJPEAJ0@Z
-180cd7330    6 shell/gameenginehelpers.cpp ?get_game_engine_id@GameEngineHelpers@@YAJXZ
+180cd7330    6 shell/gameenginehelpers.cpp ?GetCurrentModule@GameEngineHelpers@@SAJXZ
 180cd7330    - f ?levels_get_mcc_game_id@@YAJXZ
-180cd7340   10 shell/gameenginehelpers.cpp ?get_game_engine_name@GameEngineHelpers@@YAPEB_WXZ
-180cd7350 2126 shell/gameenginehelpers.cpp ?legacy_map_id_to_mcc@@YA?AW4e_mcc_map_id@@J_N@Z
-180cd7ba0  776 shell/gameenginehelpers.cpp ?mcc_map_id_to_legacy@@YAJW4e_mcc_map_id@@@Z
-180cd7eb0  115 shell/gameenginehelpers.cpp ?campaign_id_from_guid@@YA?AW4e_campaign_id@@AEBUs_halo_guid@@@Z
-180cd7f30 1256 shell/gameenginehelpers.cpp ?legacy_map_id_from_guid@@YAJAEBUs_halo_guid@@@Z
-180cd8420  108 shell/gameenginehelpers.cpp ?is_valid@s_halo_guid@@QEBA_NXZ
-180cd8490  103 shell/gameenginehelpers.cpp ?campaign_id_to_guid@@YAAEBUs_halo_guid@@W4e_campaign_id@@@Z
-180cd8500  111 shell/gameenginehelpers.cpp ?legacy_map_id_to_guid@@YA?AUs_halo_guid@@J@Z
+180cd7340   10 shell/gameenginehelpers.cpp ?GetCurrentModuleName@GameEngineHelpers@@SAPEB_WXZ
+180cd7350 2126 shell/gameenginehelpers.cpp ?GetInterfaceMapIDFromLocalMapID@GameEngineHelpers@@SA?AW4e_map_id@halo_interface@@W42@_N@Z
+180cd7ba0  776 shell/gameenginehelpers.cpp ?GetLocalMapIDFromInterfaceMapID@GameEngineHelpers@@SA?AW4e_map_id@@W42halo_interface@@@Z
+180cd7eb0  115 shell/gameenginehelpers.cpp ?HaloCampaignIdToLocalCampaignId@GameEngineHelpers@@SA?AW4e_campaign_id@@AEBUHaloMapId@i343@@@Z
+180cd7f30 1256 shell/gameenginehelpers.cpp ?HaloMapIdToLocalMapId@GameEngineHelpers@@SA?AW4e_map_id@@AEBUHaloMapId@i343@@@Z
+180cd8420  108 shell/gameenginehelpers.cpp ?is_valid@HaloMapId@i343@@QEBA_NXZ
+180cd8490  103 shell/gameenginehelpers.cpp ?LocalCampaignIdToHaloCampaignId@GameEngineHelpers@@SAAEBUHaloMapId@i343@@W4e_campaign_id@@@Z
+180cd8500  111 shell/gameenginehelpers.cpp ?LocalMapIdToHaloMapId@GameEngineHelpers@@SA?AUHaloMapId@i343@@W4e_map_id@@@Z
 180cd8570  136 saved_games/game_state.cpp ??0game_state_header@@QEAA@XZ
 180cd8600   18 saved_games/game_state.cpp ?allocate@c_gamestate_allocation@@UEAAPEAX_KPEBDJ111@Z
 180cd8620  381 saved_games/game_state.cpp ?create_file_from_buffer@@YA_NPEBDPEB_W@Z
@@ -7390,7 +7381,7 @@
 180cd9e80   50 saved_games/game_state.cpp ?game_state_persistent_save_termination_proc@@YAXPEAX0@Z
 180cd9ec0  256 saved_games/game_state.cpp ?game_state_prepare_for_revert@@YAXXZ
 180cd9fc0 1264 saved_games/game_state.cpp ?game_state_preserve@@YAXXZ
-180cda4b0  244 saved_games/game_state.cpp ?game_state_query_persistent_storage_header@@YA_NAEAY0BMAA@$$CBEPEAUs_halo_guid@@PEAW4e_campaign_difficulty_level@@@Z
+180cda4b0  244 saved_games/game_state.cpp ?game_state_query_persistent_storage_header@@YA_NAEAY0BMAA@$$CBEPEAUHaloMapId@i343@@PEAW4e_campaign_difficulty_level@@@Z
 180cda5b0  142 saved_games/game_state.cpp ?game_state_read_core@@YA_NPEBDPEAXK@Z
 180cda640  170 saved_games/game_state.cpp ?game_state_read_from_persistent_storage_blocking@@YAXJPEAXK@Z
 180cda6f0  111 saved_games/game_state.cpp ?game_state_read_header_from_persistent_storage_blocking@@YA_NJPEAXKK@Z
@@ -7862,49 +7853,49 @@
 180cf60d0  412 game/game_incidents.cpp ?game_incidents_should_suppress_kill@@YA_NJJPEA_NE@Z
 180cf6270   88 game/game_incidents.cpp ?game_incidents_get_team_stat@@YAJJ_N@Z
 180cf62d0   79 game/game_incidents.cpp ?game_incidents_get_timestamp@@YA_KXZ
-180cf6320  115 game/game_incidents.cpp ?game_incidents_get_display_option_0@@YA_NXZ
+180cf6320  115 game/game_incidents.cpp ?game_incidents_get_postgame_in_progress@@YA_NXZ
 180cf6320    - f ?dsound_should_mute_audio@@YA_NXZ
-180cf63a0   14 game/game_incidents.cpp ?game_incidents_can_notify_44@@YA_NXZ
-180cf63b0   11 game/game_incidents.cpp ?game_incidents_disable_notify_44@@YAXXZ
+180cf63a0   14 game/game_incidents.cpp ?game_incidents_can_notify_doll_found@@YA_NXZ
+180cf63b0   11 game/game_incidents.cpp ?game_incidents_disable_notify_doll_found@@YAXXZ
 180cf63c0    3 game/game_incidents.cpp ?game_incidents_dispose@@YAXXZ
 180cf63d0   11 game/game_incidents.cpp ?game_incidents_dispose_from_old_map@@YAXXZ
 180cf63e0   38 game/game_incidents.cpp ?game_incidents_initialize@@YAXXZ
 180cf6410   18 game/game_incidents.cpp ?game_incidents_initialize_for_new_map@@YAXXZ
 180cf6430   27 game/game_incidents.cpp ?game_has_external_host_flag_4@@YA_NXZ
-180cf6450  316 game/game_incidents.cpp ?game_incidents_get_game_type@@YAJXZ
-180cf6590 1064 game/game_incidents.cpp ?game_incidents_translate_medal@@YAJW4e_game_results_medal@@@Z
+180cf6450  316 game/game_incidents.cpp ?game_incidents_get_game_category_index@@YA?AW4EGameCategoryIndex@halo_interface@@XZ
+180cf6590 1064 game/game_incidents.cpp ?game_incidents_translate_medal@@YA?AW4e_game_medal@halo_interface@@W4e_game_results_medal@@@Z
 180cf69c0   92 game/game_incidents.cpp ?game_incidents_get_map_id@@YAJPEB_W@Z
-180cf6a20  468 game/game_incidents.cpp ?game_incidents_translate_index@@YAJE@Z
+180cf6a20  468 game/game_incidents.cpp ?game_incidents_translate_damage_reporting_type@@YAJE@Z
 180cf6c00  172 game/game_incidents.cpp ?game_incidents_get_team_index@@YAJF@Z
 180cf6cb0  628 game/game_incidents.cpp ?game_incidents_get_progress_bar_time@@YAMXZ
-180cf6f30   97 game/game_incidents.cpp ?game_is_mcc_map_48@@YA_NXZ
-180cf6fa0   97 game/game_incidents.cpp ?game_is_mcc_map_52@@YA_NXZ
-180cf7010   97 game/game_incidents.cpp ?game_is_mcc_map_53@@YA_NXZ
-180cf7080   42 game/game_incidents.cpp ?game_is_mcc_map_42@@YA_NXZ
+180cf6f30   97 game/game_incidents.cpp ?game_is_beaver_creek@@YA_NXZ
+180cf6fa0   97 game/game_incidents.cpp ?game_is_coagulation@@YA_NXZ
+180cf7010   97 game/game_incidents.cpp ?game_is_headlong@@YA_NXZ
+180cf7080   42 game/game_incidents.cpp ?game_is_high_charity@@YA_NXZ
 180cf70b0  708 game/game_incidents.cpp ?player_award_achievement@@YA_NJJ@Z
 180cf7380  106 game/game_incidents.cpp ?cinematic_set_unknown_display_option@@YAX_N@Z
-180cf73f0  739 game/game_incidents.cpp ?game_incidents_notify_02@@YA_NJJE@Z
-180cf76e0  710 game/game_incidents.cpp ?game_incidents_notify_05@@YA_NJJEJ@Z
-180cf79b0  283 game/game_incidents.cpp ?game_incidents_notify_assists@@YA_NJ@Z
-180cf7ad0  607 game/game_incidents.cpp ?game_incidents_notify_deaths@@YA_NJJE@Z
-180cf7d30  652 game/game_incidents.cpp ?game_incidents_notify_kills@@YA_NJJE@Z
+180cf73f0  739 game/game_incidents.cpp ?game_incidents_notify_assist@@YA_NJJE@Z
+180cf76e0  710 game/game_incidents.cpp ?game_incidents_notify_betrayal@@YA_NJJEJ@Z
+180cf79b0  283 game/game_incidents.cpp ?game_incidents_broadcast_assist@@YA_NJ@Z
+180cf7ad0  607 game/game_incidents.cpp ?game_incidents_broadcast_death@@YA_NJJE@Z
+180cf7d30  652 game/game_incidents.cpp ?game_incidents_broadcast_kill@@YA_NJJE@Z
 180cf7fc0  300 game/game_incidents.cpp ?main_game_unknown_180cf7fc0@@YAXXZ
 180cf80f0   66 game/game_incidents.cpp ?game_state_notify_checkpoint_revert@@YAXXZ
 180cf80f0    - f ?game_state_unknown_180cf80f0@@YAXXZ
 180cf8140   66 game/game_incidents.cpp ?game_incidents_cinematic_end@@YAXXZ
 180cf8190  119 game/game_incidents.cpp ?h2a2_sub_180cf8190@@YAXXZ
 180cf8210  153 game/game_incidents.cpp ?h2a2_sub_180cf8210@@YAX_N@Z
-180cf82b0  268 game/game_incidents.cpp ?game_incidents_notify_35@@YA_NJ@Z
-180cf83c0  910 game/game_incidents.cpp ?game_incidents_notify_43@@YA_NJJJE@Z
-180cf8750  315 game/game_incidents.cpp ?game_incidents_notify_44@@YA_NJ@Z
+180cf82b0  268 game/game_incidents.cpp ?game_incidents_notify_classic_mode_switched@@YA_NJ@Z
+180cf83c0  910 game/game_incidents.cpp ?game_incidents_notify_death@@YA_NJJJE@Z
+180cf8750  315 game/game_incidents.cpp ?game_incidents_notify_doll_found@@YA_NJ@Z
 180cf8890  246 game/game_incidents.cpp ?game_incidents_report_damage_kill@@YA_NJJJEJ@Z
 180cf8990 1169 game/game_incidents.cpp ?game_incidents_report_damage_kill_internal@@YA_NJJEJ_N@Z
-180cf8e30  284 game/game_incidents.cpp ?game_incidents_notify_99@@YA_NJ@Z
+180cf8e30  284 game/game_incidents.cpp ?game_incidents_notify_flag_captured@@YA_NJ@Z
 180cf8f50  380 game/game_incidents.cpp ?game_incidents_notify_load_completed@@YAXXZ
 180cf90d0  234 game/game_incidents.cpp ?game_incidents_notify_load_started@@YAXXZ
 180cf91c0  474 game/game_incidents.cpp ?game_incidents_notify_round_start@@YA_NXZ
 180cf93a0  315 game/game_incidents.cpp ?h2a2_notify_game_exit@@YA_NXZ
-180cf94e0  315 game/game_incidents.cpp ?game_incidents_notify_23@@YA_NXZ
+180cf94e0  315 game/game_incidents.cpp ?game_incidents_notify_round_end@@YA_NXZ
 180cf9620  451 game/game_incidents.cpp ?game_incidents_notify_medal@@YA_NJW4e_game_results_medal@@@Z
 180cf97f0  521 game/game_incidents.cpp ?game_incident_vehicle_travel@@YA_NJJJM@Z
 180cf97f0    - f ?game_incident_vehicle_travel@@YAXJJJM@Z
@@ -7913,11 +7904,11 @@
 180cf9af0    - f ?main_unknown_180cf9af0@@YAXXZ
 180cf9da0  792 game/game_incidents.cpp ?game_incidents_set_mission_segment@@YA_NPEBD@Z
 180cfa0c0  532 game/game_incidents.cpp ?game_incident_skull_unlocked@@YA_NJJ@Z
-180cfa2e0  268 game/game_incidents.cpp ?game_incidents_notify_115@@YA_NJJ@Z
+180cfa2e0  268 game/game_incidents.cpp ?game_incidents_notify_terminal_found@@YA_NJJ@Z
 180cfa3f0   66 game/game_incidents.cpp ?game_incidents_cinematic_begin@@YAXXZ
 180cfa440   66 game/game_incidents.cpp ?game_incidents_cinematic_end_180cfa440@@YAXXZ
 180cfa490  208 game/game_incidents.cpp ?game_incidents_report_phantom_turret_kill@@YAXJJJE@Z
-180cfa560  330 game/game_incidents.cpp ?game_incidents_notify_map_51@@YA_NJJ@Z
+180cfa560  330 game/game_incidents.cpp ?game_incidents_notify_zanzibar_sign@@YA_NJJ@Z
 180cfa6b0   91 game/game_incidents.cpp ?game_incidents_is_tartarus@@YA_NJ@Z
 180cfa710   86 game/game_incidents.cpp ?game_incidents_is_phantom_turret@@YA_NJ@Z
 180cfa770   91 game/game_incidents.cpp ?game_incidents_is_regret@@YA_NJ@Z
@@ -10203,7 +10194,7 @@
 180dd27b0  243 text/draw_string.cpp ?parse_string@@YA?AW4e_parse_string_state@@PEAUs_parse_string_state@@@Z
 180dd28b0  796 text/draw_string.cpp ?parse_string_new@@YA_NPEAUs_parse_string_state@@PEBUutf32@@KW4e_font_id@@FFPEBTreal_argb_color@@PEB_N3@Z
 180dd2bd0  182 text/draw_string.cpp ?precache_string_for_font@@YA_NPEBDW4e_font_id@@M@Z
-180dd2c90 1110 text/draw_string.cpp ?host_font_add_character@@YA_N_WW4e_font_id@@JMPEAUs_text_game_engine@@@Z
+180dd2c90 1110 text/draw_string.cpp ?host_font_add_character@@YA_N_WW4e_font_id@@JMPEAVIGameEngineHost@halo_interface@@@Z
 180dd30f0   11 text/draw_string.cpp ?precache_string@@YA_NPEBD@Z
 180dd3100   88 text/draw_string.cpp ?precache_string_for_font@@YA_NPEBDW4e_font_id@@@Z
 180dd3160   11 text/draw_string.cpp ?precache_utf32_string@@YA_NPEBUutf32@@@Z
@@ -10402,7 +10393,7 @@
 180de1f40  155 cseries/directories.cpp ?append_subdirectory@c_host_directory@@AEAAXAEBV?$c_static_string@$0BAE@@@@Z
 180de1fe0  160 cseries/directories.cpp ?append_name@c_host_directory@@AEAAXPEBD@Z
 180de2080  264 cseries/directories.cpp ?ensure_report_directory@c_report_directory@@AEAAXXZ
-180de2190  206 cseries/directories.cpp ?ensure_directory@c_host_directory@@AEAAXW4e_host_directory@@@Z
+180de2190  206 cseries/directories.cpp ?ensure_directory@c_host_directory@@AEAAXW4e_folder@@@Z
 180de2260   60 cseries/directories.cpp ?get_path@c_report_directory@@QEAAPEBDPEBD@Z
 180de22a0  102 cseries/directories.cpp ?get_user_path@c_host_directory@@QEAAPEBDPEBD@Z
 180de2310  102 cseries/directories.cpp ?get_saved_film_path@c_host_directory@@QEAAPEBDPEBD@Z
@@ -11395,13 +11386,12 @@
 180e22f20 1605 game/game_engine_territories.cpp ?territories_update_player_territory_timers@@YAXXZ
 180e23570  794 game/game_engine_territories.cpp ?territory_opaque_render_proc@@YAXJFJJJJPEBUs_rendered_geometry@@@Z
 180e23890   19 game/game_engine_territories.cpp ?territory_transparent_render_proc@@YAXPEAE@Z
-180e238b0  136 main/level_definitions.cpp ?map_id_is_custom@@YA_NAEBUs_halo_guid@@@Z
+180e238b0  136 main/level_definitions.cpp ?map_id_is_custom@@YA_NAEBUHaloMapId@i343@@@Z
 180e23940   98 main/level_definitions.cpp ?campaign_ui_level_definition_get_description@@YAPEB_WPEBUs_campaign_ui_level_definition@@@Z
 180e239b0   95 main/level_definitions.cpp ?campaign_ui_level_definition_get_name@@YAPEB_WPEBUs_campaign_ui_level_definition@@@Z
-180e23a10  595 main/level_definitions.cpp ?levels_get_multiplayer_team_count@@YA_NAEBUs_halo_guid@@JPEAJ@Z
-180e23c70  299 main/level_definitions.cpp ?levels_get_multiplayer_ui_level@@YAPEAUs_multiplayer_ui_level_definition@@PEBUs_campaign_level_id@@@Z
-180e23da0  303 main/level_definitions.cpp ?levels_get_ui_campaign_map@@YAPEBUs_campaign_ui_level_definition@@AEBUs_halo_guid@@0@Z
-180e23da0    - f ?levels_get_ui_campaign_map@@YAPEBUs_campaign_ui_level_definition@@W4e_campaign_id@@AEBUs_halo_guid@@@Z
+180e23a10  595 main/level_definitions.cpp ?levels_get_multiplayer_team_count@@YA_NAEBUHaloMapId@i343@@JPEAJ@Z
+180e23c70  299 main/level_definitions.cpp ?levels_get_multiplayer_ui_level@@YAPEAUs_multiplayer_ui_level_definition@@PEBUHaloMapId@i343@@@Z
+180e23da0  303 main/level_definitions.cpp ?levels_get_ui_campaign_map@@YAPEBUs_campaign_ui_level_definition@@AEBUHaloMapId@i343@@0@Z
 180e23ed0   98 main/level_definitions.cpp ?multiplayer_map_level_definition_get_description@@YAPEB_WPEBUs_multiplayer_map_level_definition@@@Z
 180e23f40   95 main/level_definitions.cpp ?multiplayer_map_level_definition_get_name@@YAPEB_WPEBUs_multiplayer_map_level_definition@@@Z
 180e23fa0   98 main/level_definitions.cpp ?multiplayer_ui_level_definition_get_description@@YAPEB_WPEBUs_multiplayer_ui_level_definition@@@Z
@@ -15322,8 +15312,8 @@
 180f55c70    9 interface/user_interface.cpp ?user_interface_get_projection_plane_distance@@YAMXZ
 180f55c80    8 interface/user_interface.cpp ?user_interface_get_reload_from_persistent_storage@@YA_NXZ
 180f55c90    7 interface/user_interface.cpp ?user_interface_get_selected_campaign_difficulty@@YAJXZ
-180f55ca0   14 interface/user_interface.cpp ?user_interface_get_selected_campaign_guid@@YA?AUs_halo_guid@@XZ
-180f55cb0   14 interface/user_interface.cpp ?user_interface_get_selected_campaign_map_guid@@YA?AUs_halo_guid@@XZ
+180f55ca0   14 interface/user_interface.cpp ?user_interface_get_selected_campaign_guid@@YA?AUHaloMapId@i343@@XZ
+180f55cb0   14 interface/user_interface.cpp ?user_interface_get_selected_campaign_map_guid@@YA?AUHaloMapId@i343@@XZ
 180f55cc0   84 interface/user_interface.cpp ?user_interface_get_selected_campaign_path@@YAPEBDXZ
 180f55d20   84 interface/user_interface.cpp ?user_interface_get_target_player@@YAXPEAUs_target_online_player@@@Z
 180f55d80  299 interface/user_interface.cpp ?user_interface_get_target_player_clan@@YAXPEAUs_online_clan@@PEAUs_clan_member@@@Z
@@ -15382,8 +15372,8 @@
 180f58040   11 interface/user_interface.cpp ?user_interface_set_join_or_leave_clan_xuid@@YAXPEBUs_xuid@@@Z
 180f58050    7 interface/user_interface.cpp ?user_interface_set_reload_from_persistent_storage@@YAX_N@Z
 180f58060   32 interface/user_interface.cpp ?user_interface_set_selected_campaign_difficulty@@YAXJ@Z
-180f58080   11 interface/user_interface.cpp ?user_interface_set_selected_campaign_id@@YAXAEBUs_halo_guid@@@Z
-180f58090   11 interface/user_interface.cpp ?user_interface_set_selected_campaign_map_id@@YAXAEBUs_halo_guid@@@Z
+180f58080   11 interface/user_interface.cpp ?user_interface_set_selected_campaign_id@@YAXAEBUHaloMapId@i343@@@Z
+180f58090   11 interface/user_interface.cpp ?user_interface_set_selected_campaign_map_id@@YAXAEBUHaloMapId@i343@@@Z
 180f580a0  198 interface/user_interface.cpp ?user_interface_set_target_player@@YAXPEBUs_target_online_player@@W4e_clan_info_task@@@Z
 180f58170    7 interface/user_interface.cpp ?user_interface_set_target_player_joining_game@@YAX_N@Z
 180f58180   11 interface/user_interface.cpp ?user_interface_set_time@@YAXAEBUSYSTEMTIME@@@Z
@@ -15491,7 +15481,7 @@
 180f5c250   29 interface/user_interface_networking.cpp ?user_interface_create_new_squad@@YA_N_N0@Z
 180f5c270    5 interface/user_interface_networking.cpp ?user_interface_game_settings_get_campaign_difficulty@@YAFXZ
 180f5c280    5 interface/user_interface_networking.cpp ?user_interface_game_settings_get_game_variant@@YAPEBUs_game_variant@@XZ
-180f5c290   31 interface/user_interface_networking.cpp ?user_interface_game_settings_get_map@@YA_NPEAUs_halo_guid@@0PEAPEBUs_map_id@@@Z
+180f5c290   31 interface/user_interface_networking.cpp ?user_interface_game_settings_get_map@@YA_NPEAUHaloMapId@i343@@0PEAPEBUs_map_id@@@Z
 180f5c290    - f ?user_interface_game_settings_get_map@@YA_NPEAW4e_campaign_id@@PEAW4e_map_id@@PEAPEBUs_map_id@@@Z
 180f5c2b0  118 interface/user_interface_networking.cpp ?user_interface_squad_status_get_map_name@@YAPEB_WPEBUs_network_squad_status_data@@JPEA_WJPEA_N@Z
 180f5c330   23 interface/user_interface_networking.cpp ?user_interface_game_settings_get_game_variant_for_display@@YAPEBUs_game_variant@@PEAU1@PEA_N@Z
@@ -15501,7 +15491,7 @@
 180f5c640  221 interface/user_interface_networking.cpp ?user_interface_game_settings_set_default_map@@YA_NXZ
 180f5c720  274 interface/user_interface_networking.cpp ?user_interface_game_settings_set_default_game_variant@@YA_NXZ
 180f5c840  193 interface/user_interface_networking.cpp ?user_interface_game_settings_set_game_variant@@YA_NPEBUs_game_variant@@PEBUs_mcc_game_variant@@@Z
-180f5c910  237 interface/user_interface_networking.cpp ?user_interface_game_settings_set_map@@YA_NAEBUs_halo_guid@@0@Z
+180f5c910  237 interface/user_interface_networking.cpp ?user_interface_game_settings_set_map@@YA_NAEBUHaloMapId@i343@@0@Z
 180f5ca00   47 interface/user_interface_networking.cpp ?user_interface_game_settings_set_custom_map@@YA_NPEBUs_map_id@@@Z
 180f5ca30  336 interface/user_interface_networking.cpp ?user_interface_get_active_multiplayer_mode@@YA?AW4e_active_multiplayer_mode@@XZ
 180f5cb80   78 interface/user_interface_networking.cpp ?user_interface_squad_get_map_file_name@@YA_NPEA_WJ@Z
@@ -15566,7 +15556,7 @@
 180f5f5f0    5 interface/user_interface_networking.cpp ?user_interface_networking_get_network_adapter_name@@YAXJPEA_W_K@Z
 180f5f600    5 interface/user_interface_networking.cpp ?user_interface_networking_enumerate_network_adapters@@YAXXZ
 180f5f610    5 interface/user_interface_networking.cpp ?user_interface_networking_select_network_adapter@@YAXJ@Z
-180f5f620  108 interface/user_interface_networking.cpp ?user_interface_setup_campaign_level@@YAXAEBUs_halo_guid@@0@Z
+180f5f620  108 interface/user_interface_networking.cpp ?user_interface_setup_campaign_level@@YAXAEBUHaloMapId@i343@@0@Z
 180f5f690  388 interface/user_interface_networking.cpp ?user_interface_simulation_describe_status@@YAXPEAW4string_id@@PEAM@Z
 180f5f820  178 interface/user_interface_networking.cpp ?user_interface_squad_are_player_stats_available@@YA_NJ@Z
 180f5f8e0  232 interface/user_interface_networking.cpp ?user_interface_squad_boot_player@@YA_NJ@Z
@@ -15895,7 +15885,7 @@
 180f6d5b0  101 interface/user_interface_controller.cpp ??1c_player_profile_list_basic@@UEAA@XZ
 180f6d620   52 interface/user_interface_controller.cpp ??_Gc_player_profile_list_basic@@UEAAPEAXI@Z
 180f6d660   67 interface/user_interface_controller.cpp ??_Gc_screen_single_player_profile_select@@UEAAPEAXI@Z
-180f6d6b0  108 networking/session/network_session.cpp ?IsNull@s_halo_guid@@QEBA_NXZ
+180f6d6b0  108 networking/session/network_session.cpp ?is_null@HaloMapId@i343@@QEBA_NXZ
 180f6d720  269 interface/user_interface_controller.cpp ?controller_removed_ok_button_clicked_callback@@YA_NW4e_controller_index@@@Z
 180f6d830  406 interface/user_interface_controller.cpp ?controller_removed_update_callback@@YA_NPEAVc_screen_error_dialog@@W4e_ui_error@@@Z
 180f6d9d0  360 interface/user_interface_controller.cpp ?event_manager_button_pressed@@YAXW4e_controller_index@@E@Z
@@ -15927,7 +15917,7 @@
 180f6f340  227 interface/user_interface_controller.cpp ?user_interface_controller_get_first_signed_in_controller@@YA?AW4e_controller_index@@XZ
 180f6f430   96 interface/user_interface_controller.cpp ?user_interface_controller_get_griefer@@YA_NW4e_controller_index@@@Z
 180f6f490   95 interface/user_interface_controller.cpp ?user_interface_controller_get_handicap@@YA?AW4user_interface_controller_handicap@@W4e_controller_index@@@Z
-180f6f4f0  172 interface/user_interface_controller.cpp ?user_interface_controller_get_last_campaign_level@@YA?AUs_halo_guid@@W4e_controller_index@@@Z
+180f6f4f0  172 interface/user_interface_controller.cpp ?user_interface_controller_get_last_campaign_level@@YA?AUHaloMapId@i343@@W4e_controller_index@@@Z
 180f6f5a0  184 interface/user_interface_controller.cpp ?user_interface_controller_get_last_used_gamertag@@YAXW4e_controller_index@@QEAD@Z
 180f6f660  249 interface/user_interface_controller.cpp ?user_interface_controller_get_live_account_controllers_mask@@YAFXZ
 180f6f760   46 interface/user_interface_controller.cpp ?user_interface_controller_get_next_controller@@YA?AW4e_controller_index@@W41@@Z
@@ -15962,7 +15952,7 @@
 180f70fd0  108 interface/user_interface_controller.cpp ?user_interface_controller_set_griefer@@YAXW4e_controller_index@@_N@Z
 180f71040  188 interface/user_interface_controller.cpp ?user_interface_controller_set_handicap@@YAXW4e_controller_index@@W4user_interface_controller_handicap@@@Z
 180f71100  105 interface/user_interface_controller.cpp ?user_interface_controller_set_invert_look@@YAXW4e_controller_index@@_N@Z
-180f71170  282 interface/user_interface_controller.cpp ?user_interface_controller_set_last_campaign_level@@YAXW4e_controller_index@@AEBUs_halo_guid@@@Z
+180f71170  282 interface/user_interface_controller.cpp ?user_interface_controller_set_last_campaign_level@@YAXW4e_controller_index@@AEBUHaloMapId@i343@@@Z
 180f71290  324 interface/user_interface_controller.cpp ?user_interface_controller_set_last_used_gamertag@@YAXW4e_controller_index@@QEBD@Z
 180f713e0  116 interface/user_interface_controller.cpp ?user_interface_controller_set_level_completed@@YAXW4e_controller_index@@W4e_map_id@@W4e_campaign_difficulty_level@@@Z
 180f71460  607 interface/user_interface_controller.cpp ?user_interface_controller_set_player_profile@@YA_NW4e_controller_index@@PEAUs_player_profile@@J_N@Z
@@ -15985,11 +15975,11 @@
 180f728f0  134 interface/user_interface_controller.cpp ?user_interface_controller_xbox_live_account_set_signed_in@@YAXW4e_controller_index@@_N@Z
 180f72980  100 interface/user_interface_controller.cpp ?user_interface_controller_xbox_live_account_signed_in@@YA_NW4e_controller_index@@@Z
 180f729f0   71 interface/user_interface_controller.cpp ?user_interface_controller_update_exit_request@@YAXXZ
-180f72a40  500 interface/user_interface_controller.cpp ?user_interface_get_last_campaign_level@@YA?AUs_halo_guid@@XZ
+180f72a40  500 interface/user_interface_controller.cpp ?user_interface_get_last_campaign_level@@YA?AUHaloMapId@i343@@XZ
 180f72c40  237 interface/user_interface_controller.cpp ?user_interface_get_solo_campaign_player_controller_index@@YA?AW4e_controller_index@@XZ
 180f72d30  276 interface/user_interface_controller.cpp ?user_interface_get_solo_campaign_player_profile_index@@YAJXZ
 180f72e50  213 interface/user_interface_controller.cpp ?user_interface_queue_event@@YAXPEAUs_event_record@@@Z
-180f72f30  504 interface/user_interface_controller.cpp ?user_interface_set_last_campaign_level@@YAXAEBUs_halo_guid@@@Z
+180f72f30  504 interface/user_interface_controller.cpp ?user_interface_set_last_campaign_level@@YAXAEBUHaloMapId@i343@@@Z
 180f73130   22 interface/screens/screen_campaign_options_dialog.cpp ??$connect@Vc_campaign_options_list@@PEAUs_event_record@@J@@YAXPEAV?$c_signal2@PEAUs_event_record@@J@@PEAV?$c_slot2@Vc_campaign_options_list@@PEAUs_event_record@@J@@@Z
 180f73150  407 interface/screens/screen_campaign_options_dialog.cpp ??0c_campaign_options_list@@QEAA@F@Z
 180f732f0    9 interface/screens/screen_campaign_options_dialog.cpp ??1?$c_slot2@Vc_campaign_options_list@@PEAUs_event_record@@J@@QEAA@XZ
@@ -16143,7 +16133,7 @@
 180f7a7f0    8 interface/user_interface_automation.cpp ?user_interface_get_automation_desired_network_session_name@@YAPEB_WXZ
 180f7a800   33 interface/user_interface_automation.cpp ?user_interface_get_automation_desired_team_index_for_controller@@YAFW4e_controller_index@@@Z
 180f7a830    8 interface/user_interface_automation.cpp ?user_interface_get_automation_mode@@YAFXZ
-180f7a840   14 interface/user_interface_automation.cpp ?user_interface_get_automation_variant_map_guid@@YA?AUs_halo_guid@@XZ
+180f7a840   14 interface/user_interface_automation.cpp ?user_interface_get_automation_variant_map_guid@@YA?AUHaloMapId@i343@@XZ
 180f7a850    7 interface/user_interface_automation.cpp ?user_interface_get_automation_variant_type@@YA?AW4e_game_variant_type@@XZ
 180f7a860  454 interface/user_interface_automation.cpp ?user_interface_set_automation_desired_controller_player_profile@@YAXFPEBD0@Z
 180f7aa30   69 interface/user_interface_automation.cpp ?user_interface_set_automation_desired_controller_team@@YAXFF@Z
@@ -16738,7 +16728,7 @@
 180f9a4f0  878 interface/new_hud.cpp ?new_hud_hud_is_cached@@YA_NJJPEAUs_new_hud_temporary_user_state@@J@Z
 180f9a860  133 interface/new_hud.cpp ?new_hud_initialize@@YAXXZ
 180f9a8f0  821 interface/new_hud.cpp ?new_hud_initialize_for_new_map@@YAXXZ
-180f9ac30   41 interface/new_hud.cpp ?new_hud_host_uses_own_layout@@YA_NXZ
+180f9ac30   41 interface/new_hud.cpp ?new_hud_clear_subtitle_text@@YA_NXZ
 180f9ac30    - f ?new_hud_notify_host@@YAXXZ
 180f9ac60 1492 interface/new_hud.cpp ?new_hud_build_text_chat_state@@YAXPEAUs_new_hud_temporary_user_state@@@Z
 180f9b240  928 interface/new_hud.cpp ?new_hud_prepare_hud@@YAXJJPEAUs_new_hud_temporary_user_state@@JPEAPEAUs_new_hud_temporary_weapon_state@@PEAG222@Z
@@ -19076,7 +19066,7 @@
 180ffa100  269 networking/logic/network_session_interface.cpp ?network_session_interface_get_peer_status@@YAJPEAJ@Z
 180ffa210   20 networking/logic/network_session_interface.cpp ?network_life_cycle_get_local_map_precache_status@@YA?AW4e_network_session_map_status@@PEAJ@Z
 180ffa230    8 networking/logic/network_session_interface.cpp ?network_life_cycle_get_local_remastered_map_precache_status@@YA?AW4e_network_session_remastered_map_status@@XZ
-180ffa240  416 networking/logic/network_session_interface.cpp ?network_life_cycle_get_map@@YA_NPEAUs_halo_guid@@0PEAPEB_WPEAPEBUs_map_id@@@Z
+180ffa240  416 networking/logic/network_session_interface.cpp ?network_life_cycle_get_map@@YA_NPEAUHaloMapId@i343@@0PEAPEB_WPEAPEBUs_map_id@@@Z
 180ffa240    - f ?network_life_cycle_get_map@@YA_NPEAW4e_campaign_id@@PEAW4e_map_id@@PEAPEB_WPEAPEBUs_map_id@@@Z
 180ffa3e0  172 networking/logic/network_session_interface.cpp ?network_life_cycle_get_membership@@YA_NPEAJ0000PEAPEBUs_network_session_peer@@0PEAKPEAPEBUs_network_session_player@@@Z
 180ffa490  210 networking/logic/network_session_interface.cpp ?network_life_cycle_get_player_index@@YAJPEBUs_player_identifier@@@Z
@@ -19086,7 +19076,7 @@
 180ffab20 1971 networking/logic/network_session_interface.cpp ?network_session_check_properties@@YAXPEAVc_network_session@@@Z
 180ffb2e0    7 networking/logic/network_session_interface.cpp ?network_session_class_is_online@@YA_NJ@Z
 180ffb2f0  730 networking/logic/network_session_interface.cpp ?network_squad_session_get_available_teams@@YAGPEAVc_network_session@@@Z
-180ffb5d0   14 networking/logic/network_session_interface.cpp ?network_session_get_current_map_id@@YA?AUs_halo_guid@@XZ
+180ffb5d0   14 networking/logic/network_session_interface.cpp ?network_session_get_current_map_id@@YA?AUHaloMapId@i343@@XZ
 180ffb5e0  657 networking/logic/network_session_interface.cpp ?network_session_get_membership@@YA_NPEBVc_network_session@@PEAJ1111PEAPEBUs_network_session_peer@@1PEAKPEAPEBUs_network_session_player@@@Z
 180ffb880  618 networking/logic/network_session_interface.cpp ?network_session_interface_add_local_user@@YAJPEBUs_player_identifier@@@Z
 180ffbaf0   20 networking/logic/network_session_interface.cpp ?network_session_interface_dispose@@YAXXZ
@@ -19143,10 +19133,10 @@
 181001860  244 networking/logic/network_session_interface.cpp ?network_squad_session_meets_cgb_game_start_conditions@@YA_NXZ
 181001960   64 networking/logic/network_session_interface.cpp ?network_squad_session_get_smallest_team@@YAJG@Z
 1810019a0  379 networking/logic/network_session_interface.cpp ?network_squad_session_set_campaign_difficulty@@YA_NF@Z
-181001b20  346 networking/logic/network_session_interface.cpp ?network_squad_session_set_coop_game_options@@YA_NAEBUs_halo_guid@@0PEB_WPEBUgame_player_options@@@Z
+181001b20  346 networking/logic/network_session_interface.cpp ?network_squad_session_set_coop_game_options@@YA_NAEBUHaloMapId@i343@@0PEB_WPEBUgame_player_options@@@Z
 181001c80  685 networking/logic/network_session_interface.cpp ?network_squad_session_set_countdown_timer@@YA_N_NJW4e_network_game_countdown_delayed_reason@@J0@Z
 181001f30  527 networking/logic/network_session_interface.cpp ?network_squad_session_set_game_variant@@YA_NPEBUs_game_variant@@PEBUs_mcc_game_variant@@@Z
-181002140  585 networking/logic/network_session_interface.cpp ?network_squad_session_set_map@@YA_NAEBUs_halo_guid@@0PEB_W@Z
+181002140  585 networking/logic/network_session_interface.cpp ?network_squad_session_set_map@@YA_NAEBUHaloMapId@i343@@0PEB_W@Z
 181002390  447 networking/logic/network_session_interface.cpp ?network_squad_session_set_custom_map@@YA_NPEBUs_map_id@@@Z
 181002550   57 networking/logic/network_session_interface.cpp ?network_squad_session_set_maximum_player_count@@YA_NJ@Z
 181002590  406 networking/logic/network_session_interface.cpp ?network_squad_session_set_next_games@@YA_NPEBDPEBUs_network_game_description@@J@Z
@@ -19224,7 +19214,7 @@
 181007a20   75 networking/session/network_session.cpp ??0s_network_message_game_variant@@QEAA@XZ
 181007a70    4 networking/session/network_session.cpp ??0s_network_message_membership_update_player@@QEAA@XZ
 181007a80  125 networking/session/network_session.cpp ??0s_network_message_parameters_request@@QEAA@XZ
-181007b00  118 networking/session/network_session.cpp ??9s_halo_guid@@QEBA_NAEBU0@@Z
+181007b00  118 networking/session/network_session.cpp ??9HaloMapId@i343@@QEBA_NAEBU01@@Z
 181007b80  799 networking/session/network_session.cpp ?acknowledge_join_request@c_network_session@@QEAA_NPEBUtransport_address@@PEBUs_network_session_join_request@@J@Z
 181007ea0   40 networking/session/network_session.cpp ?add_agreeing_peer@c_network_election_decision_manipulator@@QEAAJPEBUs_transport_secure_address@@@Z
 181007ed0   40 networking/session/network_session.cpp ?add_connected_peer@c_network_election_decision_manipulator@@QEAAJPEBUs_transport_secure_address@@@Z
@@ -19312,7 +19302,7 @@
 181013a80  170 networking/session/network_session.cpp ?get_local_peer@c_network_session@@AEBAPEBUs_local_session_peer@1@J@Z
 181013b30    7 networking/session/network_session.cpp ?get_local_peer_index@c_network_session@@QEBAJXZ
 181013b40    7 networking/session/network_session.cpp ?get_local_session_membership_update_number@c_network_session@@QEBAJXZ
-181013b50  263 networking/session/network_session.cpp ?get_map@c_network_session@@QEBA_NPEAUs_halo_guid@@0PEAPEB_W@Z
+181013b50  263 networking/session/network_session.cpp ?get_map@c_network_session@@QEBA_NPEAUHaloMapId@i343@@0PEAPEB_W@Z
 181013c60  418 networking/session/network_session.cpp ?get_map@c_network_session@@QEBA_NPEAW4e_campaign_id@@PEAW4e_map_id@@PEAPEB_W@Z
 181013e10   41 networking/session/network_session.cpp ?get_maximum_peer_count@c_network_session@@QEBAJXZ
 181013e40   41 networking/session/network_session.cpp ?get_maximum_player_count@c_network_session@@QEBAJXZ
@@ -19445,7 +19435,7 @@
 18102b480  904 networking/session/network_session.cpp ?leader_request_parameters_set_countdown_timer@c_network_session@@QEAA_N_NJ0W4e_network_game_countdown_delayed_reason@@PEBUs_player_identifier@@@Z
 18102b810  664 networking/session/network_session.cpp ?leader_request_parameters_set_end_game@c_network_session@@QEAA_NXZ
 18102bab0  790 networking/session/network_session.cpp ?leader_request_parameters_set_language@c_network_session@@QEAA_NW4e_language@@@Z
-18102bdd0 1658 networking/session/network_session.cpp ?leader_request_parameters_set_map@c_network_session@@QEAA_NAEBUs_halo_guid@@0PEB_W@Z
+18102bdd0 1658 networking/session/network_session.cpp ?leader_request_parameters_set_map@c_network_session@@QEAA_NAEBUHaloMapId@i343@@0PEB_W@Z
 18102c450 1067 networking/session/network_session.cpp ?leader_request_parameters_set_custom_map@c_network_session@@QEAA_NPEBUs_map_id@@@Z
 18102c880  897 networking/session/network_session.cpp ?leader_request_parameters_set_next_games@c_network_session@@QEAA_NPEBDPEBUs_network_game_description@@J@Z
 18102cc10  752 networking/session/network_session.cpp ?leader_request_parameters_set_privacy_mode@c_network_session@@QEAA_NJ@Z
@@ -24235,7 +24225,7 @@
 1811f0f40   11 rasterizer/dx11/rasterizer_dx11_main.cpp ?rasterizer_emblems_dispose_from_old_map@@YAXXZ
 1811f0f50  104 rasterizer/dx11/rasterizer_dx11_main.cpp ?rasterizer_emblems_initialize_for_new_map@@YAXXZ
 1811f0fc0    6 rasterizer/dx11/rasterizer_dx11_main.cpp ?D3DCompile_missing@@YAJPEBX_KPEBDPEBUD3D_SHADER_MACRO@@PEAUID3DInclude@@22IIPEAPEAUID3DBlob@@5@Z
-1811f0fd0    8 rasterizer/dx11/rasterizer_dx11_main.cpp ?rasterizer_set_texture_override@@YAXPEAX@Z
+1811f0fd0    8 rasterizer/dx11/rasterizer_dx11_main.cpp ?rasterizer_set_texture_override@@YAX_K@Z
 1811f0fe0   42 rasterizer/dx11/rasterizer_dx11_main.cpp ?compare_textures_by_last_use@@YAHPEBX0@Z
 1811f1010    3 rasterizer/dx11/rasterizer_dx11_main.cpp ?rasterizer_preload_created_textures@@YAXXZ
 1811f1020    3 rasterizer/dx11/rasterizer_dx11_main.cpp ?rasterizer_preload_shaders_dispose@@YAXXZ
@@ -25427,8 +25417,7 @@
 181310a50    - f ?starts_with@@YADU?$s_level_path_view@_W@@0@Z
 181310a90    - f ?starts_with_no_case@@YADU?$s_level_path_view@D@@0@Z
 181310b60    - f ?starts_with_no_case@@YADU?$s_level_path_view@_W@@0@Z
-181311d10    - f ?to_pair@s_campaign_level_id@@QEBA?AUs_map_and_insertion_point@@XZ
-181311d10    - f ?get_builtin_map_and_insertion_point@@YAXPEBUs_halo_guid@@PEAUs_map_and_insertion_point@@@Z
+181311d10    - f ?GetBuiltInMapAndInsertionPointPair@HaloMapId@i343@@QEBA?AUBuiltInMapAndInsertionPointPair@2@XZ
 181311fe0    - f ?mcc_campaign_extension@@YAPEBDJ@Z
 181311fe0    - f ?mcc_get_campaign_extension@@YAPEBDJ@Z
 181312060    - f ?mcc_mapinfo_extension@@YAPEBDJ@Z
@@ -27034,8 +27023,8 @@
 18163dde8    - d ??_C@_04IAGNFIBA@size@
 18163ddf0    - d ??_C@_09OJCCCDEJ@size?5?$DO?$DN?50@
 18163de14    - d __real@43fa0000
-18163df88    - d ?k_empty_campaign_id@@3Us_halo_guid@@B
-18163df98    - d ?k_empty_map_id@@3Us_halo_guid@@B
+18163df88    - d ?k_empty_campaign_id@@3UHaloMapId@i343@@B
+18163df98    - d ?k_empty_map_id@@3UHaloMapId@i343@@B
 18163dfa8    - d ??_7?$c_slot2@Vc_main_menu_list@@PEAUs_event_record@@J@@6B@
 18163dfb0    - d ??_7c_main_menu_list@@6B@
 18163e080    - d ??_7c_screen_main_menu@@6B@
@@ -27245,7 +27234,7 @@
 1816466c0    - d ?k_shell_action_controls@@3QBKB
 1816467e8    - d ??_C@_0BC@BHJNENAB@untracked?5version@
 181646940    - d ??_C@_04LOAJBDKD@true@
-181646948    - d ?k_shell_special_map_id@@3Us_halo_guid@@B
+181646948    - d ?k_shell_special_map_id@@3UHaloMapId@i343@@B
 181646958    - d ??_C@_0DL@NPBINKFA@c?3?2mcc?2main?2h2?2prjh2a2?2original@
 1816469a0    - d ??_C@_0GH@CFEOCKM@controller_index?$DN?$DNk_no_controll@
 181646a08    - d ??_C@_0DL@DEIAOIDF@c?3?2mcc?2main?2h2?2prjh2a2?2original@
@@ -27331,7 +27320,7 @@
 181647820    - d ??_C@_0FH@DGHOCPFE@shell?3RequestTeamChangeForPlaye@
 181647888    - d ??_C@_0CH@GMNGMPJL@?$CBshell_interface_engine_is_usin@
 1816478b0    - d ??_C@_0DA@BJKCEGPK@Unhandled?5event?5passed?5from?5hos@
-1816478e0    - d ??_7c_legacy_game_engine@@6B@
+1816478e0    - d ??_7LegacyGameEngine@@6B@
 181647938    - d ??_C@_1CA@MEBCNNDP@?$AAh?$AAa?$AAl?$AAo?$AA2?$AA?2?$AAm?$AAs?$AAs?$AA6?$AA4?$AA?4?$AAd?$AAl?$AAl@
 181647958    - d ??_C@_1CG@CPPPFDFE@?$AAh?$AAa?$AAl?$AAo?$AA2?$AA?2?$AAm?$AAs?$AAs?$AA6?$AA4?$AAd?$AAs?$AAp?$AA?4@
 181647980    - d ??_C@_0BD@IPMDDJOE@pSwapChain?5?$CB?$DN?5NULL@
@@ -27355,22 +27344,21 @@
 181647a80    - d __xmm@7fffffffffffffff7fffffffffffffff
 181647a90    - d __xmm@ffffffffffffffffffffffffffffffff
 181647af0    - d ??_C@_0DP@GNEHGEPP@c?3?2mcc?2main?2h2?2prjh2a2?2original@
-181647b30    - d ??_7c_halo2_game_variant@@6B@
+181647b30    - d ??_7DataAccessGameVariant@@6B@
 181647c28    - d ??_C@_15GANGMFKL@?$AA?$CF?$AAs@
 181647c30    - d ??_C@_0FC@BLIEHCKI@c?3?2mcc?2main?2h2?2prjh2a2?2original@
 181647c88    - d ??_C@_0CG@EBJIIPNL@invalid?5or?5unhandled?5game?5engin@
 181647ce8    - d ??_C@_0O@PJFGLCEL@inGameVariant@
-181647cf8    - d ??_7c_default_variant_wrapper@@6B@
-181647cf8    - d ??_7c_halo2_map_variant@@6B@
+181647cf8    - d ??_7DataAccessMapVariant@@6B@
 181647d70    - d ??_C@_1BK@IIJEKPJN@?$AAD?$AAe?$AAf?$AAa?$AAu?$AAl?$AAt?$AA?5?$AAN?$AAa?$AAm?$AAe@
 181647d90    - d ??_C@_1CI@CICLIOOH@?$AAD?$AAe?$AAf?$AAa?$AAu?$AAl?$AAt?$AA?5?$AAD?$AAe?$AAs?$AAc?$AAr?$AAi?$AAp@
-181647db8    - d ??_7c_blf_data_access@@6B@
-181647e00    - d ??_7c_levels_a_entries_wrapper@@6B@
-181647e18    - d ??_7c_levels_a_wrapper@@6B@
-181647e58    - d ??_7c_levels_b_flag_item_wrapper@@6B@
-181647e98    - d ??_7c_levels_b_entries_wrapper@@6B@
-181647eb0    - d ??_7c_levels_b_wrapper@@6B@
-181647f38    - d ??_7c_halo2_data_access@@6B@
+181647db8    - d ??_7DataAccessNetworkBlf@@6B@
+181647e00    - d ??_7?$HaloLevelsLocStringBufferDefaultWrapper@$08$0EA@@i343@@6B@
+181647e18    - d ??_7DataAccessBlfCampaign@@6B@
+181647e58    - d ??_7DataAccessScenarioInsertionPoint@@6B@
+181647e98    - d ??_7?$HaloLevelsLocStringBufferDefaultWrapper@$08$0CA@@i343@@6B@
+181647eb0    - d ??_7DataAccessBlfScenario@@6B@
+181647f38    - d ??_7DataAccessLayer@@6B@
 181647fc0    - d ??_C@_0P@BBKCEFHJ@offset?$DM?$DNm_size@
 181647fd0    - d ??_C@_0BC@PMJOAIFO@size?$CI?$CJ?$DN?$DNsizeof?$CIT?$CJ@
 181647ff0    - d ??_C@_0GL@LEGNBDIE@c?3?2mcc?2main?2shared?2source?2unifi@
@@ -47968,49 +47956,43 @@
 181d00f7c    - d ?number_of_extra_info@@3JA
 181d00f80    - d ?recursion_lock@?BD@??main_game_load_panic@@YAXXZ@4_NA
 181d00f88    - d ?g_shell_load_player_profile@@3P6A_NW4e_controller_index@@PEAUs_player_profile@@@ZEA
-181d00fec    - d ?g_shell_console_input_suppressed@@3_NA
+181d00fec    - d ?g_isExternalUIActive@@3_NA
 181d00fed    - d ?g_shell_game_start_requested@@3_NA
 181d00fef    - d ?g_shell_start_event_requested@@3_NC
-181d00ff0    - d ?g_online_host@@3PEAUs_online_host@@EA
-181d00ff0    - d ?g_game_results_host@@3PEAUs_game_results_host@@EA
-181d00ff0    - d ?g_game_state_host@@3PEAUs_game_state_host@@EA
-181d00ff0    - d ?g_input_host@@3PEAUs_input_host@@EA
-181d00ff0    - d ?g_network_host@@3PEAUs_network_host@@EA
-181d00ff8    - d ?g_shell_get_host_map@@3P6A_NPEAUs_halo_guid@@PEAFPEAPEB_WPEAJ@ZEA
+181d00ff0    - d ?g_pExternalGameEngineHost@@3PEAVIGameEngineHost@halo_interface@@EA
+181d00ff8    - d ?g_shell_get_host_map@@3P6A_NPEAUHaloMapId@i343@@PEAFPEAPEAEPEAK@ZEA
 181d01000    - d ?g_shell_display@@3PEAUs_shell_display@@EA
 181d01008    - d ?g_shell_resource@@3PEAUs_shell_resource@@EA
-181d01010    - d ?g_shell_exit_reason@@3JA
+181d01010    - d ?g_shell_exit_reason@@3W4EGameRestartReason@halo_interface@@A
 181d01014    - d ?g_shell_unknown_181d01014@@3_NC
 181d01016    - d ?g_shell_save_and_exit_requested@@3_NA
 181d01017    - d ?g_shell_end_game_requested@@3_NA
-181d01018    - d ?g_shell_game_complete@@3P6AXPEAUs_shell_host@@@ZEA
+181d01018    - d ?g_shell_game_complete@@3P6AXPEAVIGameEngineHost@halo_interface@@@ZEA
 181d01020    - d ?g_shell_reload_profiles_requested@@3_NA
 181d01021    - d ?g_shell_s3d_level_load_finished@@3_NA
 181d01022    - d ?g_shell_use_anisotropic_filtering@@3_NA
 181d01023    - d ?g_is_allow_vsync@@3_NA
 181d01025    - d ?g_shell_pending_host_action_181d01025@@3_NA
-181d01028    - d ?g_shell_launch_unknown_50@@3PEBXEB
+181d01028    - d ?g_external_host_secure_address@@3PEBXEB
 181d01030    - d ?g_shell_game_options@@3Ugame_options@@A
-181d02830    - d ?g_shell_player_settings@@3PAUs_shell_player_settings@@A
-181d05360    - d ?g_shell_launch_parameters@@3Us_shell_launch_parameters@@A
-181d31270    - d ?g_shell_external_save_data@@3Us_external_save_data@@A
-181d31270    - d ?g_shell_map_pair_src@@3Us_shell_map_pair@@A
+181d02830    - d ?g_shell_player_settings@@3PAUUserSettingsData@halo_interface@@A
+181d05360    - d ?g_externalLaunchOptions@@3Us_game_options@halo_interface@@A
 181d31290    - d ?g_shell_use_host_resolution@@3_NA
 181d31291    - d ?g_shell_launch_flag@@3_NA
 181d31292    - d ?shell_application_paused@@3_NA
 181d31293    - d ?g_shell_launch_active@@3_NA
 181d31294    - d ?g_shell_pending_host_action_time@@3KA
-181d31298    - d ?g_shell_exit_context@@3PEAXEA
+181d31298    - d ?g_shell_exit_context@@3PEBDEB
 181d312a0    - d ?g_shell_event_queue@@3Vc_shell_event_queue@@A
 181d316e0    - d ?shell_command_line_flags@@3PAJA
 181d3175c    - d ?g_shell_external_launch@@3_NA
 181d3175d    - d ?g_shell_frame_started@@3_NA
 181d31760    - d ?shell_unknown_data@@3PAEA
 181d31780    - d ?g_external_launch_state@@3JA
-181d31788    - d ?g_pLegacyGameEngine@@3PEAVc_legacy_game_engine@@EA
+181d31788    - d ?g_pLegacyGameEngine@@3PEAVLegacyGameEngine@@EA
 181d317a0    - d ?shell_product_id@@3PA_WA
-181d318a0    - d ?event@?4??shell_ready_to_restart@@YAXJPEAX@Z@4Vc_network_event@@A
-181d318ac    - d ?$TSS0@?4??shell_ready_to_restart@@YAXJPEAX@Z@4HA
+181d318a0    - d ?event@?4??shell_ready_to_restart@@YAXW4EGameRestartReason@halo_interface@@PEBD@Z@4Vc_network_event@@A
+181d318ac    - d ?$TSS0@?4??shell_ready_to_restart@@YAXW4EGameRestartReason@halo_interface@@PEBD@Z@4HA
 181d318b0    - d ?event@?4??shell_interface_s3d_level_load_mark_finished@@YAX_N@Z@4Vc_network_event@@A
 181d318bc    - d ?$TSS0@?4??shell_interface_s3d_level_load_mark_finished@@YAX_N@Z@4HA
 181d318c0    - d ?event@?4??shell_change_external_launch_state@@YAXJ@Z@4Vc_network_event@@A
@@ -48078,7 +48060,7 @@
 181d31a7c    - d ?$TSS0@?4??mcc_camera_get_field_of_view@@YA_NJPEAM@Z@4HA
 181d31a80    - d ?cached_fov@?4??external_get_vehicle_field_of_view@@YA_NJPEAM@Z@4MA
 181d31a84    - d ?$TSS0@?4??external_get_vehicle_field_of_view@@YA_NJPEAM@Z@4HA
-181d31a90    - d ?settings@?4??shell_get_audio_device_id@@YAPEB_WXZ@4Us_shell_audio_settings@@A
+181d31a90    - d ?settings@?4??shell_get_audio_device_id@@YAPEB_WXZ@4Us_game_audio_settings@@A
 181d31da4    - d ?$TSS0@?4??shell_get_audio_device_id@@YAPEB_WXZ@4HA
 181d31da8    - d ?shell_suppress_messages@@3_NA
 181d31da9    - d ?shell_idling_while_loading@@3_NA
@@ -48480,9 +48462,9 @@
 183576c90    - d ?g_skip_cinematic_held@@3PAJA
 183576c90    - d ?g_183576c90@@3_JA
 183576ca0    - d ?player_control_globals@@3PEAUs_player_control_globals@@EA
-183576ca8    - d ?g_default_campaign_id@@3Us_halo_guid@@A
-183576cb8    - d ?g_default_campaign_map_id@@3Us_halo_guid@@A
-183576cb8    - d ?g_first_campaign_map_id@@3Us_halo_guid@@A
+183576ca8    - d ?g_default_campaign_id@@3UHaloMapId@i343@@A
+183576cb8    - d ?g_default_campaign_map_id@@3UHaloMapId@i343@@A
+183576cb8    - d ?g_first_campaign_map_id@@3UHaloMapId@i343@@A
 183576cd0    - d ?recover_saved_games_hack@@3_NA
 183576cd8    - d ?g_gamestate_allocation@@3PEAVc_gamestate_allocation@@EA
 183576ce0    - d ?game_state_globals@@3Us_game_state_globals@@A
@@ -48495,7 +48477,7 @@
 18357c360    - d ?g_display_rumble_status_lines@@3_NA
 18357c364    - d ?g_simulated_controller_index@@3JA
 18357c368    - d ?g_input_window_override@@3PEAPEAXEA
-18357c370    - d ?g_host_input_states@@3PAUs_host_input_state@@A
+18357c370    - d ?g_host_input_states@@3PAUInputDeviceState@halo_interface@@A
 18357c830    - d ?input_vibrations@@3PAUinput_device_vibration@@A
 18357c858    - d ?g_external_gamepad@@3PEAXEA
 18357c870    - d ?g_rumble_status_lines@@3PAUs_status_line@@A
@@ -49735,11 +49717,11 @@
 183b2e6f8    - d ?event@?CO@??network_life_cycle_create_local_squad@@YA_NJ_NPEBUs_transport_secure_identifier@@PEBUs_transport_secure_key@@PEB_W@Z@4Vc_network_event@@A
 183b2e704    - d ?$TSS1@?CO@??network_life_cycle_create_local_squad@@YA_NJ_NPEBUs_transport_secure_identifier@@PEBUs_transport_secure_key@@PEB_W@Z@4HA
 183b2e711    - d ?g_current_map_failed_to_load@@3_NA
-183b2e718    - d ?g_shell_launch_player_team@@3P6AJ_K@ZEA
+183b2e718    - d ?g_shell_get_external_team_assignment@@3P6AJ_K@ZEA
 183b2e720    - d ?session_interface_globals@@3Us_network_session_interface_globals@@A
-183b2ed50    - d ?g_current_map_id@@3Us_halo_guid@@A
-183b2ed60    - d ?event@?2??network_squad_session_set_coop_game_options@@YA_NAEBUs_halo_guid@@0PEB_WPEBUgame_player_options@@@Z@4Vc_network_event@@A
-183b2ed6c    - d ?$TSS0@?2??network_squad_session_set_coop_game_options@@YA_NAEBUs_halo_guid@@0PEB_WPEBUgame_player_options@@@Z@4HA
+183b2ed50    - d ?g_current_map_id@@3UHaloMapId@i343@@A
+183b2ed60    - d ?event@?2??network_squad_session_set_coop_game_options@@YA_NAEBUHaloMapId@i343@@0PEB_WPEBUgame_player_options@@@Z@4Vc_network_event@@A
+183b2ed6c    - d ?$TSS0@?2??network_squad_session_set_coop_game_options@@YA_NAEBUHaloMapId@i343@@0PEB_WPEBUgame_player_options@@@Z@4HA
 183b2ed70    - d ?event@?DA@??network_squad_session_delegate_leadership@@YA_NJ@Z@4Vc_network_event@@A
 183b2ed7c    - d ?$TSS0@?DA@??network_squad_session_delegate_leadership@@YA_NJ@Z@4HA
 183b2ed80    - d ?event@?DG@??network_squad_session_delegate_leadership@@YA_NJ@Z@4Vc_network_event@@A
@@ -49963,12 +49945,12 @@
 183b32ecc    - d ?$TSS1@?CL@??leader_request_parameters_set_custom_map@c_network_session@@QEAA_NPEBUs_map_id@@@Z@4HA
 183b32ed0    - d ?event@?DB@??leader_request_parameters_set_custom_map@c_network_session@@QEAA_NPEBUs_map_id@@@Z@4Vc_network_event@@A
 183b32edc    - d ?$TSS2@?DB@??leader_request_parameters_set_custom_map@c_network_session@@QEAA_NPEBUs_map_id@@@Z@4HA
-183b32ee0    - d ?event@?DD@??leader_request_parameters_set_map@c_network_session@@QEAA_NAEBUs_halo_guid@@0PEB_W@Z@4Vc_network_event@@A
-183b32eec    - d ?$TSS0@?DD@??leader_request_parameters_set_map@c_network_session@@QEAA_NAEBUs_halo_guid@@0PEB_W@Z@4HA
-183b32ef0    - d ?event@?DJ@??leader_request_parameters_set_map@c_network_session@@QEAA_NAEBUs_halo_guid@@0PEB_W@Z@4Vc_network_event@@A
-183b32efc    - d ?$TSS1@?DJ@??leader_request_parameters_set_map@c_network_session@@QEAA_NAEBUs_halo_guid@@0PEB_W@Z@4HA
-183b32f00    - d ?event@?DP@??leader_request_parameters_set_map@c_network_session@@QEAA_NAEBUs_halo_guid@@0PEB_W@Z@4Vc_network_event@@A
-183b32f0c    - d ?$TSS2@?DP@??leader_request_parameters_set_map@c_network_session@@QEAA_NAEBUs_halo_guid@@0PEB_W@Z@4HA
+183b32ee0    - d ?event@?DD@??leader_request_parameters_set_map@c_network_session@@QEAA_NAEBUHaloMapId@i343@@0PEB_W@Z@4Vc_network_event@@A
+183b32eec    - d ?$TSS0@?DD@??leader_request_parameters_set_map@c_network_session@@QEAA_NAEBUHaloMapId@i343@@0PEB_W@Z@4HA
+183b32ef0    - d ?event@?DJ@??leader_request_parameters_set_map@c_network_session@@QEAA_NAEBUHaloMapId@i343@@0PEB_W@Z@4Vc_network_event@@A
+183b32efc    - d ?$TSS1@?DJ@??leader_request_parameters_set_map@c_network_session@@QEAA_NAEBUHaloMapId@i343@@0PEB_W@Z@4HA
+183b32f00    - d ?event@?DP@??leader_request_parameters_set_map@c_network_session@@QEAA_NAEBUHaloMapId@i343@@0PEB_W@Z@4Vc_network_event@@A
+183b32f0c    - d ?$TSS2@?DP@??leader_request_parameters_set_map@c_network_session@@QEAA_NAEBUHaloMapId@i343@@0PEB_W@Z@4HA
 183b32f10    - d ?event@?DD@??leader_request_parameters_set_next_games@c_network_session@@QEAA_NPEBDPEBUs_network_game_description@@J@Z@4Vc_network_event@@A
 183b32f1c    - d ?$TSS0@?DD@??leader_request_parameters_set_next_games@c_network_session@@QEAA_NPEBDPEBUs_network_game_description@@J@Z@4HA
 183b32f20    - d ?event@?FM@??leader_request_parameters_set_next_games@c_network_session@@QEAA_NPEBDPEBUs_network_game_description@@J@Z@4Vc_network_event@@A
@@ -51048,7 +51030,7 @@
 183b3ea78    - d ?last_check_timestamp@?4??network_automation_observer_update@@YAXXZ@4KA
 183b3ea80    - d ?event@?5??network_shutdown_transport@@YAXPEAX@Z@4Vc_network_event@@A
 183b3ea8c    - d ?$TSS0@?5??network_shutdown_transport@@YAXPEAX@Z@4HA
-183b3ea90    - d ?g_shell_launch_unknown_58@@3PEBXEB
+183b3ea90    - d ?g_external_host_address@@3PEBXEB
 183b3eaa0    - d ?transport_security_globals@@3Us_transport_security_globals@@A
 183b3ebd0    - d ?event@?8??transport_secure_key_create@@YA_NJJ_N@Z@4Vc_network_event@@A
 183b3ebdc    - d ?$TSS0@?8??transport_secure_key_create@@YA_NJJ_N@Z@4HA
@@ -53560,7 +53542,7 @@
 183df0a94    - d ?g_report_texture_usage@@3_NA
 183df0ea0    - d ?g_vertex_shader_constants@@3V?$c_shader_constants@$0BAA@@@A
 183df1eb0    - d ?g_pixel_shader_constants@@3V?$c_shader_constants@$0CA@@@A
-183df20c0    - d ?rasterizer_texture_override@@3PEAXEA
+183df20c0    - d ?rasterizer_texture_override@@3_KA
 183df20c8    - d ?global_d3d_texture_motion_sensor@@3PEAUID3D11ShaderResourceView@@EA
 183df20c8    - d ?global_d3d_texture_secondary_2@@3PEAUID3D11ShaderResourceView@@EA
 183df20d0    - d ?global_d3d_surface_motion_sensor@@3PEAUID3D11RenderTargetView@@EA

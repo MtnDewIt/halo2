@@ -716,11 +716,11 @@ static void network_search_censor_strings(
 		session->status_data.strings_checked,
 		session->status_data.session_description,
 		NUMBEROF(session->status_data.session_description),
-		session->status_data.games_included >= 1 && session->status_data.games[0].mcc_map_id.IsNull() ? session->status_data.games[0].custom_map_id.map_name : NULL,
+		session->status_data.games_included >= 1 && session->status_data.games[0].mcc_map_id.is_null() ? session->status_data.games[0].custom_map_id.map_name : NULL,
 		NUMBEROF(session->status_data.games[0].custom_map_id.map_name),
 		session->status_data.games_included >= 1 && !TEST_BIT(session->status_data.games[0].variant.flags, _game_variant_built_in_bit) ? session->status_data.games[0].variant.name : NULL,
 		NUMBEROF(session->status_data.games[0].variant.name),
-		session->status_data.games_included >= 2 && session->status_data.games[1].mcc_map_id.IsNull() ? session->status_data.games[1].custom_map_id.map_name : NULL,
+		session->status_data.games_included >= 2 && session->status_data.games[1].mcc_map_id.is_null() ? session->status_data.games[1].custom_map_id.map_name : NULL,
 		NUMBEROF(session->status_data.games[1].custom_map_id.map_name),
 		session->status_data.games_included >= 2 && !TEST_BIT(session->status_data.games[1].variant.flags, _game_variant_built_in_bit) ? session->status_data.games[1].variant.name : NULL,
 		NUMBEROF(session->status_data.games[1].variant.name));

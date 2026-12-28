@@ -28,6 +28,8 @@ extern "C" void *memcpy(void *, void const *, size_t);
 #include "text/host_font.h"
 #include "text/std_vector.h"
 #include "text/unicode.h"
+#include "shell/haloshellinterface.h"
+#include "shell/shell_halo_interface.h"
 
 /* ---------- constants */
 
@@ -200,9 +202,9 @@ e_font_id font_get_low_resolution_font(e_font_id normal_font)
 
 static bool use_host_fonts()
 {
-	s_text_game_engine *engine = static_cast<s_text_game_engine *>(shell_get_game_engine());
+	halo_interface::IGameEngineHost *host = shell_get_external_host();
 	bool enabled = false;
-	return engine && engine->get_setting(6, &enabled, 0) && enabled;
+	return host && host->GetGameSetting(_game_setting_new_font_package, &enabled, NULL) && enabled;
 }
 
 static char const *font_get_name(e_font_id font)
@@ -226,9 +228,9 @@ bool font_get_host_character(wchar_t character, s_host_font_character *metrics, 
 {
 	if (use_host_fonts())
 	{
-		s_text_game_engine *engine = static_cast<s_text_game_engine *>(shell_get_game_engine());
+		halo_interface::IGameEngineHost *host = shell_get_external_host();
 		e_font_id font = font_drawing_globals.current_font;
-		return engine->get_font_character(character, metrics, font_get_size(font), scale, font_get_name(font));
+		return host->FontPreCacheCharacter(character, metrics, font_get_size(font), scale, font_get_name(font));
 	}
 
 	return false;
@@ -422,8 +424,8 @@ void draw_string_set_font(e_font_id font)
 
 	if (use_host_fonts())
 	{
-		static_cast<s_text_game_engine *>(shell_get_game_engine())->get_font_metrics(font_get_size(font), 1.0f, font_get_name(font),
-			&font_drawing_globals.ascending_height, &font_drawing_globals.descending_height);
+		shell_get_external_host()->FontSetSelection(font_get_size(font), 1.0f, font_get_name(font),
+			(word *)&font_drawing_globals.ascending_height, (word *)&font_drawing_globals.descending_height);
 	}
 }
 
@@ -661,7 +663,7 @@ bool is_private_use_icon(wchar_t character);
 bool font_cache_try_get_packed_pixels(e_character_data_index character_data_index, void **out_pixels);
 
 /* Hands a character of our own font to the host's; the name is ours. */
-bool host_font_add_character(wchar_t character, e_font_id font, long size, real scale, s_text_game_engine *engine);
+bool host_font_add_character(wchar_t character, e_font_id font, long size, real scale, halo_interface::IGameEngineHost *host);
 
 bool precache_wchar_string_for_font(wchar_t const *string, e_font_id font, real scale)
 {
@@ -669,7 +671,7 @@ bool precache_wchar_string_for_font(wchar_t const *string, e_font_id font, real 
 
 	if (use_host_fonts())
 	{
-		s_text_game_engine *engine = static_cast<s_text_game_engine *>(shell_get_game_engine());
+		halo_interface::IGameEngineHost *host = shell_get_external_host();
 		size_t length = ustrlen(string);
 		long size = font_get_size(font);
 		bool characters_available = true;
@@ -683,23 +685,23 @@ bool precache_wchar_string_for_font(wchar_t const *string, e_font_id font, real 
 
 			if (!characters.contains(character))
 			{
-				if (is_private_use_icon(character) && !engine->has_font_character(character, size, scale, font_get_name(font)))
+				if (is_private_use_icon(character) && !host->FontTestCharacter(character, size, scale, font_get_name(font)))
 				{
-					characters_available &= host_font_add_character(character, font, size, scale, engine);
+					characters_available &= host_font_add_character(character, font, size, scale, host);
 				}
 
 				characters.push_back(character);
 			}
 		}
 
-		result = engine->precache_string(string, size, scale, font_get_name(font));
+		result = host->FontTestString(string, size, scale, font_get_name(font));
 		result &= characters_available;
 	}
 
 	return result;
 }
 
-bool host_font_add_character(wchar_t character, e_font_id font, long size, real scale, s_text_game_engine *engine)
+bool host_font_add_character(wchar_t character, e_font_id font, long size, real scale, halo_interface::IGameEngineHost *host)
 {
 	utf32 utf32_character;
 	void *packed_pixels;
@@ -730,8 +732,8 @@ bool host_font_add_character(wchar_t character, e_font_id font, long size, real 
 				source++;
 			}
 
-			engine->add_font_character(character, size, scale, font_get_name(font), font_character->bitmap_width, font_character->bitmap_height, font_character->bitmap_origin_y,
-				bitmap_2d_address(bitmap, 0, 0, 0), font_character->bitmap_width * sizeof(unsigned long));
+			host->FontSet(character, size, scale, font_get_name(font), font_character->bitmap_width, font_character->bitmap_height, font_character->bitmap_origin_y,
+				(char const *)bitmap_2d_address(bitmap, 0, 0, 0), font_character->bitmap_width * sizeof(unsigned long));
 			bitmap_delete(bitmap);
 
 			return true;
@@ -913,8 +915,8 @@ s_line_results build_one_line_of_text_to_draw(real_point2d const *cursor, real_r
 				real kerning_offset;
 				if (use_host_fonts())
 				{
-					s_text_game_engine *engine = static_cast<s_text_game_engine *>(shell_get_game_engine());
-					kerning_offset = engine->get_kerning_pair_offset((wchar_t)parse_state->previous_character.character, (wchar_t)parse_state->character.character, font_get_size(parse_state->font), 1.0f, font_get_name(parse_state->font)) * scale;
+					halo_interface::IGameEngineHost *host = shell_get_external_host();
+					kerning_offset = host->FontGetKerningPairOffset((wchar_t)parse_state->previous_character.character, (wchar_t)parse_state->character.character, font_get_size(parse_state->font), 1.0f, font_get_name(parse_state->font)) * scale;
 				}
 				else
 				{
@@ -1345,8 +1347,8 @@ void draw_utf32_string_partial(
 					real kerning_offset;
 					if (use_host_fonts())
 					{
-						s_text_game_engine *engine = static_cast<s_text_game_engine *>(shell_get_game_engine());
-						kerning_offset = engine->get_kerning_pair_offset((wchar_t)parse_state.previous_character.character, (wchar_t)parse_state.character.character, font_get_size(parse_state.font), font_drawing_globals.scale, font_get_name(parse_state.font)) * scale;
+						halo_interface::IGameEngineHost *host = shell_get_external_host();
+						kerning_offset = host->FontGetKerningPairOffset((wchar_t)parse_state.previous_character.character, (wchar_t)parse_state.character.character, font_get_size(parse_state.font), font_drawing_globals.scale, font_get_name(parse_state.font)) * scale;
 					}
 					else
 					{

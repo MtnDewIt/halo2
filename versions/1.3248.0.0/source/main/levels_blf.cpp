@@ -30,11 +30,11 @@ void s_blf_chunk_campaign::initialize(void)
 {
 	memset(this, 0, sizeof(*this));
 	header.setup(k_chunk_type, sizeof(*this), k_version_major, k_version_minor);
-	campaign_id = s_halo_guid();
+	campaign_id = i343::HaloCampaignId();
 	type = 0;
-	for (s_halo_guid &map_id : map_ids)
+	for (i343::HaloMapId &map_id : map_ids)
 	{
-		map_id = s_halo_guid();
+		map_id = i343::HaloMapId();
 	}
 	memset(names, 0, sizeof(names));
 }
@@ -48,8 +48,8 @@ void s_blf_chunk_scenario::initialize(void)
 {
 	memset(this, 0, sizeof(*this));
 	header.setup(k_chunk_type, sizeof(*this), k_version_major, k_version_minor);
-	map_id = s_halo_guid();
-	flags = 0;
+	map_id = i343::HaloMapId();
+	flags.clear();
 	memset(names, 0, sizeof(names));
 	memset(scenario_file, 0, sizeof(scenario_file));
 	memset(maximum_teams, 0, sizeof(maximum_teams));

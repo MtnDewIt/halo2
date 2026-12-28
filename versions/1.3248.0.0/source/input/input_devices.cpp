@@ -7,6 +7,7 @@
 #include "cseries/cseries.h"
 #include "cseries/cseries_errors.h"
 #include "input/input_devices.h"
+#include "shell/shell_halo_interface.h"
 
 #include <wchar.h>
 #include <wbemidl.h>
@@ -22,7 +23,6 @@ inline bool operator==(GUID const &a, GUID const &b)
 
 typedef void (*FARPROC)();
 extern "C" __declspec(dllimport) FARPROC GetProcAddress(HMODULE, char const *);
-bool shell_has_external_host(void);
 bool host_set_controller_vibration(unsigned long user_index, word left, word right, word left_trigger, word right_trigger);
 struct s_xinput_vibration
 {
@@ -611,15 +611,15 @@ void host_input_device::update()
 {
 	if (shell_has_external_host())
 	{
-		s_host_input_state const &state = g_host_input_states[m_user_index];
+		halo_interface::InputDeviceState const &state = g_host_input_states[m_user_index];
 		m_last_error = ERROR_SUCCESS;
-		m_state.left_trigger = state.left_trigger;
-		m_state.right_trigger = state.right_trigger;
-		m_state.thumb_left_x = state.thumb_left_x;
-		m_state.thumb_left_y = state.thumb_left_y;
-		m_state.thumb_right_x = state.thumb_right_x;
-		m_state.thumb_right_y = state.thumb_right_y;
-		m_state.buttons = (word)state.buttons;
+		m_state.left_trigger = state.gamepad.left_trigger;
+		m_state.right_trigger = state.gamepad.right_trigger;
+		m_state.thumb_left_x = state.gamepad.left_thumb_x;
+		m_state.thumb_left_y = state.gamepad.left_thumb_y;
+		m_state.thumb_right_x = state.gamepad.right_thumb_x;
+		m_state.thumb_right_y = state.gamepad.right_thumb_y;
+		m_state.buttons = (word)state.gamepad.gamepad_buttons;
 	}
 	else
 	{

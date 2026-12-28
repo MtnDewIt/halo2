@@ -12,6 +12,7 @@
 #include "rasterizer/rasterizer_settings.h"
 #include "render/render.h"
 #include "shell/shell.h"
+#include "shell/shell_halo_interface.h"
 #include "shell/shell_pc.h"
 
 #ifdef TAG_BUILD
@@ -127,7 +128,6 @@ extern "C"
 
 /* ---------- prototypes */
 
-bool shell_has_external_host(void);
 bool rasterizer_is_windowed(void);
 unsigned long rasterizer_get_window_style(long display_mode, unsigned long *ex_style);
 bool rasterizer_reset_device(bool unused);

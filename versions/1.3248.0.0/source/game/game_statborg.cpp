@@ -73,9 +73,9 @@ class c_game_engine;
 
 void game_engine_send_medal_event(long cause_player_index, long effect_player_index, e_game_results_medal medal);
 
-bool game_incidents_notify_05(long player_index, long unused, byte damage_info, long victim_object_index);
-bool game_incidents_notify_43(long killer_object_index, long victim_object_index, long player_index, byte damage_info);
-bool game_incidents_notify_kills(long killer_player_index, long victim_player_index, byte damage_info);
+bool game_incidents_notify_betrayal(long player_index, long unused, byte damage_info, long victim_object_index);
+bool game_incidents_notify_death(long killer_object_index, long victim_object_index, long player_index, byte damage_info);
+bool game_incidents_broadcast_kill(long killer_player_index, long victim_player_index, byte damage_info);
 void game_campaign_results_stat_increment_player_count(long player_index);
 
 /* ---------- globals */
@@ -1236,7 +1236,7 @@ void game_campaign_record_kill(long dead_object_index, long killing_player_index
 					killing_unit_index = killing_object_index;
 				}
 			}
-			game_incidents_notify_43(killing_player_index, killing_unit_index, dead_player_index, damage_reporting_info);
+			game_incidents_notify_death(killing_player_index, killing_unit_index, dead_player_index, damage_reporting_info);
 			game_campaign_results_stat_increment_player_count(dead_player_index);
 		}
 
@@ -1244,11 +1244,11 @@ void game_campaign_record_kill(long dead_object_index, long killing_player_index
 		{
 			if (dead_player_index != NONE && dead_player_index != killing_player_index)
 			{
-				game_incidents_notify_kills(killing_player_index, dead_player_index, damage_reporting_info);
+				game_incidents_broadcast_kill(killing_player_index, dead_player_index, damage_reporting_info);
 			}
 			if (game_campaign_kill_is_betrayal(killing_player_index, dead_player_index, dead_object_index))
 			{
-				game_incidents_notify_05(killing_player_index, dead_player_index, damage_reporting_info, dead_object_index);
+				game_incidents_notify_betrayal(killing_player_index, dead_player_index, damage_reporting_info, dead_object_index);
 			}
 		}
 	}

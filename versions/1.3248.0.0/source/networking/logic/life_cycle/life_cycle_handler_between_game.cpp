@@ -11,7 +11,10 @@
 #include "networking/network_time.h"
 #include "networking/session/network_session.h"
 #include "saved_games/game_variant.h"
+#include "shell/gameenginehelpers.h"
 #include "shell/halo_guid.h"
+#include "shell/haloshellinterface.h"
+#include "shell/shell_halo_interface.h"
 
 #undef memcpy
 
@@ -21,54 +24,23 @@
 
 /* ---------- types */
 
-/* what the shell passes for the next game; only the parts that are used here */
-struct s_shell_launch_parameters
-{
-	s_shell_launch_parameters();
-
-	byte unknown00[0x10];
-	long mcc_map_id;
-	byte unknown14[0x2EC];
-	s_game_variant game_variant;
-	s_mcc_game_variant_base game_variant_data;
-	byte unknown650[0x1C8B0];
-	s_mcc_game_variant_sub game_variant_fileshare_data;
-	byte unknown1D308[0xEC28];
-};
-static_assert(sizeof(s_shell_launch_parameters) == 0x2BF30, "s_shell_launch_parameters");
-
 struct s_shell_game_variant
 {
 	s_game_variant game_variant;
 	s_mcc_game_variant_base game_variant_data;
 };
 
-struct s_between_game_engine
-{
-	struct s_functions
-	{
-		void *unused[26];
-		bool (*get_next_game)(s_between_game_engine *engine, s_shell_launch_parameters *next_game, bool start_conditions_missing);
-	};
-
-	s_functions const *functions;
-};
-
 /* ---------- prototypes */
 
-void *shell_get_game_engine(void);
-bool shell_launch_mode_4(void);
 bool network_squad_session_meets_cgb_game_start_conditions();
 word network_squad_session_get_available_teams();
 void network_session_update_team_indices(c_network_session *session, bool teams_enabled, bool force_even_teams, long available_team_count, long mode);
 s_game_variant const *user_interface_game_settings_get_game_variant();
 bool user_interface_game_settings_set_game_variant(s_game_variant const *variant, s_mcc_game_variant const *mcc_variant);
-bool user_interface_game_settings_set_map(s_halo_guid const &mcc_campaign_id, s_halo_guid const &mcc_map_id);
+bool user_interface_game_settings_set_map(i343::HaloMapId const &mcc_campaign_id, i343::HaloMapId const &mcc_map_id);
 long levels_constants_get_map_id_from_mcc_map_id(long mcc_map_id);
-s_halo_guid legacy_map_id_to_guid(long map_id);
 void shell_publish_current_game_variant(void);
 void shell_publish_map_variant(void);
-bool shell_flag_14(void);
 bool game_engine_variant_validate(s_game_variant *variant);
 
 /* ---------- public code */
@@ -125,14 +97,14 @@ bool c_life_cycle_state_handler_between_game::update()
 		else if (squad_session->is_host())
 		{
 			bool start_conditions_missing = !network_squad_session_meets_cgb_game_start_conditions();
-			s_between_game_engine *engine = static_cast<s_between_game_engine *>(shell_get_game_engine());
-			s_shell_launch_parameters next_game;
+			halo_interface::IGameEngineHost *host = shell_get_external_host();
+			halo_interface::s_game_options next_game;
 
-			if (engine && engine->functions->get_next_game(engine, &next_game, start_conditions_missing))
+			if (host && host->QueryGameOptionsCondition(&next_game, start_conditions_missing))
 			{
 				m_next_game_requested = true;
 
-				s_halo_guid mcc_map_id = legacy_map_id_to_guid(levels_constants_get_map_id_from_mcc_map_id(next_game.mcc_map_id));
+				i343::HaloMapId mcc_map_id = GameEngineHelpers::LocalMapIdToHaloMapId((e_map_id)levels_constants_get_map_id_from_mcc_map_id(next_game.legacy_map_id));
 				match_vassert(THIS_FILE, 113, !(mcc_map_id.data1 == 0 && mcc_map_id.data2 == 0 && mcc_map_id.data3 == 0 && mcc_map_id.tail() == 0), "mcc_map_id.IsNotNull()");
 				user_interface_game_settings_set_map(k_empty_campaign_id, mcc_map_id);
 
@@ -143,10 +115,10 @@ bool c_life_cycle_state_handler_between_game::update()
 				memcpy(&mcc_variant.authored_timestamp, &variant.game_variant_data.authored_timestamp, 4 * sizeof(mcc_variant.authored_timestamp));
 				ustrnzcpy(mcc_variant.description, variant.game_variant_data.description, NUMBEROF(mcc_variant.description));
 				ustrnzcpy(mcc_variant.name, variant.game_variant_data.name, NUMBEROF(mcc_variant.name));
-				mcc_variant.sub = next_game.game_variant_fileshare_data;
+				mcc_variant.sub = *(s_mcc_game_variant_sub const *)&next_game.game_variant_metadata;
 				user_interface_game_settings_set_game_variant(&variant.game_variant, &mcc_variant);
 
-				if (shell_launch_mode_4())
+				if (shell_has_four_teams())
 				{
 					bool force_even_teams = true;
 					s_game_variant const *game_variant = user_interface_game_settings_get_game_variant();
@@ -199,7 +171,7 @@ void c_life_cycle_state_handler_between_game::exit(
 {
 	c_life_cycle_state_handler::exit(to);
 
-	if (shell_flag_14() && !get_manager()->get_active_squad_session()->is_host())
+	if (shell_is_server_session() && !get_manager()->get_active_squad_session()->is_host())
 	{
 		shell_publish_current_game_variant();
 		shell_publish_map_variant();

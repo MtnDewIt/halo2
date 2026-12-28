@@ -22,6 +22,7 @@
 #include "rasterizer/rasterizer_globals.h"
 #include "rasterizer/rasterizer_settings.h"
 #include "shell/shell.h"
+#include "shell/shell_halo_interface.h"
 
 #undef memset
 
@@ -47,7 +48,6 @@ struct _wmv_globals
 
 /* ---------- prototypes */
 
-void *shell_get_game_engine(void);
 void rasterizer_blackness_window_initialize(void);
 bool rasterizer_reset_device(bool unused);
 bool rasterizer_restore_display_settings(DWORD flags);
@@ -161,7 +161,7 @@ bool bink_disabled(void)
 {
 	bool disabled = false;
 
-	if (shell_get_game_engine())
+	if (shell_get_external_host())
 	{
 		disabled = true;
 	}

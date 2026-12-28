@@ -20,7 +20,9 @@
 #include "networking/transport/transport.h"
 #include "networking/transport/transport_security.h"
 #include "saved_games/game_variant.h"
+#include "shell/gameenginehelpers.h"
 #include "shell/shell.h"
+#include "shell/shell_halo_interface.h"
 #include "simulation/simulation.h"
 
 #undef memcpy
@@ -51,10 +53,6 @@ void game_results_set_game_end_reason(long reason);
 void simulation_queue_game_global_event(long event_type);
 bool network_squad_session_meets_cgb_game_start_conditions();
 bool game_variant_autosave(s_game_variant *game_variant, s_mcc_game_variant const *additional_game_variant_data);
-e_campaign_id campaign_id_from_guid(s_halo_guid const &campaign);
-long legacy_map_id_from_guid(s_halo_guid const &guid);
-void *shell_get_game_engine(void);
-bool shell_flag_14(void);
 long shell_get_launch_local_player_index(void);
 bool shell_interface_s3d_is_ready(void);
 void shell_interface_s3d_level_load_mark_finished(bool finished);
@@ -67,7 +65,7 @@ extern bool g_shell_flag_183b36b8d;
 /* ---------- inline code */
 
 static inline unsigned __int64 halo_guid_tail(
-	s_halo_guid const &guid)
+	i343::HaloMapId const &guid)
 {
 	unsigned __int64 high = guid.data4[0];
 	high = (high << 8) | guid.data4[1];
@@ -84,7 +82,7 @@ static inline unsigned __int64 halo_guid_tail(
 }
 
 static inline bool halo_guid_is_null(
-	s_halo_guid const &guid)
+	i343::HaloMapId const &guid)
 {
 	return guid.data1 == 0 && guid.data2 == 0 && guid.data3 == 0 && halo_guid_tail(guid) == 0;
 }
@@ -142,7 +140,7 @@ bool c_life_cycle_state_handler_in_game::update()
 					{
 						game_results_set_game_end_reason(6);
 						NETWORK_EVENT(_network_event_level_message, ("h2a2: squad_session->session_mode_transition(_network_session_mode_post_game)"));
-						if (shell_flag_14())
+						if (shell_is_server_session())
 						{
 							squad_session->session_mode_transition(_network_session_mode_between_game);
 						}
@@ -182,7 +180,7 @@ bool c_life_cycle_state_handler_in_game::update()
 						}
 					}
 
-					if (shell_flag_14() && game_in_progress())
+					if (shell_is_server_session() && game_in_progress())
 					{
 						assign_leader_with_players();
 					}
@@ -190,15 +188,15 @@ bool c_life_cycle_state_handler_in_game::update()
 
 				if (game_in_progress() && game_options_get()->game_instance == m_game_instance)
 				{
-					s_halo_guid mcc_campaign_id = k_empty_campaign_id;
-					s_halo_guid mcc_map_id = k_empty_map_id;
+					i343::HaloMapId mcc_campaign_id = k_empty_campaign_id;
+					i343::HaloMapId mcc_map_id = k_empty_map_id;
 					wchar_t const *session_scenario_path = NULL;
 					if (squad_session->get_map(&mcc_campaign_id, &mcc_map_id, &session_scenario_path))
 					{
 						game_options const *options = game_options_get();
 						if (options->campaign_guid != mcc_campaign_id || options->map_guid != mcc_map_id)
 						{
-							if (!shell_flag_14())
+							if (!shell_is_server_session())
 							{
 								shell_interface_s3d_level_load_mark_finished(false);
 								load_map_and_set_game_instance(squad_session);
@@ -206,7 +204,7 @@ bool c_life_cycle_state_handler_in_game::update()
 						}
 					}
 
-					if (shell_flag_14() && squad_session->is_host())
+					if (shell_is_server_session() && squad_session->is_host())
 					{
 						s_game_variant variant = game_options_get()->game_variant;
 						bool special_variant = TEST_BIT(variant.game_engine_flags.get_unsafe(), k_game_engine_special_variant_bit);
@@ -239,7 +237,7 @@ bool c_life_cycle_state_handler_in_game::update()
 			NETWORK_EVENT(_network_event_level_message, ("h2a2: manager->request_state_change(_life_cycle_state_between_game, 0, NULL);"));
 			manager->request_state_change(_life_cycle_state_between_game, 0, NULL);
 		}
-		else if (squad_session->session_mode() == _network_session_mode_setup && shell_flag_14())
+		else if (squad_session->session_mode() == _network_session_mode_setup && shell_is_server_session())
 		{
 			NETWORK_EVENT(_network_event_level_message, ("h2a2: manager->request_state_change(_life_cycle_state_between_game, 0, NULL);"));
 			manager->request_state_change(_life_cycle_state_between_game, 0, NULL);
@@ -359,8 +357,8 @@ bool c_life_cycle_state_handler_in_game::load_map(
 	NETWORK_EVENT(_network_event_level_message, ("h2a2: c_life_cycle_state_handler_in_game::load_map()"));
 
 	bool host = false;
-	s_halo_guid mcc_campaign_id = k_empty_campaign_id;
-	s_halo_guid mcc_map_id = k_empty_map_id;
+	i343::HaloMapId mcc_campaign_id = k_empty_campaign_id;
+	i343::HaloMapId mcc_map_id = k_empty_map_id;
 	wchar_t const *scenario_path = NULL;
 	dword random_seed = session->get_random_seed();
 	unsigned __int64 game_instance = session->get_game_instance();
@@ -493,8 +491,8 @@ bool c_life_cycle_state_handler_in_game::load_map(
 		}
 		options.campaign_guid = mcc_campaign_id;
 		options.map_guid = mcc_map_id;
-		options.campaign_id = campaign_id_from_guid(mcc_campaign_id);
-		options.map_id = (e_map_id)legacy_map_id_from_guid(mcc_map_id);
+		options.campaign_id = GameEngineHelpers::HaloCampaignIdToLocalCampaignId(mcc_campaign_id);
+		options.map_id = GameEngineHelpers::HaloMapIdToLocalMapId(mcc_map_id);
 		options.game_simulation = game_simulation;
 		options.dedicated = session->is_dedicated();
 		switch (session_class)
@@ -533,7 +531,7 @@ bool c_life_cycle_state_handler_in_game::load_map(
 			}
 
 			bool special_variant = TEST_BIT(options.game_variant.game_engine_flags.get_unsafe(), k_game_engine_special_variant_bit);
-			if (shell_get_game_engine() && !special_variant)
+			if (shell_get_external_host() && !special_variant)
 			{
 				game_variant_autosave(&options.game_variant, &options.game_variant_data);
 			}

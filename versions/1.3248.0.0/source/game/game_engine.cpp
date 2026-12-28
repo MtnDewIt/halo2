@@ -85,6 +85,8 @@
 #include "saved_games/player_profile.h"
 #include "scenario/scenario.h"
 #include "scenario/scenario_definitions.h"
+#include "shell/haloshellinterface.h"
+#include "shell/shell_halo_interface.h"
 #include "simulation/game_interface/simulation_game_action.h"
 #include "simulation/game_interface/simulation_game_engine_globals.h"
 #include "simulation/game_interface/simulation_game_engine_player.h"
@@ -216,27 +218,6 @@ struct s_user_interface_controller
 	s_player_identifier user_identifier;
 	long unknown10;
 	s_player_profile player_profile;
-};
-
-/* the part of the host's interface that is used here */
-struct s_game_engine_host
-{
-#define GAME_ENGINE_HOST_SLOT(n) virtual void unknown_##n() = 0
-#define GAME_ENGINE_HOST_SLOTS(n) \
-	GAME_ENGINE_HOST_SLOT(n##0); GAME_ENGINE_HOST_SLOT(n##1); GAME_ENGINE_HOST_SLOT(n##2); GAME_ENGINE_HOST_SLOT(n##3); GAME_ENGINE_HOST_SLOT(n##4); \
-	GAME_ENGINE_HOST_SLOT(n##5); GAME_ENGINE_HOST_SLOT(n##6); GAME_ENGINE_HOST_SLOT(n##7); GAME_ENGINE_HOST_SLOT(n##8); GAME_ENGINE_HOST_SLOT(n##9)
-	GAME_ENGINE_HOST_SLOTS(0);
-	GAME_ENGINE_HOST_SLOTS(1);
-	GAME_ENGINE_HOST_SLOTS(2);
-	GAME_ENGINE_HOST_SLOTS(3);
-	GAME_ENGINE_HOST_SLOTS(4);
-	GAME_ENGINE_HOST_SLOT(50);
-	GAME_ENGINE_HOST_SLOT(51);
-	GAME_ENGINE_HOST_SLOT(52);
-	GAME_ENGINE_HOST_SLOT(53);
-	virtual bool get_text(char const *name, wchar_t *buffer, long buffer_length) = 0;
-#undef GAME_ENGINE_HOST_SLOTS
-#undef GAME_ENGINE_HOST_SLOT
 };
 
 struct s_score_data
@@ -413,20 +394,18 @@ void game_engine_update_performance_throttles(long player_count);
 long game_ticks_to_scaled_ticks(long ticks);
 void ice_cream_flavor_set_stocked(long flavor, bool stocked);
 bool game_incidents_notify_round_start(void);
-bool game_incidents_notify_23(void);
+bool game_incidents_notify_round_end(void);
 bool game_incidents_notify_medal(long player_index, e_game_results_medal medal);
 bool game_incidents_report_damage_kill(long player_index, long attacker_unit_index, long victim_unit_index, byte damage_info, long damage_effect_tag_index);
-bool game_incidents_notify_kills(long killer_player_index, long victim_player_index, byte damage_info);
-bool game_incidents_notify_02(long player_index, long victim_player_index, byte damage_info);
-bool game_incidents_notify_assists(long player_index);
-bool game_incidents_notify_05(long player_index, long victim_player_index, byte damage_info, long victim_object_index);
-bool game_incidents_notify_43(long killer_object_index, long victim_object_index, long player_index, byte damage_info);
-bool game_incidents_notify_deaths(long killer_player_index, long victim_player_index, byte damage_info);
+bool game_incidents_broadcast_kill(long killer_player_index, long victim_player_index, byte damage_info);
+bool game_incidents_notify_assist(long player_index, long victim_player_index, byte damage_info);
+bool game_incidents_broadcast_assist(long player_index);
+bool game_incidents_notify_betrayal(long player_index, long victim_player_index, byte damage_info, long victim_object_index);
+bool game_incidents_notify_death(long killer_object_index, long victim_object_index, long player_index, byte damage_info);
+bool game_incidents_broadcast_death(long killer_player_index, long victim_player_index, byte damage_info);
 bool game_engine_is_special_variant(void);
-bool shell_flag_4(void);
 bool vehicle_has_any_occupants(long vehicle_index);
 bool game_has_external_host_flag_4(void);
-void *shell_get_game_engine(void);
 long wide_to_ascii(wchar_t const *source, long source_length, char *destination, long destination_length);
 void game_engine_send_kill_medal_event(long cause_player_index, long effect_player_index);
 void game_engine_send_kill_medal_events(long killing_player_index, long dead_player_index, bool friendly_fire, byte damage_reporting_info, bool killed_by_damage_owner);
@@ -2855,23 +2834,23 @@ void game_engine_handle_incident_event(s_game_engine_event_data const *event_dat
 		{
 		case 0:
 			game_incidents_report_damage_kill(event_data->cause_player_index, NONE, event_data->effect_player_index, event_data->damage_reporting_info, NONE);
-			game_incidents_notify_kills(event_data->cause_player_index, event_data->effect_player_index, event_data->damage_reporting_info);
+			game_incidents_broadcast_kill(event_data->cause_player_index, event_data->effect_player_index, event_data->damage_reporting_info);
 			break;
 		case 4:
-			game_incidents_notify_02(event_data->cause_player_index, event_data->effect_player_index, event_data->damage_reporting_info);
-			game_incidents_notify_assists(event_data->cause_player_index);
+			game_incidents_notify_assist(event_data->cause_player_index, event_data->effect_player_index, event_data->damage_reporting_info);
+			game_incidents_broadcast_assist(event_data->cause_player_index);
 			break;
 		case 5:
-			game_incidents_notify_05(event_data->cause_player_index, event_data->effect_player_index, event_data->damage_reporting_info, NONE);
+			game_incidents_notify_betrayal(event_data->cause_player_index, event_data->effect_player_index, event_data->damage_reporting_info, NONE);
 			break;
 		case 6:
-			game_incidents_notify_43(event_data->cause_player_index, NONE, event_data->effect_player_index, event_data->damage_reporting_info);
-			game_incidents_notify_deaths(event_data->cause_player_index, event_data->effect_player_index, event_data->damage_reporting_info);
+			game_incidents_notify_death(event_data->cause_player_index, NONE, event_data->effect_player_index, event_data->damage_reporting_info);
+			game_incidents_broadcast_death(event_data->cause_player_index, event_data->effect_player_index, event_data->damage_reporting_info);
 			break;
 		case 7:
 			if (!game_is_authoritative())
 			{
-				game_incidents_notify_23();
+				game_incidents_notify_round_end();
 			}
 			break;
 		}
@@ -6572,7 +6551,7 @@ void game_engine_update_after_game_update_state(void)
 				game_results_set_recording_pause(true);
 			}
 			game_engine_globals->game_engine_state_timer = game_seconds_integer_to_ticks(5);
-			game_incidents_notify_23();
+			game_incidents_notify_round_end();
 
 			s_game_engine_event_data event_data;
 
@@ -7205,7 +7184,7 @@ void game_engine_end_round_with_winner(long winner_index, bool end_game)
 							game_engine_send_medal_event(player_index, NONE, (e_game_results_medal)53);
 						}
 
-						if (shell_flag_4())
+						if (shell_is_matchmade_game())
 						{
 							short winner_kills = game_engine_get_statborg()->get_player_stat(winner_index, _statborg_entry_kills);
 							s_game_engine_score_list list;
@@ -7238,7 +7217,7 @@ void game_engine_end_round_with_winner(long winner_index, bool end_game)
 						game_engine_send_medal_event(winner_index, NONE, (e_game_results_medal)53);
 					}
 
-					if (shell_flag_4())
+					if (shell_is_matchmade_game())
 					{
 						short winner_kills = game_engine_get_statborg()->get_player_stat(winner_index, _statborg_entry_kills);
 						s_game_engine_score_list list;
@@ -7392,7 +7371,7 @@ bool game_engine_should_end_round(long *winner_index, bool *end_game_instead_of_
 			end_game = playing_team_count <= 0;
 		}
 
-		if (shell_flag_4())
+		if (shell_is_matchmade_game())
 		{
 			end_round |= playing_team_count < 2;
 			end_game |= playing_team_count < 2;
@@ -8384,13 +8363,13 @@ void build_in_game_score_data(long player_index, s_score_data *score_data, real 
 		text_color.blue = 1.0f;
 		if (game_engine_is_special_variant())
 		{
-			s_game_engine_host *host;
+			halo_interface::IGameEngineHost *host;
 
 			title_string[0] = 0;
-			host = (s_game_engine_host *)shell_get_game_engine();
+			host = shell_get_external_host();
 			if (host)
 			{
-				host->get_text("$PRE_GAME_DESC", title_string, NUMBEROF(title_string));
+				host->GetMCCString("$PRE_GAME_DESC", title_string, NUMBEROF(title_string));
 			}
 		}
 		else
@@ -8764,7 +8743,7 @@ void game_engine_rasterize_in_game_score(long player_index, real alpha)
 		in_game_score_render_block_text(&score_data.player_rows[player_row_index].score);
 	}
 
-	s_game_engine_host *host = (s_game_engine_host *)shell_get_game_engine();
+	halo_interface::IGameEngineHost *host = shell_get_external_host();
 
 	if (host)
 	{
@@ -8780,13 +8759,13 @@ void game_engine_rasterize_in_game_score(long player_index, real alpha)
 			{
 				wcscpy_s(help_string, sizeof(help_string), L"[ ] ");
 				help_string[1] = k_help_button_character;
-				has_help = host->get_text("HELP_ROSTER", help_string + 4, sizeof(help_string) - 4);
+				has_help = host->GetMCCString("HELP_ROSTER", help_string + 4, sizeof(help_string) - 4);
 			}
 			else
 			{
 				wcscpy_s(help_string, sizeof(help_string), L"  ");
 				help_string[0] = k_help_button_character;
-				has_help = host->get_text("HELP_ROSTER", help_string + 2, sizeof(help_string) - 2);
+				has_help = host->GetMCCString("HELP_ROSTER", help_string + 2, sizeof(help_string) - 2);
 			}
 
 			if (has_help)
@@ -9491,16 +9470,16 @@ bool game_engine_get_hud_interface_state(long user_index, game_engine_interface_
 
 			if (game_engine_is_special_variant())
 			{
-				s_game_engine_host *host = (s_game_engine_host *)shell_get_game_engine();
+				halo_interface::IGameEngineHost *host = shell_get_external_host();
 
 				if (host)
 				{
-					host->get_text("$PRE_GAME", state_data->variant_name_string, NUMBEROF(state_data->variant_name_string));
+					host->GetMCCString("$PRE_GAME", state_data->variant_name_string, NUMBEROF(state_data->variant_name_string));
 				}
 			}
 			else
 			{
-				s_game_engine_host *host = (s_game_engine_host *)shell_get_game_engine();
+				halo_interface::IGameEngineHost *host = shell_get_external_host();
 				bool name_is_localized = false;
 
 				if (host)
@@ -9508,7 +9487,7 @@ bool game_engine_get_hud_interface_state(long user_index, game_engine_interface_
 					char name[k_game_variant_name_length] = { 0 };
 
 					wide_to_ascii(game_variant->name, NUMBEROF(game_variant->name), name, NUMBEROF(name));
-					name_is_localized = host->get_text(name, state_data->variant_name_string, NUMBEROF(state_data->variant_name_string));
+					name_is_localized = host->GetMCCString(name, state_data->variant_name_string, NUMBEROF(state_data->variant_name_string));
 				}
 
 				if (!name_is_localized)

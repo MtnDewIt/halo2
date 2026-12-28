@@ -86,6 +86,8 @@
 #include "simulation/simulation.h"
 #include "saved_games/player_profile.h"
 #include "scenario/scenario.h"
+#include "shell/haloshellinterface.h"
+#include "shell/shell_halo_interface.h"
 #include "simulation/simulation.h"
 #include "simulation/simulation_update.h"
 #include "structures/structure_bsp_definitions.h"
@@ -2826,7 +2828,6 @@ void player_consider_biped_interaction(long player_index, long biped_index, s_pl
 #undef profile_exit
 void profile_enter(wchar_t const *name);
 void profile_exit(void);
-void *shell_get_game_engine(void);
 
 class c_player_profile_scope
 {
@@ -2840,15 +2841,6 @@ public:
 	{
 		profile_exit();
 	}
-};
-
-struct s_player_game_engine
-{
-	struct s_vtable
-	{
-		void *unknown[0x340 / sizeof(void *)];
-		void (*set_boolean)(s_player_game_engine *, char const *, bool, bool, long);
-	} *vtable;
 };
 
 static void player_consider_control_interaction(long player_index, long control_index, s_player_action_context *result)
@@ -3019,10 +3011,10 @@ void player_find_action_context(long player_index, s_player_action_context *out_
 
 	if (previous_interaction_type != out_action_context->interaction.type)
 	{
-		s_player_game_engine *engine = static_cast<s_player_game_engine *>(shell_get_game_engine());
-		if (engine)
+		halo_interface::IGameEngineHost *host = shell_get_external_host();
+		if (host)
 		{
-			engine->vtable->set_boolean(engine, "/enableSingleInteract", out_action_context->interaction.type != _player_interaction_none, true, 0);
+			host->SendUICommandWithFlags("/enableSingleInteract", out_action_context->interaction.type != _player_interaction_none, true, 0);
 		}
 	}
 }

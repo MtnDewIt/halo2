@@ -66,6 +66,8 @@
 #include "units/unit_scripting.h"
 #include "units/units.h"
 #include "game_sound_impulse_datum.h"
+#include "shell/haloshellinterface.h"
+#include "shell/shell_halo_interface.h"
 #include <stddef.h>
 #include <stdio.h>
 #include <string.h>
@@ -362,44 +364,6 @@ struct s_active_background_sound
 	bool use_alternate_track;
 };
 
-/* The interface of the MCC shell, only the functions that the subtitles need. Their names are guesses. */
-struct s_sound_game_engine
-{
-#define SOUND_ENGINE_SLOT(n) virtual void unknown_##n() = 0
-#define SOUND_ENGINE_SLOTS(n) \
-	SOUND_ENGINE_SLOT(n##0); SOUND_ENGINE_SLOT(n##1); SOUND_ENGINE_SLOT(n##2); SOUND_ENGINE_SLOT(n##3); SOUND_ENGINE_SLOT(n##4); \
-	SOUND_ENGINE_SLOT(n##5); SOUND_ENGINE_SLOT(n##6); SOUND_ENGINE_SLOT(n##7); SOUND_ENGINE_SLOT(n##8); SOUND_ENGINE_SLOT(n##9)
-	SOUND_ENGINE_SLOTS(0);
-	SOUND_ENGINE_SLOTS(1);
-	SOUND_ENGINE_SLOTS(2);
-	SOUND_ENGINE_SLOTS(3);
-	SOUND_ENGINE_SLOTS(4);
-	SOUND_ENGINE_SLOT(50);
-	virtual bool get_setting(long index, bool *enabled, long controller) = 0;
-	SOUND_ENGINE_SLOT(52);
-	SOUND_ENGINE_SLOT(53);
-	SOUND_ENGINE_SLOT(54);
-	SOUND_ENGINE_SLOT(55);
-	SOUND_ENGINE_SLOT(56);
-	SOUND_ENGINE_SLOT(57);
-	virtual bool get_sound_subtitle(char const *sound_name, long pitch_range_index, long permutation_index, wchar_t *text, size_t maximum_character_count) = 0;
-	SOUND_ENGINE_SLOT(59);
-	SOUND_ENGINE_SLOTS(6);
-	SOUND_ENGINE_SLOTS(7);
-	SOUND_ENGINE_SLOT(80);
-	SOUND_ENGINE_SLOT(81);
-	SOUND_ENGINE_SLOT(82);
-	SOUND_ENGINE_SLOT(83);
-	SOUND_ENGINE_SLOT(84);
-	SOUND_ENGINE_SLOT(85);
-	SOUND_ENGINE_SLOT(86);
-	SOUND_ENGINE_SLOT(87);
-	SOUND_ENGINE_SLOT(88);
-	virtual bool draw_subtitle(real_argb_color const *text_color, real_argb_color const *shadow_color, rectangle2d const *bounds, wchar_t const *text, real duration, long mode) = 0;
-#undef SOUND_ENGINE_SLOTS
-#undef SOUND_ENGINE_SLOT
-};
-
 struct s_remastered_sound_reference
 {
 	unsigned long flags;
@@ -440,7 +404,6 @@ long ice_cream_flavor_get_sound_index(void);
 void game_sound_notify_impulse_achievement(long definition_index);
 bool subtitle_should_render(void);
 void subtitle_compute_colors(real_argb_color *out_text_color, real_argb_color *out_shadow_color, real duration);
-void *shell_get_game_engine(void);
 s_remastered_sound_reference *sound_definition_try_and_get_remastered_sound_reference(sound_definition const *definition);
 
 static bool sound_definition_link_to_owner(long definition_index, long object_index);
@@ -1177,7 +1140,7 @@ static inline bool h2a2_is_remastered(void)
 	return g_h2a2_is_classic && !g_h2a2_is_classic();
 }
 
-static inline bool map_id_is_built_in(s_halo_guid const &map_id)
+static inline bool map_id_is_built_in(i343::HaloMapId const &map_id)
 {
 	return map_id.data3 == 0x8888 && !map_id.tail();
 }
@@ -1186,22 +1149,22 @@ static inline void scripted_sound_render_subtitle(long definition_index, long pe
 {
 	if (subtitle_should_render())
 	{
-		s_sound_game_engine *engine = static_cast<s_sound_game_engine *>(shell_get_game_engine());
+		halo_interface::IGameEngineHost *host = shell_get_external_host();
 		bool enabled = false;
 
-		if (engine && engine->get_setting(5, &enabled, 0) && enabled)
+		if (host && host->GetGameSetting(_game_setting_enable_subtitle, &enabled, NULL) && enabled)
 		{
 			wchar_t text[1024];
 
 			text[0] = 0;
 
-			if (engine->get_sound_subtitle(tag_get_name(definition_index), 0, permutation_index, text, NUMBEROF(text)))
+			if (host->GetSubtitleString(tag_get_name(definition_index), NULL, permutation_index, text, NUMBEROF(text)))
 			{
 				real_argb_color text_color;
 				real_argb_color shadow_color;
 
 				subtitle_compute_colors(&text_color, &shadow_color, play_time_seconds);
-				engine->draw_subtitle(&text_color, &shadow_color, NULL, text, play_time_seconds, 0);
+				host->SubmitSubtitleLine((float const *)&text_color, (float const *)&shadow_color, NULL, text, play_time_seconds, 0);
 			}
 		}
 	}

@@ -56,9 +56,9 @@ struct s_campaign_option_datum : s_datum_header
 
 /* ---------- prototypes */
 
-bool game_state_query_persistent_storage_header(byte const (&header_storage)[k_maximum_game_state_header_size], s_halo_guid *out_map_id, e_campaign_difficulty_level *out_difficulty);
-void user_interface_set_selected_campaign_id(s_halo_guid const &campaign_id);
-void user_interface_set_selected_campaign_map_id(s_halo_guid const &map_id);
+bool game_state_query_persistent_storage_header(byte const (&header_storage)[k_maximum_game_state_header_size], i343::HaloMapId *out_map_id, e_campaign_difficulty_level *out_difficulty);
+void user_interface_set_selected_campaign_id(i343::HaloMapId const &campaign_id);
+void user_interface_set_selected_campaign_map_id(i343::HaloMapId const &map_id);
 
 /* of user_interface_dialog_callbacks.cpp; the name is ours */
 bool confirmed_start_solo_campaign(e_controller_index controller_index);
@@ -239,7 +239,7 @@ void c_campaign_options_list::update()
 		m_resume_state = 0;
 		if (m_io_completion.success)
 		{
-			s_halo_guid map;
+			i343::HaloMapId map;
 			e_campaign_difficulty_level difficulty;
 
 			game_state_query_persistent_storage_header(m_persistent_storage_header, &map, &difficulty);

@@ -19,6 +19,7 @@
 #include "networking/transport/transport.h"
 #include "networking/transport/transport_security.h"
 #include "saved_games/game_variant.h"
+#include "shell/shell_halo_interface.h"
 
 #undef memcpy
 #undef memset
@@ -27,7 +28,6 @@
 
 #define THIS_FILE "c:\\mcc\\main\\h2\\prjh2a2\\original\\source\\networking\\logic\\life_cycle\\life_cycle_handler_start_game.cpp"
 
-void *shell_get_game_engine();
 word network_squad_session_get_available_teams();
 void network_session_update_team_indices(c_network_session *session, bool teams_enabled, bool force_even_teams, long available_team_count, long mode);
 
@@ -167,7 +167,7 @@ bool c_life_cycle_state_handler_start_game::setup_initial_participants(
 				}
 
 				long mode = 0; /* a player without a valid team gets the one with the fewest players */
-				if (shell_get_game_engine())
+				if (shell_get_external_host())
 				{
 					mode = 2; /* the shell knows the teams */
 				}
@@ -268,7 +268,7 @@ bool c_life_cycle_state_handler_start_game::check_host(
 		{
 			allow_host_delegation = false;
 		}
-		if (shell_get_game_engine() != NULL)
+		if (shell_get_external_host() != NULL)
 		{
 			allow_host_delegation = false;
 		}

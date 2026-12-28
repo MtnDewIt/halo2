@@ -32,6 +32,7 @@
 #include "render/render_cameras.h"
 #include "render/render_visibility_collection.h"
 #include "saved_games/game_state.h"
+#include "shell/shell_halo_interface.h"
 #include "simulation/simulation.h"
 #include "text/draw_string.h"
 #include "text/unicode.h"
@@ -81,7 +82,6 @@ extern ID3D11RenderTargetView *global_d3d_surface_back_buffer;
 extern bool main_render_skip_pregame;
 
 void rasterizer_copy_surface(ID3D11RenderTargetView *src, RECT const *source_bounds, ID3D11RenderTargetView *dst, RECT const *destination_bounds);
-void *shell_get_game_engine(void);
 bool debug_no_drawing_active(void);
 bool observer_is_initialized(void);
 void render_frame_begin(void);
@@ -141,7 +141,7 @@ void main_render(void)
 		{
 			main_render_game(false);
 		}
-		else if (!shell_get_game_engine() || main_game_loaded_map() || !main_render_skip_pregame)
+		else if (!shell_get_external_host() || main_game_loaded_map() || !main_render_skip_pregame)
 		{
 			main_render_pregame(_main_pregame_frame_normal, NULL);
 		}

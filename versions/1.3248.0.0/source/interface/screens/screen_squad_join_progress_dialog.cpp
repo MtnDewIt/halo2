@@ -11,6 +11,7 @@
 #include "interface/user_interface_controller.h"
 #include "interface/user_interface_memory.h"
 #include "interface/user_interface_networking.h"
+#include "shell/shell_halo_interface.h"
 
 /* ---------- constants */
 
@@ -18,7 +19,6 @@
 
 /* ---------- prototypes */
 
-void *shell_get_game_engine(void);
 
 /* ---------- public code */
 
@@ -133,7 +133,7 @@ void c_screen_squad_join_progress_dialog::update()
 
 void user_interface_display_squad_join_progress_dialog(void)
 {
-	if (shell_get_game_engine() == NULL)
+	if (shell_get_external_host() == NULL)
 	{
 		c_screen_widget_setup_parameters parameters;
 

@@ -19,6 +19,8 @@
 #include "networking/session/network_session.h"
 #include "networking/session/network_session_membership.h"
 #include "saved_games/game_variant.h"
+#include "shell/haloshellinterface.h"
+#include "shell/shell_halo_interface.h"
 #include "simulation/simulation.h"
 #include "simulation/simulation_world.h"
 
@@ -34,44 +36,8 @@ struct s_voice_globals
 	bool initialized;
 };
 
-/* part of the interface of the program that has loaded the game; the names are ours */
-struct s_voice_host
-{
-	virtual void unknown0(void) = 0;
-	virtual void unknown1(void) = 0;
-	virtual void unknown2(void) = 0;
-	virtual void unknown3(void) = 0;
-	virtual void unknown4(void) = 0;
-	virtual void unknown5(void) = 0;
-	virtual void unknown6(void) = 0;
-	virtual void unknown7(void) = 0;
-	virtual void unknown8(void) = 0;
-	virtual void unknown9(void) = 0;
-	virtual void unknown10(void) = 0;
-	virtual void unknown11(void) = 0;
-	virtual void unknown12(void) = 0;
-	virtual void unknown13(void) = 0;
-	virtual void unknown14(void) = 0;
-	virtual void unknown15(void) = 0;
-	virtual void unknown16(void) = 0;
-	virtual void unknown17(void) = 0;
-	virtual void unknown18(void) = 0;
-	virtual void unknown19(void) = 0;
-	virtual void unknown20(void) = 0;
-	virtual void unknown21(void) = 0;
-	virtual void unknown22(void) = 0;
-	virtual void unknown23(void) = 0;
-	virtual void unknown24(void) = 0;
-	virtual void unknown25(void) = 0;
-	virtual void unknown26(void) = 0;
-	virtual void unknown27(void) = 0;
-	virtual long get_player_voice_state(unsigned __int64 player_xuid) = 0;
-	virtual bool player_hears_player(unsigned __int64 local_player_xuid, unsigned __int64 remote_player_xuid) = 0;
-};
-
 /* ---------- prototypes */
 
-void *shell_get_game_engine(void);
 unsigned __int64 user_interface_squad_get_player_xuid(long player_index);
 
 bool voice_game_is_juggernaut(void);
@@ -297,7 +263,7 @@ bool voice_player_is_talking(long player_index)
 	}
 	else
 	{
-		s_voice_host *host = (s_voice_host *)shell_get_game_engine();
+		halo_interface::IGameEngineHost *host = shell_get_external_host();
 
 		if (host != NULL)
 		{
@@ -305,7 +271,7 @@ bool voice_player_is_talking(long player_index)
 			{
 				unsigned __int64 player_xuid = user_interface_squad_get_player_xuid(player_index);
 
-				return host->get_player_voice_state(player_xuid) == 2;
+				return host->GetUserStateByXuid(player_xuid) == 2;
 			}
 		}
 	}
@@ -351,7 +317,7 @@ bool voice_local_player_hears_remote_talking_player(long local_player_index, lon
 	}
 	else
 	{
-		s_voice_host *host = (s_voice_host *)shell_get_game_engine();
+		halo_interface::IGameEngineHost *host = shell_get_external_host();
 
 		if (host != NULL)
 		{
@@ -360,9 +326,9 @@ bool voice_local_player_hears_remote_talking_player(long local_player_index, lon
 				unsigned __int64 local_player_xuid = user_interface_squad_get_player_xuid(local_player_index);
 				unsigned __int64 remote_player_xuid = user_interface_squad_get_player_xuid(remote_player_index);
 
-				if (host->player_hears_player(local_player_xuid, remote_player_xuid) || local_player_xuid == remote_player_xuid)
+				if (host->GetUserPairFlag(local_player_xuid, remote_player_xuid) || local_player_xuid == remote_player_xuid)
 				{
-					return host->get_player_voice_state(remote_player_xuid) == 2;
+					return host->GetUserStateByXuid(remote_player_xuid) == 2;
 				}
 			}
 		}
@@ -628,7 +594,7 @@ bool voice_lifecycle_in_game(void)
 		e_voice_lifecycle lifecycle = voice_get_lifecycle();
 		result = lifecycle == _voice_lifecycle_in_game;
 	}
-	else if (shell_get_game_engine() && network_life_cycle_get_state() == _life_cycle_state_in_game)
+	else if (shell_get_external_host() && network_life_cycle_get_state() == _life_cycle_state_in_game)
 	{
 		return game_in_progress() && simulation_in_progress();
 	}

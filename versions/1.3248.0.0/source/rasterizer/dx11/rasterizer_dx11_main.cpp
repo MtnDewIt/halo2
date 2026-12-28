@@ -19,6 +19,8 @@
 #include "cseries/cseries_errors.h"
 #include "rasterizer/dx9/rasterizer_dx9_fullscreen_passes.h"
 #include "rasterizer_dx11_targets.h"
+#include "shell/haloshellinterface.h"
+#include "shell/shell_halo_interface.h"
 struct __declspec(uuid("6f15aaf2-d208-4e89-9ab4-489535d34f9c")) ID3D11Texture2D;
 #include "rasterizer_dx11_textures.h"
 #include "rasterizer_dx11_views.h"
@@ -631,17 +633,7 @@ bool rasterizer_set_texture_non_blocking(short stage, e_bitmap_type type, e_bitm
 	return would_block;
 }
 
-void *shell_get_game_engine(void);
-struct s_rasterizer_game_engine
-{
-	struct s_vtable
-	{
-		void *unknown[0x248 / sizeof(void *)];
-		void *(*get_texture)(s_rasterizer_game_engine *, void *);
-	} *vtable;
-};
-
-extern void *rasterizer_texture_override;
+extern unsigned __int64 rasterizer_texture_override;
 extern long rasterizer_texture_override_offset;
 
 bool rasterizer_set_texture_direct(short stage, long bitmap_group_index, short bitmap_index, real lod_bias)
@@ -674,9 +666,8 @@ bool rasterizer_set_texture_direct(short stage, long bitmap_group_index, short b
 				void *hardware_format;
 				if (rasterizer_texture_override && bitmap->tag_index == rasterizer_texture_override_offset && bitmap_index != 0)
 				{
-					s_rasterizer_game_engine *engine= (s_rasterizer_game_engine *)shell_get_game_engine();
-					hardware_format= engine->vtable->get_texture(engine, rasterizer_texture_override);
-					rasterizer_texture_override= NULL;
+					hardware_format= shell_get_external_host()->GetPlayerEmblem(rasterizer_texture_override);
+					rasterizer_texture_override= 0;
 				}
 				else
 				{
@@ -899,9 +890,9 @@ void rasterizer_emblems_initialize_for_new_map(void)
 	}
 }
 
-void rasterizer_set_texture_override(void *player_identifier)
+void rasterizer_set_texture_override(unsigned __int64 xuid)
 {
-	rasterizer_texture_override= player_identifier;
+	rasterizer_texture_override= xuid;
 }
 
 void rasterizer_flush_palettes_for_new_bsp(void)
@@ -1454,7 +1445,6 @@ void rasterizer_present(bitmap_data *bitmap, bool force)
 }
 
 extern void (*g_rasterizer_begin_frame)(void);
-bool shell_has_external_host(void);
 
 void rasterizer_apply_pending_settings(void)
 {

@@ -62,7 +62,9 @@
 #include "networking/transport/transport_security.h"
 #include "saved_games/game_variant.h"
 #include "scenario/scenario.h"
+#include "shell/gameenginehelpers.h"
 #include "shell/shell.h"
+#include "shell/shell_halo_interface.h"
 #include "shell/std_string.h"
 #include "simulation/simulation.h"
 #include "tag_files/string_ids.h"
@@ -107,16 +109,10 @@ static wchar_t const g_no_map_name[1] = { L'\0' };
 
 /* ---------- public code */
 
-struct s_campaign_level_id : s_halo_guid
-{
-	bool is_null(void) const;
-};
-static_assert(sizeof(s_campaign_level_id) == 0x10, "s_campaign_level_id");
-
 struct s_network_squad_status_game_mcc
 {
 	byte padding[0xe0];
-	s_campaign_level_id map_id;
+	i343::HaloMapId map_id;
 	long padding2;
 	wchar_t custom_map_name[32];
 	byte padding3[0x7d0 - 0x134];
@@ -134,24 +130,19 @@ static_assert(sizeof(s_multiplayer_map_level_definition_mcc) == 0xc60, "s_multip
 bool network_life_cycle_create_system_link_squad(bool online);
 bool network_squad_session_end_game(bool);
 bool network_squad_session_boot_player(long player_index, long reason);
-bool network_squad_session_set_map(s_halo_guid const &campaign_id, s_halo_guid const &map_id, wchar_t const *scenario_path);
-char const *levels_get_path(s_halo_guid const &campaign_id, s_halo_guid const &map_id);
-s_campaign_level_id levels_get_default_multiplayer_map_id();
-bool levels_get_multiplayer_team_count(s_halo_guid const &map_id, long game_engine_index, long *out_maximum_teams);
-s_multiplayer_ui_level_definition *levels_get_multiplayer_ui_level(s_campaign_level_id const *map_id);
-void user_interface_set_selected_campaign_id(s_halo_guid const &campaign_id);
+bool network_squad_session_set_map(i343::HaloMapId const &campaign_id, i343::HaloMapId const &map_id, wchar_t const *scenario_path);
+char const *levels_get_path(i343::HaloMapId const &campaign_id, i343::HaloMapId const &map_id);
+i343::HaloMapId levels_get_default_multiplayer_map_id();
+bool levels_get_multiplayer_team_count(i343::HaloMapId const &map_id, long game_engine_index, long *out_maximum_teams);
+s_multiplayer_ui_level_definition *levels_get_multiplayer_ui_level(i343::HaloMapId const *map_id);
+void user_interface_set_selected_campaign_id(i343::HaloMapId const &campaign_id);
 extern void (*h2a2_on_disconect)(long reason);
 extern bool (*g_shell_player_booted)(e_controller_index controller_index);
-void user_interface_set_selected_campaign_map_id(s_halo_guid const &map_id);
+void user_interface_set_selected_campaign_map_id(i343::HaloMapId const &map_id);
 void user_interface_initialize_coop_game_settings();
-s_halo_guid user_interface_get_selected_campaign_guid(void);
-long legacy_map_id_from_guid(s_halo_guid const &map);
-s_halo_guid legacy_map_id_to_guid(long map_id);
-e_campaign_id campaign_id_from_guid(s_halo_guid const &campaign);
+i343::HaloMapId user_interface_get_selected_campaign_guid(void);
 extern e_map_id const k_00a_introduction_map_id; /* the name is ours */
-bool user_interface_game_settings_set_map(s_halo_guid const &campaign_id, s_halo_guid const &map_id);
-void *shell_get_game_engine();
-bool shell_flag_14(void);
+bool user_interface_game_settings_set_map(i343::HaloMapId const &campaign_id, i343::HaloMapId const &map_id);
 extern bool g_h2a2_movie_playing;
 
 void user_interface_networking_initialize()
@@ -168,8 +159,8 @@ void user_interface_networking_dispose()
 e_active_multiplayer_mode user_interface_get_active_multiplayer_mode()
 {
 	e_active_multiplayer_mode active_mode = _active_multiplayer_mode_none;
-	s_halo_guid campaign;
-	s_halo_guid map_id;
+	i343::HaloMapId campaign;
+	i343::HaloMapId map_id;
 	s_map_id const *custom_map_id = NULL;
 	long network_class = network_squad_session_get_session_class();
 	s_game_variant const *game_variant = user_interface_game_settings_get_game_variant();
@@ -1111,7 +1102,7 @@ bool user_interface_squad_stop_countdown_timer(e_controller_index controller_ind
 	return success;
 }
 
-bool user_interface_game_settings_get_map(s_halo_guid *campaign_id, s_halo_guid *map_id, s_map_id const **custom_map_id)
+bool user_interface_game_settings_get_map(i343::HaloMapId *campaign_id, i343::HaloMapId *map_id, s_map_id const **custom_map_id)
 {
 	wchar_t const *scenario_path = NULL;
 	bool result = false;
@@ -1573,7 +1564,7 @@ void user_interface_try_to_join_squad(s_network_squad_status_data const *status,
 			}
 			else if (gold_missing)
 			{
-				if (shell_get_game_engine() == NULL)
+				if (shell_get_external_host() == NULL)
 				{
 					display_error_dialog_ok(_user_interface_channel_game_error, _ui_error_join_gold_game_not_allowed, _console_window, user_interface_controller_get_signed_in_controllers_mask(), NULL, NULL);
 				}
@@ -1584,7 +1575,7 @@ void user_interface_try_to_join_squad(s_network_squad_status_data const *status,
 			}
 			else
 			{
-				if (shell_get_game_engine() == NULL)
+				if (shell_get_external_host() == NULL)
 				{
 					display_error_dialog_ok(_user_interface_channel_game_error, _ui_error_join_locked_game_not_allowed, _console_window, user_interface_controller_get_signed_in_controllers_mask(), NULL, NULL);
 				}
@@ -1596,7 +1587,7 @@ void user_interface_try_to_join_squad(s_network_squad_status_data const *status,
 		}
 		else
 		{
-			if (shell_get_game_engine() == NULL)
+			if (shell_get_external_host() == NULL)
 			{
 				display_error_dialog_ok(_user_interface_channel_game_error, _ui_error_join_game_full, _console_window, user_interface_controller_get_signed_in_controllers_mask(), NULL, NULL);
 			}
@@ -1993,7 +1984,7 @@ void user_interface_load_appropriate_screen(e_session_game_mode current_mode, e_
 				{
 					bool wait_for_other_machines = false;
 
-					if (shell_get_game_engine() != NULL)
+					if (shell_get_external_host() != NULL)
 					{
 						c_network_session *session = NULL;
 
@@ -2012,7 +2003,7 @@ void user_interface_load_appropriate_screen(e_session_game_mode current_mode, e_
 				break;
 
 			case _session_game_mode_pregame:
-				if (!shell_flag_14())
+				if (!shell_is_server_session())
 				{
 					main_menu_launch();
 				}
@@ -2408,7 +2399,7 @@ bool user_interface_game_settings_set_campaign_difficulty(short difficulty)
 
 /* the name is a guess */
 
-void user_interface_setup_campaign_level(s_halo_guid const &campaign_id, s_halo_guid const &map_id)
+void user_interface_setup_campaign_level(i343::HaloMapId const &campaign_id, i343::HaloMapId const &map_id)
 {
 	user_interface_set_selected_campaign_map_id(map_id);
 	user_interface_set_selected_campaign_difficulty(user_interface_get_selected_campaign_difficulty());
@@ -2458,9 +2449,9 @@ void user_interface_reset_game_settings()
 }
 
 /* compare_halo_guids gives other code here: the original keeps the result and tests it, which takes the result variable and the second reference */
-static inline int compare_mcc_map_ids(s_halo_guid const &map_id, s_halo_guid const &other)
+static inline int compare_mcc_map_ids(i343::HaloMapId const &map_id, i343::HaloMapId const &other)
 {
-	s_halo_guid const &guid = map_id;
+	i343::HaloMapId const &guid = map_id;
 	int result = guid.data1 == other.data1 ? 0 : guid.data1 < other.data1 ? -1 : 1;
 
 	if (result == 0)
@@ -2487,15 +2478,15 @@ static inline int compare_mcc_map_ids(s_halo_guid const &map_id, s_halo_guid con
 
 void user_interface_initialize_coop_game_settings()
 {
-	s_halo_guid mcc_campaign_id = user_interface_get_selected_campaign_guid();
+	i343::HaloMapId mcc_campaign_id = user_interface_get_selected_campaign_guid();
 
-	if (static_cast<s_campaign_level_id const &>(mcc_campaign_id).is_null())
+	if (mcc_campaign_id.IsNull())
 	{
 		mcc_campaign_id = g_default_campaign_id;
 		user_interface_set_selected_campaign_id(mcc_campaign_id);
 	}
 
-	s_halo_guid mcc_map_id = user_interface_get_last_campaign_level();
+	i343::HaloMapId mcc_map_id = user_interface_get_last_campaign_level();
 
 	if (!(mcc_map_id.data3 == 0x8888 && mcc_map_id.tail() == 0) && mcc_map_id.IsNotNull())
 	{
@@ -2503,8 +2494,8 @@ void user_interface_initialize_coop_game_settings()
 	}
 	else
 	{
-		e_map_id map_id = (e_map_id)legacy_map_id_from_guid(mcc_map_id);
-		e_campaign_id campaign_id = campaign_id_from_guid(mcc_campaign_id);
+		e_map_id map_id = GameEngineHelpers::HaloMapIdToLocalMapId(mcc_map_id);
+		e_campaign_id campaign_id = GameEngineHelpers::HaloCampaignIdToLocalCampaignId(mcc_campaign_id);
 
 		if (map_id < k_00a_introduction_map_id)
 		{
@@ -2520,7 +2511,7 @@ void user_interface_initialize_coop_game_settings()
 
 		if (level_definition != NULL)
 		{
-			match_vassert(THIS_FILE, 359, compare_mcc_map_ids(mcc_map_id, legacy_map_id_to_guid(level_definition->map_id)) == 0, "mcc_map_id == GameEngineHelpers::LocalMapIdToHaloMapId(level_definition->map_id)");
+			match_vassert(THIS_FILE, 359, compare_mcc_map_ids(mcc_map_id, GameEngineHelpers::LocalMapIdToHaloMapId(level_definition->map_id)) == 0, "mcc_map_id == GameEngineHelpers::LocalMapIdToHaloMapId(level_definition->map_id)");
 			user_interface_setup_campaign_level(mcc_campaign_id, mcc_map_id);
 		}
 		else
@@ -2585,7 +2576,7 @@ void user_interface_set_desired_multiplayer_mode(e_desired_multiplayer_mode desi
 	}
 }
 
-bool user_interface_game_settings_set_map(s_halo_guid const &campaign_id, s_halo_guid const &map_id)
+bool user_interface_game_settings_set_map(i343::HaloMapId const &campaign_id, i343::HaloMapId const &map_id)
 {
 	bool success = false;
 	char const *path = levels_get_path(campaign_id, map_id);
@@ -2604,14 +2595,14 @@ bool user_interface_game_settings_set_map(s_halo_guid const &campaign_id, s_halo
 
 		if (success)
 		{
-			global_preferences_set_last_used_custom_game_map(static_cast<s_campaign_level_id const &>(map_id));
+			global_preferences_set_last_used_custom_game_map(map_id);
 		}
 	}
 
 	return success;
 }
 
-static inline s_std_string halo_guid_to_string(s_halo_guid const &guid)
+static inline s_std_string halo_guid_to_string(i343::HaloMapId const &guid)
 {
 	return guid.to_string();
 }
@@ -2619,7 +2610,7 @@ static inline s_std_string halo_guid_to_string(s_halo_guid const &guid)
 bool user_interface_game_settings_set_default_map()
 {
 	bool success = false;
-	s_campaign_level_id map_id = levels_get_default_multiplayer_map_id();
+	i343::HaloMapId map_id = levels_get_default_multiplayer_map_id();
 
 	if (map_id.IsNotNull())
 	{
@@ -2650,7 +2641,7 @@ bool user_interface_game_settings_restore_preferred_map_and_game()
 	s_game_variant game_variant;
 	bool map_set = false;
 	bool variant_set = false;
-	s_campaign_level_id map_id = global_preferences_get_last_used_custom_game_map();
+	i343::HaloMapId map_id = global_preferences_get_last_used_custom_game_map();
 
 	if (map_id.IsNotNull())
 	{
@@ -2818,8 +2809,8 @@ e_session_game_start_status user_interface_get_session_game_start_status(real *p
 					dword team_mask = 0;
 					long team_count = 0;
 					long maximum_teams = 1;
-					s_halo_guid campaign_id;
-					s_halo_guid map_id;
+					i343::HaloMapId campaign_id;
+					i343::HaloMapId map_id;
 					s_map_id const *custom_map_id = NULL;
 
 					user_interface_game_settings_get_map(&campaign_id, &map_id, &custom_map_id);
@@ -2919,8 +2910,8 @@ string_id get_game_start_status_string_id(e_session_game_start_status status)
 		break;
 	case _session_game_start_status_local_map_load_failure:
 		{
-			s_halo_guid campaign_id;
-			s_halo_guid map_id;
+			i343::HaloMapId campaign_id;
+			i343::HaloMapId map_id;
 			s_map_id const *custom_map_id = NULL;
 
 			user_interface_game_settings_get_map(&campaign_id, &map_id, &custom_map_id);
@@ -3048,13 +3039,13 @@ e_squad_map_download_status user_interface_squad_get_map_download_status()
 	}
 	else
 	{
-		s_halo_guid campaign_id;
-		s_halo_guid map_id;
+		i343::HaloMapId campaign_id;
+		i343::HaloMapId map_id;
 		s_map_id const *custom_map_id = NULL;
 
 		if (user_interface_game_settings_get_map(&campaign_id, &map_id, &custom_map_id))
 		{
-			if (static_cast<s_campaign_level_id const *>(&map_id)->is_null() && custom_map_id != NULL)
+			if (map_id.IsNull() && custom_map_id != NULL)
 			{
 				bool name_allowed = false;
 

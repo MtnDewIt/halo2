@@ -8,6 +8,8 @@
 #include "memory/data.h"
 #include "game/game_globals.h"
 #include "scenario/scenario.h"
+#include "shell/haloshellinterface.h"
+#include "shell/shell_halo_interface.h"
 #include "tag_files/string_ids.h"
 #include "text/text_group.h"
 
@@ -168,30 +170,6 @@ finished:
 
 void *cache_pointers_get(long index);
 long cache_pointers_store(void *pointer);
-void *shell_get_game_engine(void);
-
-struct s_language_game_engine
-{
-#define LANGUAGE_ENGINE_SLOT(n) virtual void unknown_##n() = 0
-#define LANGUAGE_ENGINE_SLOTS(n) \
-	LANGUAGE_ENGINE_SLOT(n##0); LANGUAGE_ENGINE_SLOT(n##1); LANGUAGE_ENGINE_SLOT(n##2); LANGUAGE_ENGINE_SLOT(n##3); LANGUAGE_ENGINE_SLOT(n##4); \
-	LANGUAGE_ENGINE_SLOT(n##5); LANGUAGE_ENGINE_SLOT(n##6); LANGUAGE_ENGINE_SLOT(n##7); LANGUAGE_ENGINE_SLOT(n##8); LANGUAGE_ENGINE_SLOT(n##9)
-	LANGUAGE_ENGINE_SLOTS(0);
-	LANGUAGE_ENGINE_SLOTS(1);
-	LANGUAGE_ENGINE_SLOTS(2);
-	LANGUAGE_ENGINE_SLOTS(3);
-	LANGUAGE_ENGINE_SLOTS(4);
-	LANGUAGE_ENGINE_SLOT(50);
-	LANGUAGE_ENGINE_SLOT(51);
-	LANGUAGE_ENGINE_SLOT(52);
-	LANGUAGE_ENGINE_SLOT(53);
-	LANGUAGE_ENGINE_SLOT(54);
-	virtual bool wants_string_ids() = 0;
-	virtual void register_string_id(long tag_index, string_id id, char const *tag_name, char const *string_name) = 0;
-	virtual bool get_string(long tag_index, string_id string, wchar_t *buffer, size_t buffer_count) = 0;
-#undef LANGUAGE_ENGINE_SLOTS
-#undef LANGUAGE_ENGINE_SLOT
-};
 
 bool multilingual_unicode_string_list_test_string(long tag_index, string_id string)
 {
@@ -214,9 +192,9 @@ void string_list_get_normal_string(long tag_index, string_id string, c_static_wc
 {
 	if (tag_index != NONE)
 	{
-		s_language_game_engine *engine = static_cast<s_language_game_engine *>(shell_get_game_engine());
+		halo_interface::IGameEngineHost *host = shell_get_external_host();
 		wchar_t text[512];
-		if (engine && engine->get_string(tag_index, string, text, NUMBEROF(text)))
+		if (host && host->GetStringId(tag_index, string, text, NUMBEROF(text)))
 		{
 			buffer->set(text);
 			return;
@@ -235,8 +213,8 @@ void string_list_get_string(long tag_index, string_id string, wchar_t *buffer, s
 {
 	if (tag_index != NONE)
 	{
-		s_language_game_engine *engine = static_cast<s_language_game_engine *>(shell_get_game_engine());
-		if (engine && engine->get_string(tag_index, string, buffer, buffer_count))
+		halo_interface::IGameEngineHost *host = shell_get_external_host();
+		if (host && host->GetStringId(tag_index, string, buffer, buffer_count))
 			return;
 
 		e_language language = get_current_language();
@@ -526,8 +504,8 @@ bool c_language_pack::load_data(e_language language)
 
 	if (success)
 	{
-		s_language_game_engine *engine = static_cast<s_language_game_engine *>(shell_get_game_engine());
-		if (engine && engine->wants_string_ids())
+		halo_interface::IGameEngineHost *host = shell_get_external_host();
+		if (host && host->UseCustomStringMapping())
 		{
 			e_language current_language = get_current_language();
 			tag_iterator iterator;
@@ -544,7 +522,7 @@ bool c_language_pack::load_data(e_language language)
 					s_string_reference const *references = m_string_references.index == 0 ? NULL : (s_string_reference const *)cache_pointers_get(m_string_references.index);
 					string_id id = references[si].id;
 					char const *id_name = string_id_get_string_const(id);
-					engine->register_string_id(tag_index, id, name, id_name);
+					host->SetStringId(tag_index, id, name, id_name);
 				}
 			}
 		}

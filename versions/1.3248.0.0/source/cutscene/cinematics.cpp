@@ -55,6 +55,8 @@
 #include "saved_games/player_profile.h"
 #include "scenario/scenario.h"
 #include "shaders/shader_definitions.h"
+#include "shell/haloshellinterface.h"
+#include "shell/shell_halo_interface.h"
 #include "sound/game_sound.h"
 #include "tag_files/string_ids.h"
 #include "tag_files/tag_group_tags.h"
@@ -142,7 +144,6 @@ static_assert(sizeof(s_cinematic_screen_geometry_parameters) == 0xd0);
 
 /* ---------- external declarations */
 
-void *shell_get_game_engine(void);
 void cinematic_set_unknown_display_option(bool enabled);
 bool cache_file_suppresses_weather_callback(void);
 long font_get_scaled_line_height(e_font_id font);
@@ -321,12 +322,12 @@ void cinematic_start(void)
 	hs_disable_cinematic_lightmap_shadow();
 	enable_render_light_suppressor();
 
-	void *engine = shell_get_game_engine();
-	if (engine)
+	halo_interface::IGameEngineHost *host = shell_get_external_host();
+	if (host)
 	{
-		((void (*)(void *))(*(void ***)engine)[0x2f0 / 8])(engine);
-		((void (*)(void *, char const *, bool, long, long))(*(void ***)engine)[0x340 / 8])(engine, "/showCinematicSkipButton", is_cinematic_skip_allowed(), 0, 0);
-		((void (*)(void *, long, long))(*(void ***)engine)[0x320 / 8])(engine, 0, 3);
+		host->ClearSubtitleText();
+		host->SendUICommandWithFlags("/showCinematicSkipButton", is_cinematic_skip_allowed(), false, 0);
+		host->NotifyIdAndValue(0, 3);
 	}
 }
 
@@ -349,12 +350,10 @@ void cinematic_skip_stop(void)
 {
 	cinematic_globals->cinematic_skip_in_progress = false;
 
-	if (shell_get_game_engine())
+	if (shell_get_external_host())
 	{
-		void *engine = shell_get_game_engine();
-		((void (*)(void *))(*(void ***)engine)[0x2f0 / 8])(engine);
-		engine = shell_get_game_engine();
-		((void (*)(void *, long, long))(*(void ***)engine)[0x2d8 / 8])(engine, 0, 0);
+		shell_get_external_host()->ClearSubtitleText();
+		shell_get_external_host()->SetSubtitleText(NULL, 0);
 	}
 
 	h2a2_sub_180cd6d50();
@@ -1088,10 +1087,9 @@ void cinematic_stop(void)
 	enable_render_light_suppressor();
 	h2a2_sub_180cf8210(!g_h2a2_skip_flag_a && !g_h2a2_skip_flag_b);
 
-	if (shell_get_game_engine())
+	if (shell_get_external_host())
 	{
-		void *engine = shell_get_game_engine();
-		((void (*)(void *))(*(void ***)engine)[0x2f0 / 8])(engine);
+		shell_get_external_host()->ClearSubtitleText();
 	}
 
 	h2a2_sub_180cd6d50();
@@ -1373,9 +1371,8 @@ static bool subtitle_try_render_ui(wchar_t const *text, real duration)
 	bounds.y0 = (short)((real)bounds.y0 + vertical_margin);
 	bounds.y1 = (short)((real)bounds.y1 - vertical_margin);
 
-	void *engine = shell_get_game_engine();
-	return engine && ((bool (*)(void *, real_argb_color const *, real_argb_color const *, rectangle2d const *, wchar_t const *, real, long))(*(void ***)engine)[0x2c8 / 8])(
-		engine, &text_color, &shadow_color, &bounds, text, duration, 2);
+	halo_interface::IGameEngineHost *host = shell_get_external_host();
+	return host && host->SubmitSubtitleLine((float const *)&text_color, (float const *)&shadow_color, (short const *)&bounds, text, duration, 2);
 }
 
 void hs_subtitle(string_id subtitle_id, real duration)

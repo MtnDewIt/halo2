@@ -38,6 +38,8 @@
 #include "saved_games/game_variant.h"
 #include "saved_games/player_profile.h"
 #include "shaders/shader_definitions.h"
+#include "shell/gameenginehelpers.h"
+#include "shell/shell_halo_interface.h"
 #include "sound/game_sound.h"
 #include "sound/game_sound_deterministic.h"
 #include "sound/sound_cache_file_definitions.h"
@@ -96,11 +98,9 @@ struct s_ui_error_category
 
 /* ---------- prototypes */
 
-s_halo_guid user_interface_get_selected_campaign_guid(void);
-s_halo_guid user_interface_get_selected_campaign_map_guid(void);
-long legacy_map_id_from_guid(s_halo_guid const &map);
+i343::HaloMapId user_interface_get_selected_campaign_guid(void);
+i343::HaloMapId user_interface_get_selected_campaign_map_guid(void);
 e_language get_active_language(void);
-void *shell_get_game_engine(void);
 
 static void draw_bitmap_internal(bitmap_data *bitmap, real_rectangle2d *dest, real_point2d uvs[2], dword argb_tint, long blend_function);
 static void user_interface_test_error_display(short error_code, bool ok_cancel, bool confirmation);
@@ -483,8 +483,8 @@ bool user_interface_single_player_level_load_render_magic_in_progress(void)
 
 void user_interface_setup_and_launch_campaign_game(void)
 {
-	s_halo_guid campaign_guid = user_interface_get_selected_campaign_guid();
-	s_halo_guid map_guid = user_interface_get_selected_campaign_map_guid();
+	i343::HaloMapId campaign_guid = user_interface_get_selected_campaign_guid();
+	i343::HaloMapId map_guid = user_interface_get_selected_campaign_map_guid();
 	long campaign_difficulty_level = user_interface_get_selected_campaign_difficulty();
 	s_campaign_runtime_level_definition const *campaign_map_definition = levels_get_selected_campaign_map();
 	e_map_load_status main_load_status = _map_load_status_failed_to_load;
@@ -508,7 +508,7 @@ void user_interface_setup_and_launch_campaign_game(void)
 		temp_campaign_options.unknown2BC = true;
 		temp_campaign_options.campaign_guid = campaign_guid;
 		temp_campaign_options.map_guid = map_guid;
-		temp_campaign_options.map_id = (e_map_id)legacy_map_id_from_guid(map_guid);
+		temp_campaign_options.map_id = GameEngineHelpers::HaloMapIdToLocalMapId(map_guid);
 		csstrnzcpy(temp_campaign_options.scenario_path, scenario_filename, NUMBEROF(temp_campaign_options.scenario_path));
 		temp_campaign_options.random_seed = generate_random_seed();
 
@@ -863,7 +863,7 @@ void user_interface_precache_bitmaps_from_tag(long bitmap_tag_index)
 
 void user_interface_play_sound(e_user_interface_sound_effect sound_effect)
 {
-	if (shell_get_game_engine() != NULL && sound_effect == _user_interface_sound_effect_error)
+	if (shell_get_external_host() != NULL && sound_effect == _user_interface_sound_effect_error)
 	{
 		return;
 	}

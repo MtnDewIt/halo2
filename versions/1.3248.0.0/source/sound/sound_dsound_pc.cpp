@@ -30,6 +30,7 @@
 #include "rasterizer/rasterizer_debug.h"
 #include "render/render.h"
 #include "render/render_debug.h"
+#include "shell/shell_halo_interface.h"
 #include "tag_files/tag_files.h"
 #include "tag_files/tag_groups.h"
 #include "text/draw_string.h"
@@ -300,7 +301,6 @@ struct s_sound_preferences_mcc
 #define SOUND_ENVIRONMENT_GET(index) \
 	((index) == NONE ? &default_sound_environment : sound_environment_get(index))
 
-bool shell_has_external_host(void);
 void thread_set_affinity(s_thread_handle thread, unsigned long mask);
 
 typedef void *(__stdcall *AIL_mem_alloc_fn)(size_t);

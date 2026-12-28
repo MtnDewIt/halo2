@@ -59,6 +59,7 @@
 #include "physics/havok_constants.h"
 #include "render/render_debug.h"
 #include "scenario/scenario.h"
+#include "shell/shell_halo_interface.h"
 #include "simulation/game_interface/simulation_game_action.h"
 #include "simulation/game_interface/simulation_game_object_constants.h"
 #include "sound/game_sound.h"
@@ -239,7 +240,6 @@ void single_object_cause_damage(s_damage_data *damage_data, long object_index);
 bool ice_cream_flavor_is_gravity_throne(long vehicle_definition_index);
 void ice_cream_flavor_play_prophet_sound(real_point3d const *position);
 
-bool shell_flag_4(void);
 bool ice_cream_flavor_check_grunt_birthday(long unit_index);
 void unit_override_aiming_limits(real *angular_velocity_limit, real *angular_acceleration_limit);
 void ice_cream_flavor_play_sound(void);
@@ -8231,7 +8231,7 @@ static bool unit_update_weapons(long unit_index)
 			awake = true;
 		}
 
-		if (unit->unit.flags.test(_unit_actively_controlled_bit) && (!game_is_multiplayer() || !shell_flag_4()))
+		if (unit->unit.flags.test(_unit_actively_controlled_bit) && (!game_is_multiplayer() || !shell_is_matchmade_game()))
 		{
 			if (TEST_BIT_64(unit->unit.control_flags, _unit_control_lower_weapon_bit)
 				|| (TEST_BIT(FLAG(unit->object.object_identifier.get_type()), _object_type_biped) && TEST_BIT_64(unit->unit.control_flags, _unit_control_e_brake_bit)))
