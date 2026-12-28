@@ -1408,10 +1408,14 @@ base 00010ba0
 000581b0 f none blamlibXboxCache_Profile:rasterizer_xbox_shader_submit.obj ?reset@s_shader_submit_state@@QAEXXZ
 000581c0 f none blamlibXboxCache_Profile:rasterizer_xbox_shader_submit.obj ?rasterizer_shader_insert_profile_marker@@YGXPBDPBTreal_argb_color@@@Z
 000581d0 f none blamlibXboxCache_Profile:rasterizer_xbox_shader_submit.obj ?rasterizer_shader_set_vs_Vn_constant@@YGXJPBTreal_vector4d@@@Z
+000581d0 f ref library:- ?set_vs_Vn_constant@s_shader_submit_state@@QBEXJPBTreal_vector4d@@@Z
 00058200 f none blamlibXboxCache_Profile:rasterizer_xbox_shader_submit.obj ?set_vs_Cn_constants@s_shader_submit_state@@QBEXJPBDPB_NPBTreal_vector4d@@@Z
 000582e0 f code library:- ?SetPixelShaderProgram@D3DDevice@@SGJPBU_D3DPixelShaderDef@@@Z
+000582e0 f ref library:- ?set_pixel_shader_program@s_shader_submit_state@@QBEXPBU_D3DPixelShaderDef@@@Z
 000582f0 f none blamlibXboxCache_Profile:rasterizer_xbox_shader_submit.obj ?rasterizer_shader_set_ps_constant@@YGXJJK@Z
+000582f0 f ref library:- ?set_ps_constant@s_shader_submit_state@@QBEXJJK@Z
 000585e0 f none blamlibXboxCache_Profile:rasterizer_xbox_shader_submit.obj ?rasterizer_shader_set_state@@YGXJJK@Z
+000585e0 f ref library:- ?set_state@s_shader_submit_state@@QBEXJJK@Z
 00058630 f none blamlibXboxCache_Profile:rasterizer_xbox_shader_submit.obj ?rasterizer_shader_set_texture_extern@@YIXJJM@Z
 000587b0 f none blamlibXboxCache_Profile:rasterizer_xbox_shader_submit.obj ?rasterizer_shader_set_texture_stage_usage@@YIXJJ@Z
 00058c40 f none blamlibXboxCache_Profile:rasterizer_xbox_shader_submit.obj ?rasterizer_shader_set_default_texture@@YIXJJJ@Z
@@ -6179,6 +6183,7 @@ base 00010ba0
 00148f50 f code blamlibXboxCache_Profile:light_volumes.obj ?light_volumes_initialize@@YIXXZ
 00148f70 f code library:- ?ai_conversation_update@@YIXXZ
 00148f70 f code blamlibXboxCache_Profile:files_windows.obj ?file_activity_debug_render@@YIXXZ
+00148f70 f ref library:- ?environment_dpndnt_setup_shader@@YIXXZ
 00148f70 f code library:- ?debug_key_play_animation@@YIXE@Z
 00148f70 f code library:- ?tag_load_missing_tags_report@@YIXXZ
 00148f70 f code library:- ?periodic_functions_initialize@@YIXXZ
@@ -7410,10 +7415,12 @@ base 00010ba0
 001fd530 d ref -:- _D3DDevice_Clear@24
 001fd910 d ref -:- _D3DDevice_SetPixelShaderProgram@4
 001fd960 d ref -:- _D3DDevice_SetPixelShader@4
+001fdb70 d ref -:- _D3DDevice_DrawVertices@12
 001fdc70 d ref -:- _D3DDevice_DrawIndexedVertices@12
 001fdf30 d ref -:- _D3DDevice_SetVertexData2f@12
 001fdf80 d ref -:- _D3DDevice_SetVertexData4f@20
 001fe020 d ref -:- _D3DDevice_SetVertexData2s@12
+001fe0d0 d ref -:- _D3DDevice_SetVertexData4ub@20
 001fe130 d ref -:- _D3DDevice_SetVertexDataColor@8
 001fe190 d ref -:- _D3DDevice_Begin@4
 001fe1f0 d ref -:- _D3DDevice_End@0

@@ -1643,3 +1643,50 @@ constant 0x00800000 units.obj
 
 # rasterizer_xbox_models.obj
 constant 0x009E9EF8 rasterizer_xbox_models.obj
+??_C@_0DA@IAJEPPLH@?$CD?$CD?$CD?5WARNING?5skinned?5transparents@ = 0x002AD5B4 rasterizer_xbox_models.obj size:0x30
+??_C@_0BF@GDCOKLEK@model?9rigid?5?$CFs?5?$CFd?1?$CFd?$AA@ = 0x002AD59C rasterizer_xbox_models.obj size:0x15
+
+# rasterizer_xbox_stencilshadow_compute.obj
+?isq_globals@@3Us_isq_globals@@A = 0x00603920 rasterizer_xbox_stencilshadow_compute.obj size:0xA8FF0
+??_C@_0CJ@EJFBFECM@stencil?5code?5blew?5the?5maximum?5st@ = 0x0027E24C rasterizer_xbox_stencilshadow_compute.obj size:0x29
+
+# render_layers.obj
+??_C@_0BI@BODHNCCO@bump?5accumulate?5utility?$AA@ = 0x00278D60 render_layers.obj size:0x18
+??_C@_0BA@OOMBAGK@bump?5accumulate?$AA@ = 0x00278D50 render_layers.obj size:0x10
+??_C@_0BL@DJGBLJA@texture?5accumulate?5utility?$AA@ = 0x00278D34 render_layers.obj size:0x1B
+??_C@_0BD@ENENMPH@texture?5accumulate?$AA@ = 0x00278D20 render_layers.obj size:0x13
+??_C@_0BE@MKCBJKIH@lightmap?5?$CIindirect?$CJ?$AA@ = 0x00278D0C render_layers.obj size:0x14
+??_C@_0BC@PKBGOGME@lightmap?5?$CIshadow?$CJ?$AA@ = 0x00278CF8 render_layers.obj size:0x12
+??_C@_0BD@IIGDFDNH@lightmap?5?$CIdiffuse?$CJ?$AA@ = 0x00278CE4 render_layers.obj size:0x13
+??_C@_0BE@EIOEKLGF@lightmap?5?$CIspecular?$CJ?$AA@ = 0x00278CD0 render_layers.obj size:0x14
+??_C@_0BK@IKINOJMC@self?5illumination?5utility?$AA@ = 0x00278CB4 render_layers.obj size:0x1A
+??_C@_0BC@GJDCMMBG@self?5illumination?$AA@ = 0x00278CA0 render_layers.obj size:0x12
+??_C@_0BA@GJFIDMCG@env?5map?5utility?$AA@ = 0x00278C90 render_layers.obj size:0x10
+??_C@_07GKIDIPBG@env?5map?$AA@ = 0x00278C88 render_layers.obj size:0x8
+??_C@_0BA@KLKLGBAK@stencil?5shadows?$AA@ = 0x00278C78 render_layers.obj size:0x10
+??_C@_0BH@NFALNPNA@shadow?5buffer?5generate?$AA@ = 0x00278C60 render_layers.obj size:0x17
+??_C@_0BE@HCBNAKOK@shadow?5buffer?5apply?$AA@ = 0x00278C4C render_layers.obj size:0x14
+??_C@_0BD@JEEAGKHJ@lightaccum?5utility?$AA@ = 0x00278C38 render_layers.obj size:0x13
+??_C@_0L@HGKPPAND@lightaccum?$AA@ = 0x0026E470 render_layers.obj size:0xB
+??_C@_0BD@GAEJKPEJ@lightaccum?5diffuse?$AA@ = 0x0026E45C render_layers.obj size:0x13
+??_C@_0BE@NHGKMKGM@lightaccum?5specular?$AA@ = 0x0026E448 render_layers.obj size:0x14
+??_C@_0BA@CLFCJOK@overlay?5utility?$AA@ = 0x00278C28 render_layers.obj size:0x10
+??_C@_07BJNHBMF@overlay?$AA@ = 0x00278C20 render_layers.obj size:0x8
+??_C@_0M@CEEDCJLA@transparent?$AA@ = 0x0026E43C render_layers.obj size:0xC
+??_C@_0M@FFCGBKIE@fog?5utility?$AA@ = 0x00278C14 render_layers.obj size:0xC
+??_C@_03KJMBPJEB@fog?$AA@ = 0x0026E438 render_layers.obj size:0x4
+??_C@_0N@CPNIKKCM@error?5report?$AA@ = 0x00278C04 render_layers.obj size:0xD
+??_C@_0L@ICPNGOAK@debug?5view?$AA@ = 0x00278BF8 render_layers.obj size:0xB
+
+# shader_setup.obj
+??_C@_0BA@EKCEMBBF@submit?5new?5pass?$AA@ = 0x0027E090 shader_setup.obj size:0x10
+??_C@_0BC@EJMKKMDI@submit?5new?5shader?$AA@ = 0x0027E0A0 shader_setup.obj size:0x12
+??_C@_0BA@FHCIBNLL@resubmit?5shader?$AA@ = 0x0027E0B4 shader_setup.obj size:0x10
+
+# rasterizer_xbox_decals.obj
+??_C@_0M@NGPBHGFG@decals?5?$CI?$CFs?$CJ?$AA@ = 0x00278BB0 rasterizer_xbox_decals.obj size:0xC
+
+# weapons.obj
+??_C@_0CD@HCLGIPIE@?2prophets?2source?2items?2weapons?4c@ = 0x0027B438 weapons.obj size:0x23
+?profile_section_weapon_update@?1??weapon_update@@YI_NJ@Z@4Uprofile_section@@A = 0x002FF3D0 weapons.obj size:0x5F8
+__real@3d2aaaab = 0x00273758 weapons.obj size:0x4
