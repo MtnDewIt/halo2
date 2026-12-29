@@ -92,14 +92,11 @@ struct s_cluster_strip_state
 static void rasterizer_stencilshadow_isq_cluster_shadow_draw_caps(rasterizer_light const *light, long cluster_index, long const *cluster_first_subcluster_offsets, unsigned long const *subcluster_visible_bitvector, unsigned long const *subcluster_carmack_bitvector, long first_subcluster_offset);
 static void debug_cluster_shadow_caps(structure_cluster const *cluster, structure_cluster_data const *cluster_data, word const *strip_indices, word strip_index_count);
 static void rasterizer_stencilshadow_isq_cluster_shadow_draw_submit_subcluster_internal_edges(rasterizer_light const *light, long cluster_index, long const *cluster_first_subcluster_offsets, unsigned long const *subcluster_visible_bitvector, unsigned long const *subcluster_carmack_bitvector, long first_subcluster_offset, long *front_stitch_index_count, long *back_stitch_index_count);
-static __forceinline long append_stitch_quad_to_list(unsigned long const *facing_bitvector, geometry_explicit_edge const *edge, word *stitch_indices, long *stitch_index_count);
-static __forceinline long append_stitch_quad_to_list_explicit(word vertex_index0, word vertex_index1, bool facing0, bool facing1, word *stitch_indices, long *stitch_index_count);
 static void DEBUG_draw_extruded_quad_with_facing(structure_cluster const *cluster, structure_cluster_data const *cluster_data, word const *stitch_indices);
 static void rasterizer_stencilshadow_isq_cluster_shadow_draw_submit_subcluster_boundary_edges(rasterizer_light const *light, long cluster_index, long const *cluster_first_subcluster_offsets, unsigned long const *subcluster_visible_bitvector, unsigned long const *subcluster_carmack_bitvector, long first_subcluster_offset, long *front_stitch_index_count, long *back_stitch_index_count);
 static void rasterizer_stencilshadow_isq_cluster_shadow_draw_submit_shared_edges(rasterizer_light const *light, long cluster_index, long const *cluster_first_subcluster_offsets, unsigned long const *subcluster_visible_bitvector, unsigned long const *subcluster_carmack_bitvector, long *shared_edge_count, long maximum_shared_edge_count, long *cluster_shared_edge_offsets, unsigned long *shared_edge_visible_bitvector, unsigned long *shared_edge_facing_bitvector, unsigned long *shared_edge_carmack_bitvector, long first_subcluster_offset, long *front_stitch_index_count, long *back_stitch_index_count);
 static void DEBUG_draw_extruded_edge(structure_cluster const *cluster, structure_cluster_data const *cluster_data, long vertex_index0, long vertex_index1, real_argb_color const *color);
 static void rasterizer_stencilshadow_build_bitvector_from_rigid_groups(geometry_isq_info const *info, real_plane3d const *soft_planes);
-static __forceinline long append_triangle_to_strip(word *indices, long index_count, bool flipped, word const *triangle);
 static void section_skin_from_rigid_point_groups(render_model_definition const *render_model, render_model_section_data const *section_data, s_model_skinning const *skinning);
 static long cluster_generate_shadow_strip(structure_cluster const *cluster, structure_cluster_data const *cluster_data, long const *section_bitvector, unsigned long const *facing_bitvector, word *indices, long maximum_index_count);
 static void shadow_strip_builder(structure_cluster const *cluster, structure_cluster_data const *cluster_data, geometry_part const *part, long first_strip_index, long strip_index_count, long first_shadow_index, void *user_data);
@@ -110,6 +107,115 @@ float const *sse_unit_vector;
 float const *sse_short_to_int;
 static bool shared_edge_overflow_warning = true;
 static bool bad_shadow_volume_warning = true;
+
+/* ---------- private code */
+
+/* Writes a quad without branches, and keeps it if one of the triangles faces the light and the other does not. */
+static __forceinline long append_stitch_quad_to_list_explicit(word vertex_index0, word vertex_index1, bool facing0, bool facing1, word *stitch_indices, long *stitch_index_count)
+{
+	long facing_mask0 = -(long)facing0;
+	long facing_mask1 = -(long)facing1;
+	long silhouette = facing0 ^ facing1;
+
+	vertex_index0 = vertex_index0 << 1;
+	vertex_index1 = vertex_index1 << 1;
+	stitch_indices[*stitch_index_count + 0] = (word)((facing_mask0 & vertex_index1) | (facing_mask1 & (vertex_index0 + 1)));
+	stitch_indices[*stitch_index_count + 1] = vertex_index0;
+	stitch_indices[*stitch_index_count + 2] = (word)((facing_mask0 & (vertex_index0 + 1)) | (facing_mask1 & vertex_index1));
+	stitch_indices[*stitch_index_count + 3] = vertex_index1 + 1;
+	*stitch_index_count = *stitch_index_count + silhouette * 4;
+	match_assert(THIS_FILE, 120, *stitch_index_count<MAXIMUM_ISQ_STITCH_QUADS-4);
+
+	return silhouette;
+}
+
+static __forceinline long append_stitch_quad_to_list(unsigned long const *facing_bitvector, geometry_explicit_edge const *edge, word *stitch_indices, long *stitch_index_count)
+{
+	bool front_facing0 = BIT_VECTOR_TEST_FLAG(facing_bitvector, edge->triangle_indices[0]);
+	bool front_facing1 = BIT_VECTOR_TEST_FLAG(facing_bitvector, edge->triangle_indices[1]);
+
+	return append_stitch_quad_to_list_explicit(edge->vertex_indices[0], edge->vertex_indices[1], front_facing0, front_facing1, stitch_indices, stitch_index_count);
+}
+
+/* Repeats indices so that the triangle keeps its winding, which depends on whether its first index is even. */
+static __forceinline long append_triangle_to_strip(word *indices, long index_count, bool flipped, word const *triangle)
+{
+	if (index_count < 3)
+	{
+		match_assert(THIS_FILE, 186, index_count==0);
+
+		if (flipped)
+		{
+			indices[index_count + 0] = triangle[0];
+			indices[index_count + 1] = triangle[0];
+			indices[index_count + 2] = triangle[1];
+			indices[index_count + 3] = triangle[2];
+			index_count += 4;
+		}
+		else
+		{
+			indices[index_count + 0] = triangle[0];
+			indices[index_count + 1] = triangle[1];
+			indices[index_count + 2] = triangle[2];
+			index_count += 3;
+		}
+	}
+	else
+	{
+		word last_index = indices[index_count - 1];
+		word second_last_index = indices[index_count - 2];
+		word v1 = triangle[1];
+		word v0 = triangle[0];
+
+		flipped ^= index_count & 1;
+
+		if (last_index == v1 && second_last_index == v0 && !flipped)
+		{
+			indices[index_count++] = triangle[2];
+		}
+		else if (last_index == v0 && second_last_index == v1 && flipped)
+		{
+			indices[index_count++] = v1;
+			indices[index_count++] = triangle[2];
+		}
+		else
+		{
+			if (last_index == v1)
+			{
+				indices[index_count++] = last_index;
+				if (!flipped)
+				{
+					indices[index_count++] = v0;
+				}
+			}
+			else if (second_last_index == v0)
+			{
+				indices[index_count++] = v0;
+				if (!flipped)
+				{
+					indices[index_count++] = v0;
+				}
+			}
+			else
+			{
+				if (last_index != v0)
+				{
+					indices[index_count++] = last_index;
+					indices[index_count++] = v0;
+				}
+				if (flipped)
+				{
+					indices[index_count++] = v0;
+				}
+			}
+			indices[index_count++] = v0;
+			indices[index_count++] = v1;
+			indices[index_count++] = triangle[2];
+		}
+	}
+
+	return index_count;
+}
 
 /* ---------- public code */
 
@@ -175,7 +281,6 @@ void rasterizer_stencilshadow_isq_cluster_shadow_draw(rasterizer_light const *li
 
 /* ---------- private code */
 
-#pragma optimize("y", off)
 static void rasterizer_stencilshadow_isq_cluster_shadow_draw_caps(rasterizer_light const *light, long cluster_index, long const *cluster_first_subcluster_offsets, unsigned long const *subcluster_visible_bitvector, unsigned long const *subcluster_carmack_bitvector, long first_subcluster_offset)
 {
 	structure_bsp *structure = global_structure_bsp_get();
@@ -289,34 +394,6 @@ static void rasterizer_stencilshadow_isq_cluster_shadow_draw_submit_subcluster_i
 	}
 }
 
-static __forceinline long append_stitch_quad_to_list(unsigned long const *facing_bitvector, geometry_explicit_edge const *edge, word *stitch_indices, long *stitch_index_count)
-{
-	bool front_facing0 = BIT_VECTOR_TEST_FLAG(facing_bitvector, edge->triangle_indices[0]);
-	bool front_facing1 = BIT_VECTOR_TEST_FLAG(facing_bitvector, edge->triangle_indices[1]);
-
-	return append_stitch_quad_to_list_explicit(edge->vertex_indices[0], edge->vertex_indices[1], front_facing0, front_facing1, stitch_indices, stitch_index_count);
-}
-
-/* Writes a quad without branches, and keeps it if one of the triangles faces the light and the other does not. */
-static __forceinline long append_stitch_quad_to_list_explicit(word vertex_index0, word vertex_index1, bool facing0, bool facing1, word *stitch_indices, long *stitch_index_count)
-{
-	long facing_mask0 = -(long)facing0;
-	long facing_mask1 = -(long)facing1;
-	long silhouette = facing0 ^ facing1;
-
-	vertex_index0 = vertex_index0 << 1;
-	vertex_index1 = vertex_index1 << 1;
-	stitch_indices[*stitch_index_count + 0] = (word)((facing_mask0 & vertex_index1) | (facing_mask1 & (vertex_index0 + 1)));
-	stitch_indices[*stitch_index_count + 1] = vertex_index0;
-	stitch_indices[*stitch_index_count + 2] = (word)((facing_mask0 & (vertex_index0 + 1)) | (facing_mask1 & vertex_index1));
-	stitch_indices[*stitch_index_count + 3] = vertex_index1 + 1;
-	*stitch_index_count = *stitch_index_count + silhouette * 4;
-	match_assert(THIS_FILE, 120, *stitch_index_count<MAXIMUM_ISQ_STITCH_QUADS-4);
-
-	return silhouette;
-}
-
-#pragma optimize("y", on)
 static void DEBUG_draw_extruded_quad_with_facing(structure_cluster const *cluster, structure_cluster_data const *cluster_data, word const *stitch_indices)
 {
 	word indices[4];
@@ -369,7 +446,6 @@ static void DEBUG_draw_extruded_quad_with_facing(structure_cluster const *cluste
 	}
 }
 
-#pragma optimize("y", off)
 static void rasterizer_stencilshadow_isq_cluster_shadow_draw_submit_subcluster_boundary_edges(rasterizer_light const *light, long cluster_index, long const *cluster_first_subcluster_offsets, unsigned long const *subcluster_visible_bitvector, unsigned long const *subcluster_carmack_bitvector, long first_subcluster_offset, long *front_stitch_index_count, long *back_stitch_index_count)
 {
 	structure_bsp *structure = global_structure_bsp_get();
@@ -805,7 +881,6 @@ static void rasterizer_stencilshadow_isq_cluster_shadow_draw_submit_shared_edges
 	}
 }
 
-#pragma optimize("y", on)
 static void DEBUG_draw_extruded_edge(structure_cluster const *cluster, structure_cluster_data const *cluster_data, long vertex_index0, long vertex_index1, real_argb_color const *color)
 {
 }
@@ -821,13 +896,6 @@ static void rasterizer_stencilshadow_build_bitvector_from_rigid_groups(geometry_
 	unsigned long *output_bits = isq_globals.facing_bitvector;
 	byte bit_position = 0;
 	long group_index;
-
-	/* Reserve a second frame register like the original build. */
-	static __declspec(align(16)) long align_frame_guard = 0;
-	if (false)
-	{
-		align_frame_guard++;
-	}
 
 	*output_bits = 0;
 	for (group_index = 0; group_index < info->rigid_plane_groups.count; group_index++)
@@ -1017,13 +1085,6 @@ void rasterizer_stencilshadow_shadows_model_section_draw(void)
 	long part_index;
 	byte alpha = UNSIGNED_CHAR_MAX;
 
-	/* Reserve a second frame register like the original build. */
-	static __declspec(align(16)) long align_frame_guard = 0;
-	if (false)
-	{
-		align_frame_guard++;
-	}
-
 	profile_attribute_enter_private(_profile_system_render, _profile_render_subsystem_shadow);
 
 	{
@@ -1098,7 +1159,7 @@ void rasterizer_stencilshadow_shadows_model_section_draw(void)
 
 						for (triangle_index = 0; triangle_index < triangle_count; triangle_index++)
 						{
-							bool flipped = (triangle_index & 1) ? true : false;
+							bool flipped = (triangle_index & 1) != 0;
 							word const *indices = &strip_indices[triangle_index];
 							bool degenerate = TRIANGLE_IS_DEGENERATE(indices[0], indices[1], indices[2]);
 
@@ -1267,88 +1328,6 @@ void rasterizer_stencilshadow_shadows_model_section_draw(void)
 	}
 
 	profile_attribute_exit_private(_profile_system_render, _profile_render_subsystem_shadow);
-}
-
-/* ---------- private code */
-
-/* Repeats indices so that the triangle keeps its winding, which depends on whether its first index is even. */
-static __forceinline long append_triangle_to_strip(word *indices, long index_count, bool flipped, word const *triangle)
-{
-	if (index_count < 3)
-	{
-		match_assert(THIS_FILE, 186, index_count==0);
-
-		if (flipped)
-		{
-			indices[index_count + 0] = triangle[0];
-			indices[index_count + 1] = triangle[0];
-			indices[index_count + 2] = triangle[1];
-			indices[index_count + 3] = triangle[2];
-			index_count += 4;
-		}
-		else
-		{
-			indices[index_count + 0] = triangle[0];
-			indices[index_count + 1] = triangle[1];
-			indices[index_count + 2] = triangle[2];
-			index_count += 3;
-		}
-	}
-	else
-	{
-		word last_index = indices[index_count - 1];
-		word second_last_index = indices[index_count - 2];
-		word v1 = triangle[1];
-		word v0 = triangle[0];
-
-		flipped ^= index_count & 1;
-
-		if (last_index == v1 && second_last_index == v0 && !flipped)
-		{
-			indices[index_count++] = triangle[2];
-		}
-		else if (last_index == v0 && second_last_index == v1 && flipped)
-		{
-			indices[index_count++] = v1;
-			indices[index_count++] = triangle[2];
-		}
-		else
-		{
-			if (last_index == v1)
-			{
-				indices[index_count++] = last_index;
-				if (!flipped)
-				{
-					indices[index_count++] = v0;
-				}
-			}
-			else if (second_last_index == v0)
-			{
-				indices[index_count++] = v0;
-				if (!flipped)
-				{
-					indices[index_count++] = v0;
-				}
-			}
-			else
-			{
-				if (last_index != v0)
-				{
-					indices[index_count++] = last_index;
-					indices[index_count++] = v0;
-				}
-				if (flipped)
-				{
-					indices[index_count++] = v0;
-				}
-			}
-			indices[index_count++] = v0;
-			indices[index_count++] = v1;
-			indices[index_count++] = triangle[2];
-		}
-	}
-
-	return index_count;
 }
 
 /* ---------- private code */
@@ -1619,12 +1598,6 @@ static void section_skin_from_rigid_point_groups(render_model_definition const *
 			}
 		}
 	}
-
-	static __declspec(align(16)) long align_frame_guard = 0;
-	if (false)
-	{
-		align_frame_guard++;
-	}
 }
 
 /* ---------- public code */
@@ -1639,13 +1612,6 @@ void rasterizer_stencilshadow_isq_object_do_skinning_work(s_rasterizer_model *mo
 	render_model_definition const *render_model = render_model_definition_get(model->render_model_index);
 	byte const *region_section_indices = model->region_section_indices;
 	long region_index;
-
-	/* Reserve a second frame register like the original build. */
-	static __declspec(align(16)) long align_frame_guard = 0;
-	if (false)
-	{
-		align_frame_guard++;
-	}
 
 	profile_attribute_enter_private(_profile_system_render, _profile_render_subsystem_skinning);
 

@@ -370,8 +370,7 @@ __declspec(noinline) void c_havok_component::calculate_object_transform(real_mat
 	calculate_object_transform(object_transform, &object_space_rigid_body_transform);
 }
 
-/* NOT BYTE-IDENTICAL: the checks of lines 4018 and 4053 differ in registers and in the order of operands. See "The two
-   functions that are not identical" in docs/mcc_2023.md. The small function for the offset, and its name, are ours. */
+/* The offset helper and its name are a reconstruction. */
 static void real_point3d_offset_z(real_point3d *point, real z)
 {
 	point->z += z;

@@ -1229,20 +1229,20 @@ void observer_obsolete_position(long user_index)
 
 bool valid_world_real(real x)
 {
-	bool result = false;
-	bool valid = valid_real(x);
+	bool result = valid_real(x);
 
-	if (valid)
-	{
-		result = IN_RANGE_INCLUSIVE(x, k_world_min, k_world_max);
-	}
+	result = result && IN_RANGE_INCLUSIVE(x, k_world_min, k_world_max);
 
 	return result;
 }
 
 bool valid_world_real_point3d(real_point3d *point)
 {
-	bool result = valid_world_real(point->x) && valid_world_real(point->y) && valid_world_real(point->z);
+	bool result = valid_world_real(point->x);
+
+	result = result && valid_world_real(point->y);
+	result = result && valid_world_real(point->z);
+
 	return result;
 }
 

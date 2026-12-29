@@ -1448,7 +1448,7 @@ _D3D__TextureState = 0x00217570 rasterizer_xbox_shader_submit.obj size:0x200
 _default_radiosity = 0x00278758 object_lights.obj
 _lightmap_sample_raycast_sideways = 0x002787D4 object_lights.obj
 ?debug_object_lights@@3_NA = 0x0086EED0 object_lights.obj size:0x1
-?warn_about_skinned_transparents@@3_NA = 0x0030FE48 rasterizer_xbox_models.obj size:0x1
+?warn_about_skinned_transparents@?6??rasterizer_model_transparent_geometry_draw@@YIXXZ@4_NA = 0x0030FE48 rasterizer_xbox_models.obj size:0x1
 
 # rasterizer_primitive.obj
 

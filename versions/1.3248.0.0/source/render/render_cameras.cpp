@@ -421,7 +421,6 @@ void render_camera_build_projection(render_camera const *camera, real_rectangle2
 	render_camera_build_view_parameters(camera, frustum_bounds, &parameters);
 
 	{
-		real_point3d const *position = &camera->position;
 		real_vector3d x_axis;
 		real_vector3d y_axis;
 		real_vector3d z_axis;
@@ -435,7 +434,7 @@ void render_camera_build_projection(render_camera const *camera, real_rectangle2
 		projection->view_to_world.forward = x_axis;
 		projection->view_to_world.left = y_axis;
 		projection->view_to_world.up = z_axis;
-		projection->view_to_world.position = *position;
+		projection->view_to_world.position = camera->position;
 		projection->view_to_world.scale = 1.0f;
 		matrix4x3_inverse(&projection->view_to_world, &projection->world_to_view);
 		match_assert_valid_real_matrix4x3(THIS_FILE, 820, &projection->world_to_view);
@@ -444,8 +443,7 @@ void render_camera_build_projection(render_camera const *camera, real_rectangle2
 
 	projection->world_to_screen_size.i = parameters.viewport_size.i * parameters.projection_coefficients.i * 0.5f;
 	projection->world_to_screen_size.j = parameters.viewport_size.j * parameters.projection_coefficients.j * 0.5f;
-	set_real_rectangle2d(&projection->projection_bounds, parameters.projection_bounds.x0, parameters.projection_bounds.x1,
-		parameters.projection_bounds.y0, parameters.projection_bounds.y1);
+	projection->projection_bounds = parameters.projection_bounds;
 
 	if (camera->z_near == 0.0f)
 	{
@@ -468,8 +466,7 @@ void render_camera_build_projection(render_camera const *camera, real_rectangle2
 		clip_plane.n.j = z_scale * clip_plane.n.j / clip_plane.n.k;
 		clip_plane.n.k = z_scale;
 		clip_plane.d = -z_scale * zn;
-		bool flip_clip_plane = clip_plane.d > 0.0f && camera->z_near == 0.0f;
-		if (flip_clip_plane)
+		if (clip_plane.d > 0.0f && camera->z_near == 0.0f)
 		{
 			clip_plane.n.i = -clip_plane.n.i;
 			clip_plane.n.j = -clip_plane.n.j;

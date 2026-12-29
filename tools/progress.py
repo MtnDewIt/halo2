@@ -18,8 +18,6 @@ from pathlib import Path
 START = "<!-- progress: written by `ninja readme`, do not edit -->"
 END = "<!-- /progress -->"
 MCC_ROW = "| **mcc_release** |"
-# Written in full, but the compiler makes other registers or another order of operands of them: docs/mcc_2023.md
-MCC_NOT_IDENTICAL = {0x180CD2A70: "player_control_get_controller_input", 0x180D8F6B0: "c_havok_component::calculate_object_transform"}
 MCC_COMPLETE = "`mcc_release` |"
 OPEN_HEADER = "### In progress\n\n| Version | Program | Code matched | Functions |\n|---|---|---|--:|"
 COMPLETE_HEADER = "### Complete\n\n| Build | | Versions | Functions |\n|---|---|---|--:|"
@@ -223,7 +221,7 @@ def mcc_progress(readme):
         t.matched_functions, _, t.matched_code = mcc.compare()
         t.functions, t.code = mcc.inventory(cache=True)
     print(f"mcc_release: {t.matched_functions:,} / {t.functions:,} functions, {percent_text(t, 3)} of the code byte for byte")
-    if t.matched_functions + len(MCC_NOT_IDENTICAL) >= t.functions:
+    if t.matched_functions == t.functions and t.matched_code == t.code:
         row = f"| **Jul 13 2023** [`1.3248.0.0`](versions/1.3248.0.0/source) | Windows | {MCC_COMPLETE} {t.functions:,} identified |"
     else:
         config = {"name": "mcc_release", "title": "1.3248.0.0, Jul 13 2023, halo2_release.dll"}

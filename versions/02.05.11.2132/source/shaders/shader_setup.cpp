@@ -176,6 +176,7 @@ struct s_shader_submit_state
 	bool ps_set[k_ps_constant_count];
 	bool state_set[k_state_count];
 
+	void insert_profile_marker(char const *text, real_argb_color const *color) const;
 	void set_texture(long texture_stage_index, long bitmap_group_index, long bitmap_index, long texture_extern, unsigned long flags) const;
 	void set_ps_constant(long stage_index, long register_index, unsigned long value) const;
 	void set_vs_Vn_constant(long register_index, real_vector4d const *value) const;
@@ -189,8 +190,6 @@ struct s_shader_submit_state
 /* ---------- external declarations (pending header updates) */
 
 extern real_vector4d const *global_zero_vector4d;
-
-extern void __stdcall rasterizer_shader_insert_profile_marker(char const *text, real_argb_color const *color);
 
 /* ---------- globals */
 
@@ -1062,7 +1061,7 @@ void shader_setup_submit(long shader_index, long global_lighting_model_index, lo
 		if (g_submit_state->shader_index == g_shader_index &&
 			!g_submit_state->force_resubmit)
 		{
-			rasterizer_shader_insert_profile_marker("resubmit shader", global_real_argb_green);
+			g_submit_state->insert_profile_marker("resubmit shader", global_real_argb_green);
 
 			if (g_postprocess_implementation->vs_Vn_constants.animated_count > 0)
 			{
@@ -1095,7 +1094,7 @@ void shader_setup_submit(long shader_index, long global_lighting_model_index, lo
 		}
 		else
 		{
-			rasterizer_shader_insert_profile_marker("submit new shader", global_real_argb_orange);
+			g_submit_state->insert_profile_marker("submit new shader", global_real_argb_orange);
 
 			if (g_vs_Vn_constant_count > 0)
 			{
@@ -1136,7 +1135,7 @@ void shader_setup_submit(long shader_index, long global_lighting_model_index, lo
 	}
 	else
 	{
-		rasterizer_shader_insert_profile_marker("submit new pass", global_real_argb_red);
+		g_submit_state->insert_profile_marker("submit new pass", global_real_argb_red);
 
 		g_submit_state->new_pass = true;
 

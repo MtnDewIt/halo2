@@ -2054,6 +2054,16 @@ long rasterizer_get_light_type(void)
 	return light_type;
 }
 
+static inline s_shader_postprocess_layer const *shader_postprocess_get_layer(s_shader_postprocess_global_lighting_model const *postprocess_definition, long layer_index)
+{
+	s_shader_postprocess_layer const *layer= TAG_BLOCK_GET_ELEMENT(&postprocess_definition->layers, layer_index, s_shader_postprocess_layer);
+	if (layer)
+	{
+		return layer;
+	}
+	return NULL;
+}
+
 bool prepare_model_part(long shader_index, long scene_type, long global_lighting_model_index, long layer_index, long pass_index, long part_reference, s_rasterizer_primitive_sort_key *sort_key)
 {
 	bool volatile draw= true;
@@ -2147,13 +2157,10 @@ bool prepare_model_part(long shader_index, long scene_type, long global_lighting
 
 	{
 		s_shader_postprocess_global_lighting_model const *postprocess_definition= TAG_BLOCK_GET_ELEMENT(&shader_definition->postprocess_definition, global_lighting_model_index, s_shader_postprocess_global_lighting_model);
-		s_shader_postprocess_layer const *layer= TAG_BLOCK_GET_ELEMENT(&postprocess_definition->layers, layer_index, s_shader_postprocess_layer);
-		s_shader_postprocess_pass const *passes= (s_shader_postprocess_pass const *)postprocess_definition->passes.address;
-		long index= layer->first_pass_index + pass_index;
-		s_shader_postprocess_pass const *pass;
+		s_shader_postprocess_layer const *layer= shader_postprocess_get_layer(postprocess_definition, layer_index);
+		s_shader_postprocess_pass const *pass= TAG_BLOCK_GET_ELEMENT(&postprocess_definition->passes, layer->first_pass_index + pass_index, s_shader_postprocess_pass);
 
 		sort_key->pass_index= 1;
-		pass= &passes[index];
 
 		switch (section->section_info.geometry_classification_OLD)
 		{
@@ -2164,7 +2171,8 @@ bool prepare_model_part(long shader_index, long scene_type, long global_lighting
 			case _geometry_classification_skinned:
 				if (global_lighting_model_index == 0)
 				{
-					if (layer_index == _render_layer_bumpaccum)
+					if (layer_index == _render_layer_bumpaccum ||
+						layer_index == _render_layer_transparent)
 					{
 						sort_key->pass_index= 2;
 					}
@@ -2442,16 +2450,15 @@ bool rasterizer_submit_geometry_section(geometry_section const *section, geometr
 			rasterizer_submit_vertex_buffer(&section->vertex_buffers_OLD[_geometry_vertex_buffer_texcoord]);
 			vertex_buffer_count++;
 		}
-
-		if (vertex_buffer_count > 0)
-		{
-			rasterizer_submit_stream_and_declaration_flush();
-		}
 	}
 	else
 	{
 		success= false;
-		return success;
+	}
+
+	if (vertex_buffer_count > 0)
+	{
+		rasterizer_submit_stream_and_declaration_flush();
 	}
 
 	return success;

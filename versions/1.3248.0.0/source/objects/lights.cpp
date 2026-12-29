@@ -1430,19 +1430,7 @@ void light_build_visibility_projections(light_state const *state, light_geometry
 				cross_vector = *global_left3d;
 			}
 			cross_product3d(&projection->basis_to_world.up, &cross_vector, &projection->basis_to_world.left);
-			{
-				real_vector3d *left = &projection->basis_to_world.left;
-				real magnitude = magnitude3d(left);
-
-				if (!realcmp(magnitude, 0.0f))
-				{
-					real inverse_magnitude = 1.0f / magnitude;
-
-					left->i *= inverse_magnitude;
-					left->j *= inverse_magnitude;
-					left->k *= inverse_magnitude;
-				}
-			}
+			normalize3d(&projection->basis_to_world.left);
 			cross_product3d(&projection->basis_to_world.left, &projection->basis_to_world.up, &projection->basis_to_world.forward);
 			match_assert_valid_real_vector3d_right_handed_axes3(THIS_FILE, 1851, &projection->basis_to_world.basis[_x], &projection->basis_to_world.basis[_y], &projection->basis_to_world.basis[_z]);
 			projection->basis_to_world.position = geometry->intermediate.origin;

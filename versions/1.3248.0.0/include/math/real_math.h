@@ -1551,7 +1551,7 @@ inline void uniform_cubic_spline_vector3d(real_vector3d *result, real_vector3d c
 
 inline bool valid_real(real const &n)
 {
-	return (*(unsigned long *)&n & 0x7F800000) != 0x7F800000;
+	return (*(long *)&n & 0x7F800000) != 0x7F800000;
 }
 
 inline bool valid_realcmp(real x, real y)
@@ -1572,7 +1572,7 @@ inline bool valid_real_vector2d(real_vector2d const *v)
 
 inline bool valid_real_point3d(real_point3d const *p)
 {
-	return valid_real(p->n[0]) && valid_real(p->n[1]) && valid_real(p->n[2]);
+	return valid_real(p->x) && valid_real(p->y) && valid_real(p->z);
 }
 
 inline bool valid_real_vector3d(real_vector3d const *v)
@@ -1582,7 +1582,7 @@ inline bool valid_real_vector3d(real_vector3d const *v)
 
 inline bool valid_real_normal3d(real_vector3d const *n)
 {
-	return valid_realcmp(magnitude_squared3d(n), 1.0f);
+	return valid_realcmp(n->i * n->i + n->j * n->j + n->k * n->k, 1.0f);
 }
 
 #ifdef TAG_BUILD

@@ -359,10 +359,15 @@ static inline void set_mask_64(unsigned __int64 &flags, unsigned __int64 flag, b
 	}
 }
 
+static inline bool valid_control_button(long index)
+{
+	return index >= 0 && index < NUMBER_OF_CONTROL_BUTTONS;
+}
+
 /* the name is a guess */
 static bool control_is_active(long game_control, byte const *button_frames, game_input_state const *input_state)
 {
-	if (game_control >= 0 && game_control < NUMBER_OF_CONTROL_BUTTONS)
+	if (valid_control_button(game_control))
 	{
 		return button_frames[game_control] > 0;
 	}
@@ -422,8 +427,79 @@ static bool control_is_active(long game_control, byte const *button_frames, game
 	return false;
 }
 
-/* NOT BYTE-IDENTICAL: the size is right, but one test has its operands exchanged and one loop uses two registers the
-   other way round. See "The two functions that are not identical" in docs/mcc_2023.md. */
+/* The button state and the split into helpers are reconstructed. The range check
+   comes from control_is_active. It folds away for the named buttons below. */
+struct s_control_button_state
+{
+	byte frames;
+};
+
+static inline s_control_button_state get_control_button(byte const *frames, long index)
+{
+	bool valid = valid_control_button(index);
+	s_control_button_state button;
+
+	button.frames = valid ? frames[index] : (byte)0;
+	return button;
+}
+
+static inline void set_action_flag(unsigned long &flags, long bit, bool active)
+{
+	unsigned long mask = (unsigned long)1 << bit;
+
+	if (active)
+	{
+		flags |= mask;
+	}
+	else
+	{
+		flags &= ~mask;
+	}
+}
+
+static inline real input_magnitude(real value)
+{
+	return ABS(value);
+}
+
+static void apply_modern_look_response(real_euler_angles2d *stick)
+{
+	real angle = (real)atan2(stick->pitch, stick->yaw);
+	real length_squared = SQR(stick->yaw);
+
+	length_squared += SQR(stick->pitch);
+
+	real magnitude = sqrtf(length_squared);
+	real magnitude_squared = magnitude * magnitude;
+	real magnitude_cubed = magnitude * (magnitude * magnitude);
+	real response;
+
+	if (magnitude <= 0.5f)
+	{
+		response = 1.54475856f * magnitude_cubed - 0.623594284f * magnitude_squared + 0.250862837f * magnitude + 0.0f;
+	}
+	else
+	{
+		response = 5.70230103f * magnitude_squared - 1.9517467f * magnitude_cubed - 3.46320319f * magnitude + 0.712648511f;
+	}
+
+	stick->yaw = (real)cos(angle) * response;
+	stick->pitch = (real)sin(angle) * response;
+}
+
+/* Discard each assignment's result inside its branch. The point at which
+   the value is discarded affects the optimizer's treatment of the loops. */
+#define SET_UNIT_CONTROL(flags, bit, value) ((value) ? (void)((flags) |= FLAG_64(bit)) : (void)((flags) &= ~FLAG_64(bit)))
+
+static inline void set_movement_controls(input_blob *input, struct player_control *player_control, byte const *button_frames, long jump_button)
+{
+	SET_UNIT_CONTROL(input->unit_control_flags, _unit_control_jump_bit, button_frames[jump_button] && !player_control->jump_suppress);
+	SET_UNIT_CONTROL(input->unit_control_flags, _unit_control_vehicle_trick_bit, get_control_button(button_frames, _button_trick).frames);
+	SET_UNIT_CONTROL(input->unit_control_flags, _unit_control_vehicle_brake_bit, get_control_button(button_frames, _button_brake).frames);
+	SET_UNIT_CONTROL(input->unit_control_flags, _unit_control_use_equipment_bit, get_control_button(button_frames, _button_melee_attack).frames);
+	SET_UNIT_CONTROL(input->unit_control_flags, _unit_control_melee_attack_bit, get_control_button(button_frames, _button_melee_attack).frames);
+}
+
 void player_control_get_controller_input(long input_user_index, e_controller_index input_controller_index, real world_seconds_elapsed, real game_seconds_elapsed, gamepad_state const **out_input_state, input_blob *input)
 {
 	s_game_globals_player_control const *constants = TAG_BLOCK_GET_ELEMENT(&scenario_get_game_globals()->player_control, 0, s_game_globals_player_control);
@@ -527,7 +603,7 @@ void player_control_get_controller_input(long input_user_index, e_controller_ind
 			{
 				control_mask = FLAG_64(button_index);
 
-				if ((control_mask & reset_buttons) && !input_state.button_frames[button_index])
+				if (TEST_BIT_64(reset_buttons, button_index) && !input_state.button_frames[button_index])
 				{
 					player_control->inhibited_button_bit_vector &= ~control_mask;
 					player_control->reset_button_when_released_bit_vector &= ~control_mask;
@@ -810,27 +886,7 @@ void player_control_get_controller_input(long input_user_index, e_controller_ind
 
 				if (preferences.modern_look_response)
 				{
-					real angle = (real)atan2(stick.pitch, stick.yaw);
-					real length_squared = SQR(stick.yaw);
-
-					length_squared += SQR(stick.pitch);
-
-					real magnitude = sqrtf(length_squared);
-					real magnitude_squared = magnitude * magnitude;
-					real magnitude_cubed = magnitude * (magnitude * magnitude);
-					real response;
-
-					if (magnitude <= 0.5f)
-					{
-						response = 1.54475856f * magnitude_cubed - 0.623594284f * magnitude_squared + 0.250862837f * magnitude + 0.0f;
-					}
-					else
-					{
-						response = 5.70230103f * magnitude_squared - 1.9517467f * magnitude_cubed - 3.46320319f * magnitude + 0.712648511f;
-					}
-
-					stick.yaw = (real)cos(angle) * response;
-					stick.pitch = (real)sin(angle) * response;
+					apply_modern_look_response(&stick);
 				}
 
 				real_vector2d abs_stick;
@@ -989,7 +1045,7 @@ void player_control_get_controller_input(long input_user_index, e_controller_ind
 			input->facing_delta.yaw = angular_velocity.yaw * world_seconds_elapsed;
 			input->facing_delta.pitch = angular_velocity.pitch * world_seconds_elapsed;
 
-			if (ABS(input_state.mouse_lookstick_pitch) > ABS(input_state.gamepad_lookstick_pitch))
+			if (input_magnitude(input_state.mouse_lookstick_pitch) > input_magnitude(input_state.gamepad_lookstick_pitch))
 			{
 				input->lookstick_pitch = input_state.mouse_lookstick_pitch;
 			}
@@ -1111,7 +1167,7 @@ void player_control_get_controller_input(long input_user_index, e_controller_ind
 				}
 			}
 
-			SET_BIT_64(input->unit_control_flags, _unit_control_crouch_modifier_bit, player_control->crouching);
+			SET_UNIT_CONTROL(input->unit_control_flags, _unit_control_crouch_modifier_bit, player_control->crouching);
 		}
 
 		{
@@ -1130,7 +1186,7 @@ void player_control_get_controller_input(long input_user_index, e_controller_ind
 			bool zoom_out = button_frames[_button_scope_zoom_out] == 1;
 
 			/* the preset that fires the left weapon with the zoom button */
-			if (button_frames[_button_scope_zoom] == 1
+			if (zoom
 				&& player_control->unit_index != NONE
 				&& unit_is_dual_wielding(player_control->unit_index)
 				&& player_profile
@@ -1183,8 +1239,8 @@ void player_control_get_controller_input(long input_user_index, e_controller_ind
 
 				if (weapon_index != NONE && !weapon_can_zoom(weapon_index))
 				{
-					real yaw = ABS(input_state.mouse_yaw) > ABS(input_state.gamepad_yaw) ? input_state.mouse_yaw : input_state.gamepad_yaw;
-					real pitch = ABS(input_state.mouse_pitch) > ABS(input_state.gamepad_pitch) ? input_state.mouse_pitch : input_state.gamepad_pitch;
+					real yaw = input_magnitude(input_state.mouse_yaw) > input_magnitude(input_state.gamepad_yaw) ? input_state.mouse_yaw : input_state.gamepad_yaw;
+					real pitch = input_magnitude(input_state.mouse_pitch) > input_magnitude(input_state.gamepad_pitch) ? input_state.mouse_pitch : input_state.gamepad_pitch;
 
 					if (yaw * yaw + pitch * pitch > 0.8f * 0.8f)
 					{
@@ -1196,62 +1252,58 @@ void player_control_get_controller_input(long input_user_index, e_controller_ind
 			SET_BIT(input->player_control_flags, _player_control_zoom_bit, zoom);
 			SET_BIT(input->player_control_flags, _player_control_zoom_in_bit, zoom_in);
 			SET_BIT(input->player_control_flags, _player_control_zoom_out_bit, zoom_out);
-			SET_BIT(input->player_control_flags, _player_control_zoom_down_bit, button_frames[_button_scope_zoom]);
+			SET_BIT(input->player_control_flags, _player_control_zoom_down_bit, get_control_button(button_frames, _button_scope_zoom).frames);
 		}
 
 		input->primary_trigger = input_state.primary_trigger;
 		input->secondary_trigger = input_state.secondary_trigger;
 
-		SET_BIT_64(input->unit_control_flags, _unit_control_primary_weapon_primary_trigger_bit, button_frames[input_abstraction_get_primary_fire_button(player_control->unit_index)]);
+		SET_UNIT_CONTROL(input->unit_control_flags, _unit_control_primary_weapon_primary_trigger_bit, button_frames[input_abstraction_get_primary_fire_button(player_control->unit_index)]);
 
 		match_assert(THIS_FILE, 1370, overloaded_buttons[0] == input_abstraction_get_secondary_fire_button(player_control->unit_index));
-		SET_BIT_64(input->unit_control_flags, _unit_control_secondary_weapon_primary_trigger_bit, saved_overloaded_button_frames[0]);
-		SET_BIT_64(input->unit_control_flags, _unit_control_primary_weapon_secondary_trigger_bit, saved_overloaded_button_frames[0]);
+		SET_UNIT_CONTROL(input->unit_control_flags, _unit_control_secondary_weapon_primary_trigger_bit, saved_overloaded_button_frames[0]);
+		SET_UNIT_CONTROL(input->unit_control_flags, _unit_control_primary_weapon_secondary_trigger_bit, saved_overloaded_button_frames[0]);
 
 		if (!game_is_multiplayer())
 		{
-			SET_BIT_64(input->unit_control_flags, _unit_control_tertiary_weapon_bit, button_frames[_button_banshee_bomb]);
+			SET_UNIT_CONTROL(input->unit_control_flags, _unit_control_tertiary_weapon_bit, get_control_button(button_frames, _button_banshee_bomb).frames);
 		}
 
 		match_assert(THIS_FILE, 1380, overloaded_buttons[1] == _button_speed_boost);
-		SET_BIT_64(input->unit_control_flags, _unit_control_boost_bit, saved_overloaded_button_frames[1]);
+		SET_UNIT_CONTROL(input->unit_control_flags, _unit_control_boost_bit, saved_overloaded_button_frames[1]);
 		match_assert(THIS_FILE, 1382, overloaded_buttons[2] == _button_e_brake);
-		SET_BIT_64(input->unit_control_flags, _unit_control_e_brake_bit, saved_overloaded_button_frames[2]);
+		SET_UNIT_CONTROL(input->unit_control_flags, _unit_control_e_brake_bit, saved_overloaded_button_frames[2]);
 
-		SET_BIT_64(input->unit_control_flags, _unit_control_throw_grenade_bit, button_frames[_button_throw_grenade]);
-		SET_BIT_64(input->unit_control_flags, _unit_control_lean_left_bit, button_frames[_button_lean_left]);
-		SET_BIT_64(input->unit_control_flags, _unit_control_lean_right_bit, button_frames[_button_lean_right]);
-		SET_BIT_64(input->unit_control_flags, _unit_control_vision_mode_bit, button_frames[_button_flashlight]);
-		SET_BIT_64(input->unit_control_flags, _unit_control_primary_weapon_power_toggle_bit, button_frames[_button_flashlight]);
-		SET_BIT_64(input->unit_control_flags, _unit_control_secondary_weapon_power_toggle_bit, button_frames[_button_flashlight]);
-		SET_BIT_64(input->unit_control_flags, _unit_control_ping_navpoints_bit, button_frames[_button_ping_navpoints]);
+		SET_UNIT_CONTROL(input->unit_control_flags, _unit_control_throw_grenade_bit, get_control_button(button_frames, _button_throw_grenade).frames);
+		SET_UNIT_CONTROL(input->unit_control_flags, _unit_control_lean_left_bit, get_control_button(button_frames, _button_lean_left).frames);
+		SET_UNIT_CONTROL(input->unit_control_flags, _unit_control_lean_right_bit, get_control_button(button_frames, _button_lean_right).frames);
+		SET_UNIT_CONTROL(input->unit_control_flags, _unit_control_vision_mode_bit, get_control_button(button_frames, _button_flashlight).frames);
+		SET_UNIT_CONTROL(input->unit_control_flags, _unit_control_primary_weapon_power_toggle_bit, get_control_button(button_frames, _button_flashlight).frames);
+		SET_UNIT_CONTROL(input->unit_control_flags, _unit_control_secondary_weapon_power_toggle_bit, get_control_button(button_frames, _button_flashlight).frames);
+		SET_UNIT_CONTROL(input->unit_control_flags, _unit_control_ping_navpoints_bit, get_control_button(button_frames, _button_ping_navpoints).frames);
 
 		player_control->jump_suppress = button_frames[_button_jump] && (cinematic_in_progress() || player_control->jump_suppress);
 		/* with the keyboard the brake of a vehicle is its jump button */
 		if (input_host_is_using_gamepad(input_controller_index))
 		{
-			SET_BIT_64(input->unit_control_flags, _unit_control_jump_bit, button_frames[_button_jump] && !player_control->jump_suppress);
+			set_movement_controls(input, player_control, button_frames, _button_jump);
 		}
 		else if (player_control_unit_in_seat(input_user_index))
 		{
-			SET_BIT_64(input->unit_control_flags, _unit_control_jump_bit, button_frames[_button_brake] && !player_control->jump_suppress);
+			set_movement_controls(input, player_control, button_frames, _button_brake);
 		}
 		else
 		{
-			SET_BIT_64(input->unit_control_flags, _unit_control_jump_bit, button_frames[_button_jump] && !player_control->jump_suppress);
+			set_movement_controls(input, player_control, button_frames, _button_jump);
 		}
 
-		SET_BIT_64(input->unit_control_flags, _unit_control_vehicle_trick_bit, button_frames[_button_trick]);
-		SET_BIT_64(input->unit_control_flags, _unit_control_vehicle_brake_bit, button_frames[_button_brake]);
-		SET_BIT_64(input->unit_control_flags, _unit_control_use_equipment_bit, button_frames[_button_melee_attack]);
-		SET_BIT_64(input->unit_control_flags, _unit_control_melee_attack_bit, button_frames[_button_melee_attack]);
-		SET_BIT_64(input->unit_control_flags, _unit_control_melee_lunge_bit, button_frames[input_abstraction_get_primary_fire_button(player_control->unit_index)]);
+		SET_UNIT_CONTROL(input->unit_control_flags, _unit_control_melee_lunge_bit, button_frames[input_abstraction_get_primary_fire_button(player_control->unit_index)]);
 		SET_BIT(input->player_control_flags, _player_control_rotate_grenades_bit, button_frames[_button_switch_grenade] == 1);
-		SET_BIT(input->player_control_flags, _player_control_accept_bit, button_frames[_button_accept]);
-		SET_BIT(input->player_control_flags, _player_control_cancel_bit, button_frames[_button_cancel]);
+		SET_BIT(input->player_control_flags, _player_control_accept_bit, get_control_button(button_frames, _button_accept).frames);
+		SET_BIT(input->player_control_flags, _player_control_cancel_bit, get_control_button(button_frames, _button_cancel).frames);
 		if (!game_is_playback())
 		{
-			SET_BIT(input->player_action_flags, _player_action_skip_cinematic_bit, button_frames[_button_accept] == 1);
+			set_action_flag(input->player_action_flags, _player_action_skip_cinematic_bit, button_frames[_button_accept] == 1);
 		}
 
 		if (input_controller_index != NONE)
@@ -1266,46 +1318,46 @@ void player_control_get_controller_input(long input_user_index, e_controller_ind
 
 		{
 			/* the names of these six are made up */
-			bool primary_held = button_frames[_button_touch_device] > 0
-				|| button_frames[_button_enter_vehicle] > 0
-				|| button_frames[_button_board_vehicle] > 0
-				|| button_frames[_button_evict_from_vehicle] > 0
-				|| button_frames[_button_trade_weapon] > 0
-				|| button_frames[_button_pick_up_primary_weapon] > 0
-				|| button_frames[_button_pick_up_primary_multiplayer_weapon] > 0;
+			bool primary_held = get_control_button(button_frames, _button_touch_device).frames > 0
+				|| get_control_button(button_frames, _button_enter_vehicle).frames > 0
+				|| get_control_button(button_frames, _button_board_vehicle).frames > 0
+				|| get_control_button(button_frames, _button_evict_from_vehicle).frames > 0
+				|| get_control_button(button_frames, _button_trade_weapon).frames > 0
+				|| get_control_button(button_frames, _button_pick_up_primary_weapon).frames > 0
+				|| get_control_button(button_frames, _button_pick_up_primary_multiplayer_weapon).frames > 0;
 			bool primary_press = primary_held
-				|| button_frames[_button_flip_vehicle] > 0
-				|| button_frames[_button_exit_vehicle] > 0
-				|| button_frames[_button_reload] > 0;
+				|| get_control_button(button_frames, _button_flip_vehicle).frames > 0
+				|| get_control_button(button_frames, _button_exit_vehicle).frames > 0
+				|| get_control_button(button_frames, _button_reload).frames > 0;
 
-			SET_BIT(input->player_action_flags, _player_action_primary_press_bit, primary_press);
-			SET_BIT(input->player_action_flags, _player_action_primary_held_bit, primary_held);
+			set_action_flag(input->player_action_flags, _player_action_primary_press_bit, primary_press);
+			set_action_flag(input->player_action_flags, _player_action_primary_held_bit, primary_held);
 
-			bool secondary_held = button_frames[_button_pick_up_secondary_weapon] > 0
-				|| button_frames[_button_pick_up_secondary_multiplayer_weapon] > 0;
+			bool secondary_held = get_control_button(button_frames, _button_pick_up_secondary_weapon).frames > 0
+				|| get_control_button(button_frames, _button_pick_up_secondary_multiplayer_weapon).frames > 0;
 			bool secondary_press = secondary_held
-				|| button_frames[_button_switch_weapon] > 0
-				|| button_frames[_button_put_away_secondary_weapon] > 0
-				|| button_frames[_button_put_away_or_drop_secondary_weapon] > 0;
+				|| get_control_button(button_frames, _button_switch_weapon).frames > 0
+				|| get_control_button(button_frames, _button_put_away_secondary_weapon).frames > 0
+				|| get_control_button(button_frames, _button_put_away_or_drop_secondary_weapon).frames > 0;
 
-			SET_BIT(input->player_action_flags, _player_action_secondary_press_bit, secondary_press);
-			SET_BIT(input->player_action_flags, _player_action_secondary_held_bit, secondary_held);
+			set_action_flag(input->player_action_flags, _player_action_secondary_press_bit, secondary_press);
+			set_action_flag(input->player_action_flags, _player_action_secondary_held_bit, secondary_held);
 
 			bool primary_changed = TEST_BIT(input->player_action_flags, _player_action_primary_press_bit) && !TEST_BIT(player_control->action_flags, _player_action_primary_press_bit)
 				|| TEST_BIT(input->player_action_flags, _player_action_primary_held_bit) && !TEST_BIT(player_control->action_flags, _player_action_primary_held_bit);
 			bool secondary_changed = TEST_BIT(input->player_action_flags, _player_action_secondary_press_bit) && !TEST_BIT(player_control->action_flags, _player_action_secondary_press_bit)
 				|| TEST_BIT(input->player_action_flags, _player_action_secondary_held_bit) && !TEST_BIT(player_control->action_flags, _player_action_secondary_held_bit);
 
-			SET_BIT(input->player_action_flags, _player_action_flip_vehicle_bit, button_frames[_button_flip_vehicle] > 0);
-			SET_BIT(input->player_action_flags, _player_action_touch_device_bit, button_frames[_button_touch_device] > 0);
-			SET_BIT(input->player_action_flags, _player_action_enter_vehicle_bit, button_frames[_button_enter_vehicle] > 0);
-			SET_BIT(input->player_action_flags, _player_action_board_vehicle_bit, button_frames[_button_board_vehicle] > 0);
-			SET_BIT(input->player_action_flags, _player_action_evict_from_vehicle_bit, button_frames[_button_evict_from_vehicle] > 0);
-			SET_BIT(input->player_action_flags, _player_action_trade_weapon_bit, button_frames[_button_trade_weapon] > 0);
-			SET_BIT(input->player_action_flags, _player_action_pick_up_primary_weapon_bit, button_frames[_button_pick_up_primary_weapon] > 0);
-			SET_BIT(input->player_action_flags, _player_action_pick_up_primary_multiplayer_weapon_bit, button_frames[_button_pick_up_primary_multiplayer_weapon] > 0);
-			SET_BIT(input->player_action_flags, _player_action_reload_bit, button_frames[_button_reload] > 0);
-			SET_BIT(input->player_action_flags, _player_action_exit_vehicle_bit, button_frames[_button_exit_vehicle] > 0);
+			set_action_flag(input->player_action_flags, _player_action_flip_vehicle_bit, get_control_button(button_frames, _button_flip_vehicle).frames > 0);
+			set_action_flag(input->player_action_flags, _player_action_touch_device_bit, get_control_button(button_frames, _button_touch_device).frames > 0);
+			set_action_flag(input->player_action_flags, _player_action_enter_vehicle_bit, get_control_button(button_frames, _button_enter_vehicle).frames > 0);
+			set_action_flag(input->player_action_flags, _player_action_board_vehicle_bit, get_control_button(button_frames, _button_board_vehicle).frames > 0);
+			set_action_flag(input->player_action_flags, _player_action_evict_from_vehicle_bit, get_control_button(button_frames, _button_evict_from_vehicle).frames > 0);
+			set_action_flag(input->player_action_flags, _player_action_trade_weapon_bit, get_control_button(button_frames, _button_trade_weapon).frames > 0);
+			set_action_flag(input->player_action_flags, _player_action_pick_up_primary_weapon_bit, get_control_button(button_frames, _button_pick_up_primary_weapon).frames > 0);
+			set_action_flag(input->player_action_flags, _player_action_pick_up_primary_multiplayer_weapon_bit, get_control_button(button_frames, _button_pick_up_primary_multiplayer_weapon).frames > 0);
+			set_action_flag(input->player_action_flags, _player_action_reload_bit, get_control_button(button_frames, _button_reload).frames > 0);
+			set_action_flag(input->player_action_flags, _player_action_exit_vehicle_bit, get_control_button(button_frames, _button_exit_vehicle).frames > 0);
 
 			if (!primary_changed)
 			{
@@ -1315,10 +1367,10 @@ void player_control_get_controller_input(long input_user_index, e_controller_ind
 				input->player_action_flags |= player_control->action_flags & primary_action_mask;
 			}
 
-			SET_BIT(input->player_action_flags, _player_action_pick_up_secondary_weapon_bit, button_frames[_button_pick_up_secondary_weapon] > 0);
-			SET_BIT(input->player_action_flags, _player_action_pick_up_secondary_multiplayer_weapon_bit, button_frames[_button_pick_up_secondary_multiplayer_weapon] > 0);
-			SET_BIT(input->player_action_flags, _player_action_put_away_weapon_bit, button_frames[_button_put_away_secondary_weapon] > 0);
-			SET_BIT(input->player_action_flags, _player_action_drop_weapon_bit, button_frames[_button_put_away_or_drop_secondary_weapon] > 0);
+			set_action_flag(input->player_action_flags, _player_action_pick_up_secondary_weapon_bit, get_control_button(button_frames, _button_pick_up_secondary_weapon).frames > 0);
+			set_action_flag(input->player_action_flags, _player_action_pick_up_secondary_multiplayer_weapon_bit, get_control_button(button_frames, _button_pick_up_secondary_multiplayer_weapon).frames > 0);
+			set_action_flag(input->player_action_flags, _player_action_put_away_weapon_bit, get_control_button(button_frames, _button_put_away_secondary_weapon).frames > 0);
+			set_action_flag(input->player_action_flags, _player_action_drop_weapon_bit, get_control_button(button_frames, _button_put_away_or_drop_secondary_weapon).frames > 0);
 
 			if (!secondary_changed)
 			{
@@ -1328,7 +1380,7 @@ void player_control_get_controller_input(long input_user_index, e_controller_ind
 			}
 		}
 
-		if (button_frames[_button_switch_weapon] > 0)
+		if (get_control_button(button_frames, _button_switch_weapon).frames > 0)
 		{
 			player_control->rotate_weapons_in_progress = true;
 		}
@@ -1353,10 +1405,10 @@ void player_control_get_controller_input(long input_user_index, e_controller_ind
 					&& TEST_BIT_64(input->unit_control_flags, _unit_control_throw_grenade_bit)
 					&& TEST_BIT_64(input->unit_control_flags, _unit_control_primary_weapon_primary_trigger_bit))
 				{
-					SET_BIT_64(input->unit_control_flags, _unit_control_cheat_jetpack_bit, true);
-					SET_BIT_64(input->unit_control_flags, _unit_control_throw_grenade_bit, false);
-					SET_BIT_64(input->unit_control_flags, _unit_control_primary_weapon_primary_trigger_bit, false);
-					SET_BIT_64(input->unit_control_flags, _unit_control_secondary_weapon_primary_trigger_bit, false);
+					SET_UNIT_CONTROL(input->unit_control_flags, _unit_control_cheat_jetpack_bit, true);
+					SET_UNIT_CONTROL(input->unit_control_flags, _unit_control_throw_grenade_bit, false);
+					SET_UNIT_CONTROL(input->unit_control_flags, _unit_control_primary_weapon_primary_trigger_bit, false);
+					SET_UNIT_CONTROL(input->unit_control_flags, _unit_control_secondary_weapon_primary_trigger_bit, false);
 				}
 				else
 				{
@@ -1367,7 +1419,7 @@ void player_control_get_controller_input(long input_user_index, e_controller_ind
 					{
 						bool airborne = biped_in_airborne_state(player_control->unit_index);
 
-						if (button_frames[_button_jump] > 0 && airborne)
+						if (get_control_button(button_frames, _button_jump).frames > 0 && airborne)
 						{
 							bool was_jumping = TEST_BIT_64(biped->unit.control_flags, _unit_control_jump_bit);
 							bool was_flying = TEST_BIT_64(biped->unit.control_flags, _unit_control_cheat_jetpack_bit);
@@ -1383,7 +1435,7 @@ void player_control_get_controller_input(long input_user_index, e_controller_ind
 						}
 					}
 
-					SET_BIT_64(input->unit_control_flags, _unit_control_cheat_jetpack_bit, jetpack);
+					SET_UNIT_CONTROL(input->unit_control_flags, _unit_control_cheat_jetpack_bit, jetpack);
 				}
 			}
 		}
@@ -1392,6 +1444,8 @@ void player_control_get_controller_input(long input_user_index, e_controller_ind
 	player_control_action_test_input(&input_state, input);
 	match_assert_valid_real(THIS_FILE, 1683, input->primary_trigger);
 }
+
+#undef SET_UNIT_CONTROL
 
 void player_control_build_action(long player_index, real world_seconds_elapsed, real game_seconds_elapsed, player_action *action, long game_ticks_elapsed)
 {

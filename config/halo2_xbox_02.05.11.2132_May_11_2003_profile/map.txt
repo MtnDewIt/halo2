@@ -1406,7 +1406,7 @@ base 00010ba0
 00058100 f ref blamlibXboxCache_Profile:rasterizer_xbox_shader_submit.obj ?rasterizer_submit_texture_stage_state@@YIXKKK@Z
 000581a0 f none blamlibXboxCache_Profile:rasterizer_xbox_shader_submit.obj ?rasterizer_shader_get_submit_state@@YIPAUs_shader_submit_state@@XZ
 000581b0 f none blamlibXboxCache_Profile:rasterizer_xbox_shader_submit.obj ?reset@s_shader_submit_state@@QAEXXZ
-000581c0 f none blamlibXboxCache_Profile:rasterizer_xbox_shader_submit.obj ?rasterizer_shader_insert_profile_marker@@YGXPBDPBTreal_argb_color@@@Z
+000581c0 f none blamlibXboxCache_Profile:rasterizer_xbox_shader_submit.obj ?insert_profile_marker@s_shader_submit_state@@QBEXPBDPBTreal_argb_color@@@Z
 000581d0 f none blamlibXboxCache_Profile:rasterizer_xbox_shader_submit.obj ?rasterizer_shader_set_vs_Vn_constant@@YGXJPBTreal_vector4d@@@Z
 000581d0 f ref library:- ?set_vs_Vn_constant@s_shader_submit_state@@QBEXJPBTreal_vector4d@@@Z
 00058200 f none blamlibXboxCache_Profile:rasterizer_xbox_shader_submit.obj ?set_vs_Cn_constants@s_shader_submit_state@@QBEXJPBDPB_NPBTreal_vector4d@@@Z
@@ -1419,7 +1419,7 @@ base 00010ba0
 00058630 f none blamlibXboxCache_Profile:rasterizer_xbox_shader_submit.obj ?rasterizer_shader_set_texture_extern@@YIXJJM@Z
 000587b0 f none blamlibXboxCache_Profile:rasterizer_xbox_shader_submit.obj ?rasterizer_shader_set_texture_stage_usage@@YIXJJ@Z
 00058c40 f none blamlibXboxCache_Profile:rasterizer_xbox_shader_submit.obj ?rasterizer_shader_set_default_texture@@YIXJJJ@Z
-00058ca0 f none blamlibXboxCache_Profile:rasterizer_xbox_shader_submit.obj ?rasterizer_shader_build_pixel_shader_internal@@YIXJPAU_D3DPixelShaderDef@@_N1@Z
+00058ca0 f none blamlibXboxCache_Profile:rasterizer_xbox_shader_submit.obj ?rasterizer_shader_build_pixel_shader_internal@@YIXJ_N0PAU_D3DPixelShaderDef@@@Z
 00059b10 f none blamlibXboxCache_Profile:rasterizer_xbox_shader_submit.obj ?rasterizer_shader_get_stream_flags@@YIKJJJ@Z
 00059c40 f none blamlibXboxCache_Profile:rasterizer_xbox_shader_submit.obj ?rasterizer_shader_get_vertex_shader_index@@YIJJJJJJ_N@Z
 0005a3f0 f none blamlibXboxCache_Profile:rasterizer_xbox_shader_submit.obj ?rasterizer_shader_program_frontend@@YIXJJJPBUgeometry_section_info@@PBUgeometry_section@@PBUrasterizer_vertex_buffer@@PAUstructure_lightmap_section@@_N@Z
@@ -2285,7 +2285,7 @@ base 00010ba0
 00079d50 f none blamlibXboxCache_Profile:render_visibility.obj ?object_get_bounding_sphere@@YIXJPATreal_point3d@@PAM@Z
 00079d90 f code blamlibXboxCache_Profile:render_visibility.obj ?debug_pvs@@YIX_N@Z
 00079da0 f code blamlibXboxCache_Profile:render_visibility.obj ?render_visible_clusters_iterate@@YIXP6IXJJ@ZJ@Z
-00079dd0 f code blamlibXboxCache_Profile:render_visibility.obj ?render_visible_objects_iterate@@YIXP6IXJE@ZJ@Z
+00079dd0 f code blamlibXboxCache_Profile:render_visibility.obj ?render_visible_objects_iterate@@YIJP6IXJE@ZJ@Z
 00079e20 f code blamlibXboxCache_Profile:render_visibility.obj ?render_visible_lights_iterate@@YIXP6IXJ@Z@Z
 00079e50 f ref blamlibXboxCache_Profile:render_visibility.obj ?render_lit_objects_iterate@@YIJP6IXJ_N00@Z@Z
 00079eb0 f code blamlibXboxCache_Profile:render_visibility.obj ?render_visibility_get_visible_light_count@@YIJXZ

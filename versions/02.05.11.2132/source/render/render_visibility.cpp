@@ -87,7 +87,7 @@ void render_visible_clusters_iterate(void (*render_cluster_iterator)(long cluste
 	}
 }
 
-void render_visible_objects_iterate(void (*render_object_iterator)(long object_index, unsigned char flags), long depth_range)
+long render_visible_objects_iterate(void (*render_object_iterator)(long object_index, unsigned char flags), long depth_range)
 {
 	match_assert(THIS_FILE, 101, render_object_iterator);
 
@@ -113,6 +113,8 @@ void render_visible_objects_iterate(void (*render_object_iterator)(long object_i
 			render_object_iterator(render_visibility.object_indices[index], render_visibility.object_flags[index]);
 		}
 	}
+
+	return render_visibility.object_count;
 }
 
 void render_visible_lights_iterate(void (*render_light_iterator)(long light_index))

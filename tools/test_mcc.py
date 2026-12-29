@@ -189,7 +189,12 @@ class MccTest(unittest.TestCase):
             self.assertEqual(path.read_text().count(progress.OPEN_HEADER), 1)
             self.assertEqual(path.read_text().count(progress.MCC_ROW), 1)
             self.assertIn("| **halo07** |", path.read_text())
-            with patch("mcc.compare", return_value=(1998, 1998, 39000)):
+            for partial in ((1998, 1998, 39000), (1999, 1999, 39999), (2000, 2000, 39999)):
+                with self.subTest(partial=partial), patch("mcc.compare", return_value=partial):
+                    progress.mcc_progress(path)
+                    self.assertIn(progress.MCC_ROW, path.read_text())
+                    self.assertIn("Programs_complete-16%20of%2018-", path.read_text())
+            with patch("mcc.compare", return_value=(2000, 2000, 40000)):
                 progress.mcc_progress(path)
                 complete = path.read_text()
                 self.assertIn("Programs_complete-17%20of%2018-", complete)

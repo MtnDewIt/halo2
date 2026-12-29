@@ -109,6 +109,7 @@ struct s_shader_submit_state
 	bool state_set[k_state_count];
 
 	void reset(void);
+	void insert_profile_marker(char const *text, real_argb_color const *color) const;
 	void set_texture(long texture_stage_index, long bitmap_group_index, long bitmap_index, long texture_extern, unsigned long flags) const;
 	void set_ps_constant(long stage_index, long register_index, unsigned long value) const;
 	void set_vs_Cn_constants(long count, char const *register_indices, bool const *dirty, real_vector4d const *values) const;
@@ -184,7 +185,7 @@ static s_shader_submit_state g_shader_submit_state_cache;
 static void rasterizer_shader_set_texture_extern(long texture_stage_index, long texture_extern, real lod_bias);
 static void rasterizer_shader_set_texture_stage_usage(long texture_stage, long usage);
 void rasterizer_shader_build_light_pixel_shader(long pixel_shader_type, D3DPIXELSHADERDEF *pixel_shader);
-static void rasterizer_shader_build_pixel_shader_internal(long pixel_shader_type, D3DPIXELSHADERDEF *pixel_shader, bool set_textures, bool build_pixel_shader);
+static void rasterizer_shader_build_pixel_shader_internal(long pixel_shader_type, bool set_textures, bool build_pixel_shader, D3DPIXELSHADERDEF *pixel_shader);
 static unsigned long rasterizer_shader_get_stream_flags(long layer_index, long lighting_model, long lightmap_type);
 static long rasterizer_shader_get_vertex_shader_index(long layer_index, long lighting_model, long lightmap_type, long geometry_classification, long maximum_nodes_per_vertex, bool use_alt_envmap);
 static bool rasterizer_shader_profile_check_layer(long mode, long pass_index, bool value);
@@ -275,7 +276,7 @@ void s_shader_submit_state::reset(void)
 	this->implementation_index = NONE;
 }
 
-void __stdcall rasterizer_shader_insert_profile_marker(char const *text, real_argb_color const *color)
+void s_shader_submit_state::insert_profile_marker(char const *text, real_argb_color const *color) const
 {
 	rasterizer_profile_insert_marker(text, color);
 }
@@ -699,7 +700,7 @@ void rasterizer_shader_build_light_pixel_shader(long pixel_shader_type, D3DPIXEL
 	}
 }
 
-static void rasterizer_shader_build_pixel_shader_internal(long pixel_shader_type, D3DPIXELSHADERDEF *pixel_shader, bool set_textures, bool build_pixel_shader)
+static void rasterizer_shader_build_pixel_shader_internal(long pixel_shader_type, bool set_textures, bool build_pixel_shader, D3DPIXELSHADERDEF *pixel_shader)
 {
 	if (build_pixel_shader)
 	{
@@ -1446,28 +1447,55 @@ static long rasterizer_shader_get_vertex_shader_index(long layer_index, long lig
 			break;
 
 		case 3:
-		{
-			long vertex_shader_indices[] = { 102, 100, 101, 102, 102, 102, 102 };
+			switch (lighting_model)
+			{
+			case _shader_lighting_model_bump:
+			{
+				long vertex_shader_indices[] = { 102, 100, 101, 102, 102, 102, 102 };
 
-			result = vertex_shader_indices[vertex_shader_class];
+				result = vertex_shader_indices[vertex_shader_class];
+				break;
+			}
+
+			default:
+				match_unreachable(THIS_FILE, 0);
+				break;
+			}
 			break;
-		}
 
 		case 4:
-		{
-			long vertex_shader_indices[] = { 105, 103, 104, 105, 105, 105, 105 };
+			switch (lighting_model)
+			{
+			case _shader_lighting_model_bump:
+			{
+				long vertex_shader_indices[] = { 105, 103, 104, 105, 105, 105, 105 };
 
-			result = vertex_shader_indices[vertex_shader_class];
+				result = vertex_shader_indices[vertex_shader_class];
+				break;
+			}
+
+			default:
+				match_unreachable(THIS_FILE, 0);
+				break;
+			}
 			break;
-		}
 
 		case 5:
-		{
-			long vertex_shader_indices[] = { 99, 93, 94, 95, 96, 97, 98 };
+			switch (lighting_model)
+			{
+			case _shader_lighting_model_bump:
+			{
+				long vertex_shader_indices[] = { 99, 93, 94, 95, 96, 97, 98 };
 
-			result = vertex_shader_indices[vertex_shader_class];
+				result = vertex_shader_indices[vertex_shader_class];
+				break;
+			}
+
+			default:
+				match_unreachable(THIS_FILE, 0);
+				break;
+			}
 			break;
-		}
 
 		default:
 			match_unreachable(THIS_FILE, 0);
@@ -1738,13 +1766,10 @@ static void rasterizer_shader_profile_submit(long shader_index, long global_ligh
 
 	csmemset(&g_shader_submit_globals.pixel_shader, 0, sizeof(g_shader_submit_globals.pixel_shader));
 
-	unsigned long color = 0xffff0000;
-
 	switch (profile_mode)
 	{
 	case 1:
-		color = k_profile_lighting_model_colors[definition->lighting_model];
-		g_shader_submit_globals.pixel_shader.PSConstant0[0] = color;
+		g_shader_submit_globals.pixel_shader.PSConstant0[0] = k_profile_lighting_model_colors[definition->lighting_model];
 		break;
 
 	case 2:
@@ -1766,14 +1791,13 @@ static void rasterizer_shader_profile_submit(long shader_index, long global_ligh
 				}
 			}
 
-			color = k_profile_layer_count_colors[PIN(count, 0, NUMBEROF(k_profile_layer_count_colors))];
-			g_shader_submit_globals.pixel_shader.PSConstant0[0] = color;
+			g_shader_submit_globals.pixel_shader.PSConstant0[0] = k_profile_layer_count_colors[PIN(count, 0, NUMBEROF(k_profile_layer_count_colors))];
 		}
 		break;
 
 	default:
 		{
-			g_shader_submit_globals.pixel_shader.PSConstant0[0] = color;
+			g_shader_submit_globals.pixel_shader.PSConstant0[0] = 0xffff0000;
 
 			if (stencilshadow_control.shader_profile_layer < 0)
 			{
@@ -1785,26 +1809,20 @@ static void rasterizer_shader_profile_submit(long shader_index, long global_ligh
 			}
 			else if (stencilshadow_control.shader_profile_layer == _render_layer_environment_map)
 			{
-				if (!rasterizer_shader_profile_check_layer(check_mode, check_pass, check_flag))
+				if (rasterizer_shader_profile_check_layer(check_mode, check_pass, check_flag))
 				{
-					return;
+					if (((short const *)definition->layers.address)[_render_layer_environment_map * 2 + 1] > 0)
+					{
+						g_shader_submit_globals.pixel_shader.PSConstant0[0] = 0xff00ff00;
+					}
 				}
-
-				if (((short const *)definition->layers.address)[_render_layer_environment_map * 2 + 1] <= 0)
-				{
-					return;
-				}
-
-				color = 0xff00ff00;
 				break;
 			}
 
-			if (((short const *)definition->layers.address)[stencilshadow_control.shader_profile_layer * 2 + 1] <= 0)
+			if (((short const *)definition->layers.address)[stencilshadow_control.shader_profile_layer * 2 + 1] > 0)
 			{
-				return;
+				g_shader_submit_globals.pixel_shader.PSConstant0[0] = 0xff00ff00;
 			}
-
-			color = 0xff00ff00;
 		}
 		break;
 	}
@@ -1813,7 +1831,7 @@ static void rasterizer_shader_profile_submit(long shader_index, long global_ligh
 	g_shader_submit_globals.pixel_shader.PSCombinerCount = PS_COMBINERCOUNT(1, PS_COMBINERCOUNT_SAME_C0 | PS_COMBINERCOUNT_SAME_C1);
 	g_shader_submit_globals.pixel_shader.PSRGBInputs[0] = PS_COMBINERINPUTS(PS_REGISTER_C0, PS_REGISTER_ONE, PS_REGISTER_ZERO, PS_REGISTER_ZERO);
 	g_shader_submit_globals.pixel_shader.PSRGBOutputs[0] = PS_COMBINEROUTPUTS(PS_REGISTER_R0, PS_REGISTER_DISCARD, PS_REGISTER_DISCARD, PS_COMBINEROUTPUT_IDENTITY);
-	g_shader_submit_globals.pixel_shader.PSFinalCombinerConstant0 = color;
+	g_shader_submit_globals.pixel_shader.PSFinalCombinerConstant0 = g_shader_submit_globals.pixel_shader.PSConstant0[0];
 	g_shader_submit_globals.pixel_shader.PSFinalCombinerInputsABCD = PS_COMBINERINPUTS(PS_REGISTER_ZERO, PS_REGISTER_ZERO, PS_REGISTER_ZERO, PS_REGISTER_C0);
 	g_shader_submit_globals.pixel_shader.PSFinalCombinerInputsEFG = PS_COMBINERINPUTS(PS_REGISTER_ZERO, PS_REGISTER_ZERO, PS_REGISTER_ONE, PS_REGISTER_ZERO);
 	D3DDevice::SetPixelShaderProgram(&g_shader_submit_globals.pixel_shader);
@@ -1870,7 +1888,7 @@ void rasterizer_shader_submit(long shader_index, long global_lighting_model_inde
 
 void s_shader_submit_state::build_pixel_shader(long hack_pixel_shader_index, D3DPIXELSHADERDEF *result) const
 {
-	rasterizer_shader_build_pixel_shader_internal(hack_pixel_shader_index, result, false, true);
+	rasterizer_shader_build_pixel_shader_internal(hack_pixel_shader_index, false, true, result);
 }
 
 void s_shader_submit_state::set_pixel_shader(long hack_pixel_shader_index, D3DPIXELSHADERDEF const *pixel_shader) const
@@ -1879,12 +1897,12 @@ void s_shader_submit_state::set_pixel_shader(long hack_pixel_shader_index, D3DPI
 
 	if (!pixel_shader)
 	{
-		rasterizer_shader_build_pixel_shader_internal(hack_pixel_shader_index, &local_pixel_shader, true, true);
+		rasterizer_shader_build_pixel_shader_internal(hack_pixel_shader_index, true, true, &local_pixel_shader);
 		pixel_shader = &local_pixel_shader;
 	}
 	else
 	{
-		rasterizer_shader_build_pixel_shader_internal(hack_pixel_shader_index, NULL, true, false);
+		rasterizer_shader_build_pixel_shader_internal(hack_pixel_shader_index, true, false, NULL);
 	}
 
 	D3DDevice::SetPixelShaderProgram(pixel_shader);

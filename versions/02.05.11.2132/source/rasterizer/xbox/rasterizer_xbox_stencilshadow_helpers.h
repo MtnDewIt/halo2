@@ -28,8 +28,8 @@ struct s_isq_globals
 	{
 		struct
 		{
-			/* a 4x4 matrix for every node */
-			real curr_skinning_matrices[MAXIMUM_NODES_PER_MODEL * 16];
+			/* section_skin_from_rigid_point_groups loads each matrix with movaps. */
+			__declspec(align(16)) real curr_skinning_matrices[MAXIMUM_NODES_PER_MODEL * 16];
 
 			real_point3d skinned_points[k_maximum_isq_skinned_points];
 		};
@@ -43,10 +43,9 @@ struct s_isq_globals
 			word back_strip_indices[MAXIMUM_ISQ_STRIP_INDICES];
 			word front_stitch_indices[MAXIMUM_ISQ_STITCH_QUADS * 4];
 			word back_stitch_indices[MAXIMUM_ISQ_STITCH_QUADS * 4];
-			byte unknowna0fec[4];
 
 			/* the same for the forward edges of the regions of a model */
-			unsigned long region_shared_edge_facing_bitvectors[MAXIMUM_REGIONS_PER_MODEL][BIT_VECTOR_SIZE_IN_LONGS(MAXIMUM_ISQ_SHARED_EDGES)];
+			__declspec(align(16)) unsigned long region_shared_edge_facing_bitvectors[MAXIMUM_REGIONS_PER_MODEL][BIT_VECTOR_SIZE_IN_LONGS(MAXIMUM_ISQ_SHARED_EDGES)];
 		};
 	};
 };

@@ -109,7 +109,7 @@ void render_visibility_predict_resources_for_pvs(long cluster_index);
 void render_visibility_predict_resources_for_cluster(long cluster_index);
 void render_visibility_predict_resources_for_camera_point(scenario_cutscene_camera_point const *camera_point);
 void render_visible_clusters_iterate(void (*render_cluster_iterator)(long cluster_index, long user_data), long user_data);
-void render_visible_objects_iterate(void (*render_object_iterator)(long object_index, unsigned char flags), long depth_range);
+long render_visible_objects_iterate(void (*render_object_iterator)(long object_index, unsigned char flags), long depth_range);
 void render_visible_lights_iterate(void (*render_light_iterator)(long light_index));
 long render_lit_objects_iterate(void (*render_object_iterator)(long object_index, bool lit, bool shadow_casting, bool carmack_reverse));
 long render_visibility_get_visible_light_count(void);

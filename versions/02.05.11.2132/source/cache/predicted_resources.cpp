@@ -49,7 +49,7 @@ static void predicted_resources_render_model_geometry_precache(long render_model
 static void predicted_resources_cluster_geometry_precache(long structure_bsp_index, long cluster_index);
 static void predicted_resources_lightmap_cluster_geometry_precache(long structure_bsp_block_index, long cluster_index);
 static void predicted_resources_lightmap_cluster_bitmap_precache(long structure_bsp_block_index, long cluster_index);
-static void predicted_resources_lightmap_scenery_object_geometry_precache(long object_index, long render_model_index, short precache_mode);
+static void predicted_resources_lightmap_scenery_object_geometry_precache(long render_model_index, long object_index, short precache_mode);
 static void predicted_resources_sound_precache(long sound_definition_index);
 
 /* ---------- definitions */
@@ -397,7 +397,7 @@ static void predicted_resources_precache_internal(tag_block *predicted_resources
 			predicted_resources_render_model_geometry_precache(resource->tag_index, precache_mode);
 			break;
 		case _predicted_resource_lightmap_scenery_object_geometry:
-			predicted_resources_lightmap_scenery_object_geometry_precache(resource->resource_index, resource->tag_index, precache_mode);
+			predicted_resources_lightmap_scenery_object_geometry_precache(resource->tag_index, resource->resource_index, precache_mode);
 			break;
 		}
 	}
@@ -476,7 +476,7 @@ static void predicted_resources_lightmap_cluster_bitmap_precache(long structure_
 	}
 }
 
-static void predicted_resources_lightmap_scenery_object_geometry_precache(long object_index, long render_model_index, short precache_mode)
+static void predicted_resources_lightmap_scenery_object_geometry_precache(long render_model_index, long object_index, short precache_mode)
 {
 	if (rasterizer_lightmaps_available())
 	{
