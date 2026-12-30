@@ -8,7 +8,7 @@ source unit participate. Pointers also used by runtime and Havok classes are exc
 An equal slot index in a same-length table is a name hint, never proof of identity.
 Tables with changed lengths yield method addresses without transposing slot names.
 
-Output tables in build/mcc_release/inventory, or the directory passed to --out:
+Output tables in build/untracked version Jul 12 2023 20.06.28/halo2_pc_debug/inventory, or the directory passed to --out:
   vtables.tsv   MCC table VA, RTTI name, slot count, Vista table VA, slot count
   methods.tsv   MCC method VA, end, bytes, boundary, table VA, slot (zero-based),
                 Vista method VA, Vista unit, Vista decorated name

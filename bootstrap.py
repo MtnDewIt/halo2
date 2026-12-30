@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Set up the decomp: get the tools, split the original binaries, write build.ninja and objdiff.json.
 
-Every folder in config/ is one version of the game, with a short name in its config.json ("symbols", "profile"). Versions
-whose original files are not there are left out.
+config/ has a folder for each build of the game, named after its build string, and in it one for each program of that build:
+PROGRAM_PLATFORM_PROFILE. So 02.09.27.09809/halo2_xbox_debug is a version. Those whose original files are not there are left out.
 
 Run it again after adding a source file or editing anything in config/. A split is only redone when one of its inputs
 changed.
@@ -26,7 +26,9 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-DEFAULT = "symbols"
+DEFAULT = "02.09.15.09656/halo2_xbox_symbols"
+# The Master Chief Collection has its own tools (tools/mcc.py) and no folder in config/.
+MCC = "untracked version Jul 12 2023 20.06.28/halo2_pc_debug"
 TOOLS_DIR = Path("build/tools")
 XDK_DIR = Path("external_libraries/xdk/xbox")
 HAVOK_DIR = Path("external_libraries/havok2")
@@ -78,9 +80,28 @@ def load_json(path):
 
 
 def versions():
-    """{short name: folder in config/}, the default first."""
-    found = {load_json(path)["name"]: path.parent.name for path in sorted((ROOT / "config").glob("*/config.json"))}
-    return dict(sorted(found.items(), key=lambda item: item[0] != DEFAULT))
+    """The folders in config/, such as 02.09.27.09809/halo2_xbox_debug, the default first."""
+    config = ROOT / "config"
+    found = sorted(path.parent.relative_to(config).as_posix() for path in config.glob("*/*/config.json"))
+    return sorted(found, key=lambda version: version != DEFAULT)
+
+
+def find(text, known=None):
+    """The version that a text means: its name, or a part that no other has, such as 1808/tool or 02.05.11."""
+    known = known or versions()
+    if text in known:
+        return text
+    build, slash, program = text.partition("/")
+    found = [v for v in known if (build in v.split("/")[0] and v.split("/")[1].startswith(program) if slash else text in v)]
+    if len(found) != 1:
+        raise SystemExit(f"{text!r} is {'more than one version' if found else 'no version'}:\n  " + "\n  ".join(found or known))
+    return found[0]
+
+
+def build_string(folder):
+    """What a build calls itself. One that was not tracked has only its date: `untracked version Jul 12 2023 20:06:28`. A folder cannot
+    have a colon in its name on Windows."""
+    return folder.replace(".", ":") if folder.startswith("untracked version ") else folder
 
 
 def folder_of(text):
@@ -96,19 +117,16 @@ def unit_name(library, source):
 
 def select(name):
     """Make the paths below those of one version."""
-    global VERSION, CONFIG_ID, CONFIG_DIR, ORIG_DIR, BUILD_DIR, SPLIT_DIR, TARGET_DIR, OBJECT_DIR, GENERATED_DIR, SOURCE_DIR
-    known = versions()
-    if name not in known:
-        raise SystemExit(f"no version {name!r}, only {', '.join(known)}")
-    VERSION, CONFIG_ID = name, known[name]
-    CONFIG_DIR = Path("config") / CONFIG_ID
-    ORIG_DIR = Path("orig") / CONFIG_ID
-    BUILD_DIR = Path("build") / CONFIG_ID
+    global VERSION, CONFIG_DIR, ORIG_DIR, BUILD_DIR, SPLIT_DIR, TARGET_DIR, OBJECT_DIR, GENERATED_DIR, SOURCE_DIR
+    VERSION = find(name)
+    CONFIG_DIR = Path("config") / VERSION
+    ORIG_DIR = Path("orig") / VERSION
+    BUILD_DIR = Path("build") / VERSION
     SPLIT_DIR = BUILD_DIR / "split"
     TARGET_DIR = BUILD_DIR / "target"
     OBJECT_DIR = BUILD_DIR / "obj"
     GENERATED_DIR = BUILD_DIR / "generated"
-    SOURCE_DIR = Path(folder_of((CONFIG_DIR / "objects.json").read_text(encoding="utf-8"))) / "source"
+    SOURCE_DIR = Path(folder_of((ROOT / CONFIG_DIR / "objects.json").read_text(encoding="utf-8"))) / "source"
 
 
 # The tools work on this version. Their option -v changes it.
@@ -117,7 +135,7 @@ select(os.environ.get("HALO2_VERSION", DEFAULT))
 
 def original(config, extension):
     """Programs without an original linker map use config/<build>/map.txt.
-    TU pins that file too. For original maps, `map` can override the executable's name."""
+    Auto Update 5 pins that file too. For original maps, `map` can override the executable's name."""
     if extension == "map" and (config.get("reconstructed_map") or "map" not in config["sha256"]):
         return CONFIG_DIR / "map.txt"
     return ORIG_DIR / f"{config.get(extension, config['executable'])}.{extension}"
@@ -246,7 +264,7 @@ def precompiled_headers(bin_):
 
 def copy_original(source, path, digest):
     """Create a missing original exclusively. Remove only our own incomplete copy on failure."""
-    for directory in (path.parent.parent, path.parent):  # orig/ and orig/<build>/
+    for directory in (path.parent.parent.parent, path.parent.parent, path.parent):  # orig/, orig/<build>/ and the program's in it
         if directory.is_symlink() or directory.is_junction():
             raise SystemExit(f"{directory}: cannot import originals through a directory link. "
                              "Use a separate directory for each build.")
@@ -276,7 +294,7 @@ def get_originals(config, source):
             bundled[path] = digest
         elif path.is_file():
             if sha256(path) != digest:
-                raise SystemExit(f"{path}: SHA-256 mismatch for {config['title']}. "
+                raise SystemExit(f"{path}: SHA-256 mismatch for {VERSION}. "
                                  "Move the existing file aside before importing another copy.")
         elif path.exists() or path.is_symlink():
             raise SystemExit(f"{path}: expected a file. Check the existing path before importing originals.")
@@ -288,17 +306,17 @@ def get_originals(config, source):
     for candidate, digest in copies.values():
         if sha256(candidate) != digest:
             # The two Profile builds have the same file names. Keep checking the other versions.
-            print(f"{VERSION}: left out, because {candidate} has a SHA-256 mismatch for {config['title']}")
+            print(f"{VERSION}: left out, because {candidate} has a different SHA-256")
             return False
     if not missing:
         for path, digest in bundled.items():
             if not path.is_file() or sha256(path) != digest:
-                raise SystemExit(f"{path}: missing or SHA-256 mismatch for {config['title']}. Restore this file from Git.")
+                raise SystemExit(f"{path}: missing or SHA-256 mismatch for {VERSION}. Restore this file from Git.")
     for path, (candidate, digest) in copies.items():
         copy_original(candidate, path, digest)
     if missing:
-        print(f"{VERSION}: left out, because {missing[0]} is missing. Copy it there, or pass --orig with the folder\n"
-              f"  of the build: {config['title']}")
+        print(f"{VERSION}: left out, because {missing[0]} is missing. Copy it there, or pass --orig with the\n"
+              "  folder of the build")
     return not missing
 
 
@@ -355,14 +373,14 @@ def homes_of(config):
     if "homes" not in config:
         return None, None
     source = config["homes"]
-    other = load_json(CONFIG_DIR.parent / source / "config.json")
-    path = ORIG_DIR.parent / source / (other.get("map", other["executable"]) + ".map")
+    other = load_json(CONFIG_DIR.parents[1] / source / "config.json")
+    path = ORIG_DIR.parents[1] / source / (other.get("map", other["executable"]) + ".map")
     if not path.is_file():
         print(f"WARNING: {VERSION}: missing {path}. Folded function assignments can differ from the published comparison.")
         return None, None
     if sha256(path) != other["sha256"]["map"]:
         raise SystemExit(f"Wrong map for folded function assignments: {path}")
-    return path, CONFIG_DIR.parent / source / "symbols.txt"
+    return path, CONFIG_DIR.parents[1] / source / "symbols.txt"
 
 
 def split_options(config):
@@ -537,8 +555,8 @@ def version_of(source):
     """The version a source file belongs to. Several can share a folder: then the selected one, if it is among them."""
     folder = folder_of(Path(os.path.relpath(source, ROOT)).as_posix()) if source else ""
     if folder and folder != folder_of(SOURCE_DIR.as_posix() + "/"):
-        for version, config_id in versions().items():
-            if f'"{folder}source/' in (ROOT / "config" / config_id / "objects.json").read_text(encoding="utf-8"):
+        for version in versions():
+            if f'"{folder}source/' in (ROOT / "config" / version / "objects.json").read_text(encoding="utf-8"):
                 return version
     return VERSION
 
@@ -840,20 +858,23 @@ def generate(chosen):
         reports.append(report)
         # A corrected boundary changes the target objects without changing the list of source files.
         inputs = [version, (BUILD_DIR / "objdiff.json").as_posix(), (SPLIT_DIR / "stamp").as_posix()]
-        ninja += [f"build {version}: phony {' '.join(map(escape, built))}", "",
-                  f"build {report}: report | {' '.join(map(escape, inputs))}",
-                  f"  project = {BUILD_DIR.as_posix()}", f"  version = {version}", ""]
+        ninja += [f"build {escape(version)}: phony {' '.join(map(escape, built))}", "",
+                  f"build {escape(report)}: report | {' '.join(map(escape, inputs))}",
+                  f"  project = {quote([BUILD_DIR.as_posix()])}", f"  version = {version}", ""]
         write_objdiff(BUILD_DIR, units, config["progress_categories"])
         for unit in units:
             paths = {key: f"{BUILD_DIR.as_posix()}/{unit[key]}" for key in ("target_path", "base_path") if key in unit}
             all_units.append({**unit, **paths, "name": f"{version}/{unit['name']}"})
         categories.update(config["progress_categories"])
         print(f"{version}: {len(units)} units, {len(built)} with source")
-    ninja += [f"build all: phony {' '.join(chosen)}", "",
-              f"build progress: progress {' '.join(reports)} | tools/progress.py", "",
-              f"build readme: progress {' '.join(reports)} | tools/progress.py", "  args = --readme README.md", "",
+    # `ninja 02.09.27.09809` makes all programs of a build
+    for build in dict.fromkeys(version.split("/")[0] for version in chosen):
+        ninja += [f"build {escape(build)}: phony {' '.join(escape(v) for v in chosen if v.split('/')[0] == build)}", ""]
+    ninja += [f"build all: phony {' '.join(map(escape, chosen))}", "",
+              f"build progress: progress {' '.join(map(escape, reports))} | tools/progress.py", "",
+              f"build readme: progress {' '.join(map(escape, reports))} | tools/progress.py", "  args = --readme README.md", "",
               "default all", ""]
-    listed = "".join((Path("config") / folder / "objects.json").read_text(encoding="utf-8") for folder in versions().values())
+    listed = "".join((Path("config") / folder / "objects.json").read_text(encoding="utf-8") for folder in versions())
     for path in sorted(p.as_posix() for ext in ("*.c", "*.cpp") for p in Path("versions").glob(f"*/source/**/{ext}")):
         if f'"{path}"' not in listed:  # also not of a version whose original files are missing here
             print(f"WARNING: {path} is in no objects.json, so it is not built")

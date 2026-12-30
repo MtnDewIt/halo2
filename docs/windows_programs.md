@@ -4,7 +4,7 @@ The prototype of May 3 2003 came with Windows programs: `tool.exe`, the tag edit
 `blam.exe`. All their source is in `versions/02.05.03.1968/source`, together with that of the Xbox game of the day. They link the same
 library, `blamlibWin32Tag_Debug`, so a shared file belongs to all of them. The [README](../README.md#progress) has the present numbers.
 
-| Version | Own files | Built with |
+| Program | Own files | Built with |
 |---|---|---|
 | `tool` | `tool/`, `toolbox/` | |
 | `guerilla` | `guerilla/` | MFC 7.0, ATL 7.0 |
@@ -32,12 +32,12 @@ Look here before you start, put your name behind what you take and push that fir
 
 You need the files of the prototype of May 3 2003, build `02.05.03.1968`, in one folder: `guerilla.exe` and `guerilladebug.map`, `blam.exe`
 and `blamdebug.map`, `sapien.exe` and `sapiendebug.map`. With `tool.exe`, `tooldebug.map`, `halo2symbols.xbe` and `halo2symbols.map` from there
-you can also check that shared files keep matching **tool** and **may03**.
+you can also check that shared files keep matching tool and the Xbox game.
 
 ```shell
 python -m pip install -r requirements.txt
 python bootstrap.py --orig "path/to/the/prototype"
-ninja guerilla    # or blam, sapien
+ninja 02.05.03.1968/guerilla_pc_debug    # or blam, sapien; ninja 02.05.03.1968 for all
 ```
 
 Programs whose files are not in that folder are left out. The Havok SDK is needed for the files that use it: see [setup.md](setup.md). The
@@ -52,18 +52,18 @@ version. sapien needs ATL 7.0, too, and WTL 7.0: see [setup.md](setup.md#wtl).
 Take one that does not match:
 
 ```shell
-python tools/match.py -v guerilla memory/data.cpp                    # the functions of a file that do not match
-python tools/match.py -v guerilla memory/data.cpp data_new           # how one differs
-python tools/match.py -v guerilla -u guerilla/tag_view.cpp --asm x   # the original's code of functions with x in their name
-python tools/name_statics.py -v guerilla guerilla/tag_view.cpp       # name its static variables in symbols.txt
+python tools/match.py -v 1968/guerilla memory/data.cpp                    # the functions of a file that do not match
+python tools/match.py -v 1968/guerilla memory/data.cpp data_new           # how one differs
+python tools/match.py -v 1968/guerilla -u guerilla/tag_view.cpp --asm x   # the original's code of functions with x in their name
+python tools/name_statics.py -v 1968/guerilla guerilla/tag_view.cpp       # name its static variables in symbols.txt
 ```
 
 Run `python bootstrap.py` after adding a file. `tools/ida_import.py` names an IDA database of any of the programs from its map. The
 [matching guide](matching.md) explains how the compiler behaves; the notes on optimized code and on `tool.exe` apply here.
 
-- **Look at tool first.** A function of `blamlib` that differs here but matches in **tool** usually differs in the name of a static variable or
+- **Look at tool first.** A function of `blamlib` that differs here but matches in tool usually differs in the name of a static variable or
   of a function the linker merged, not in its code.
-- **Shared files belong to several programs.** After a change run `match.py` with `-v tool` and `-v may03` as well.
+- **Shared files belong to several programs.** After a change run `match.py` with `-v 1968/tool` and `-v 1968/halo2` as well.
 - **The maps list static functions**, but not static variables: those go into `config/<version>/symbols.txt`.
 - **Functions that only one program has** are missing in the files of the others because their linkers dropped them. Add them to the shared
   file in the order of their addresses.

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="23 -75 900 900">
+  <title>Xbox</title>
+  <!-- Drawn after the X of the original Xbox, with thicker arms: it is shown 14 pixels wide -->
+  <defs>
+    <linearGradient id="a" gradientUnits="userSpaceOnUse" x1="473" y1="200" x2="370" y2="500"><stop stop-color="#5cc147"/><stop offset="1" stop-color="#d6dd22"/></linearGradient>
+    <linearGradient id="b" gradientUnits="userSpaceOnUse" x1="473" y1="200" x2="600" y2="470"><stop stop-color="#2f8f38"/><stop offset="1" stop-color="#c8d62b"/></linearGradient>
+    <linearGradient id="c" gradientUnits="userSpaceOnUse" x1="340" y1="330" x2="210" y2="600"><stop stop-color="#2f8f38"/><stop offset="1" stop-color="#9fce35"/></linearGradient>
+    <path id="bottom" d="M330 290V560Q200 680 30 790Q-10 770 40 700Q200 530 330 290z"/>
+  </defs>
+  <path d="M100 -30Q240 80 473 170V440L330 560V350Q190 200 60 20Q60 -40 100 -30z" fill="url(#a)"/>
+  <path d="M846 -30Q706 80 473 170V440L616 560V350Q756 200 886 20Q886 -40 846 -30z" fill="url(#b)"/>
+  <use xlink:href="#bottom" fill="url(#c)"/>
+  <use xlink:href="#bottom" fill="url(#c)" transform="matrix(-1 0 0 1 946 0)"/>
+</svg>

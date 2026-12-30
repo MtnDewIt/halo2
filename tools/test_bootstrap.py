@@ -3,7 +3,9 @@
 
 import io
 import json
+import shutil
 import struct
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -13,6 +15,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import bootstrap
+import cl
 from test_split import DATA, RDATA, TEXT, write_xbe
 from xbe import Xbe
 
@@ -28,6 +31,34 @@ class BootstrapTest(unittest.TestCase):
         self.enterContext(patch.object(bootstrap, "BUILD_DIR", self.root))
         for directory in ("TARGET", "SPLIT", "GENERATED", "ORIG"):
             self.enterContext(patch.object(bootstrap, directory + "_DIR", self.root / directory.lower()))
+
+    def test_a_version_is_a_build_string_and_a_program(self):
+        for version in bootstrap.versions():
+            with self.subTest(version=version):
+                self.assertRegex(version, r"^[\d.]+(\.\w+)?/[a-z0-9]+_(xbox|pc)_(debug|symbols|profile)$")
+        self.assertEqual(bootstrap.versions()[0], bootstrap.DEFAULT)
+        self.assertEqual(bootstrap.build_string("02.09.27.09809"), "02.09.27.09809")
+        self.assertEqual(bootstrap.build_string("05241.06.09.21.1534.first_playt"), "05241.06.09.21.1534.first_playt")
+        self.assertEqual(bootstrap.build_string(bootstrap.MCC.split("/")[0]), "untracked version Jul 12 2023 20:06:28")
+
+    def test_a_part_of_a_name_is_enough_if_no_other_version_has_it(self):
+        known = [*bootstrap.versions(), bootstrap.MCC]
+        for text, version in (("09809/halo2_xbox_debug", "02.09.27.09809/halo2_xbox_debug"),
+                              ("1808/tool", "11122.07.08.24.1808.main/tool_pc_symbols"),
+                              ("02.05.11", "02.05.11.2132/halo2_xbox_profile"),
+                              ("untracked", bootstrap.MCC), (bootstrap.DEFAULT, bootstrap.DEFAULT)):
+            with self.subTest(text=text):
+                self.assertEqual(bootstrap.find(text, known), version)
+        with self.assertRaisesRegex(SystemExit, "more than one version(?s:.*)halo2_xbox_debug(?s:.*)halo2_xbox_profile"):
+            bootstrap.find("09809/halo2_xbox")
+        with self.assertRaisesRegex(SystemExit, "no version"):
+            bootstrap.find("tool07")
+
+    def test_an_object_finds_the_folded_functions_of_its_version(self):
+        with patch.dict("os.environ"):
+            bootstrap.os.environ.pop("HALO2_FOLDED", None)
+            path = cl.folded_names("build/02.09.27.09809/halo2_xbox_debug/obj/versions/x/source/main/main.obj")
+        self.assertEqual(Path(path), Path("build/02.09.27.09809/halo2_xbox_debug/split/folded.json"))
 
     def test_compiler_and_includes(self):
         downloaded = self.compiler_dir / "bin/cl.exe"
@@ -101,12 +132,12 @@ class BootstrapTest(unittest.TestCase):
         source.mkdir()
         linker_map = source / "sample.map"
         linker_map.write_bytes(b"selected map")
-        config = {"title": "one build", "executable": "sample", "sha256": {"map": bootstrap.sha256(linker_map)}}
-        other = {**config, "title": "another build", "sha256": {"map": "0" * 64}}
+        config = {"executable": "sample", "sha256": {"map": bootstrap.sha256(linker_map)}}
+        other = {**config, "sha256": {"map": "0" * 64}}
         installed = bootstrap.ORIG_DIR / linker_map.name
         with patch("sys.stdout", new_callable=io.StringIO) as out:
             self.assertFalse(bootstrap.get_originals(other, source))
-            self.assertIn("SHA-256 mismatch for another build", out.getvalue())
+            self.assertIn(f"{bootstrap.VERSION}: left out", out.getvalue())
             self.assertIn(str(linker_map), out.getvalue())
             self.assertFalse(installed.exists())
         self.assertTrue(bootstrap.get_originals(config, source))
@@ -122,7 +153,7 @@ class BootstrapTest(unittest.TestCase):
         source.mkdir()
         linker_map = source / "sample.map"
         linker_map.write_bytes(b"selected map")
-        config = {"title": "one build", "executable": "sample", "sha256": {"map": bootstrap.sha256(linker_map)}}
+        config = {"executable": "sample", "sha256": {"map": bootstrap.sha256(linker_map)}}
         bootstrap.ORIG_DIR.mkdir()
         installed = bootstrap.ORIG_DIR / linker_map.name
         working = self.root / "working.map"
@@ -147,7 +178,7 @@ class BootstrapTest(unittest.TestCase):
         image = source / "sample.xbe"
         image.write_bytes(b"this build")
         (source / "sample.map").write_bytes(b"another map")
-        config = {"title": "one build", "executable": "sample",
+        config = {"executable": "sample",
                   "sha256": {"xbe": bootstrap.sha256(image), "map": "0" * 64}}
         with patch("sys.stdout", new_callable=io.StringIO) as out:
             self.assertFalse(bootstrap.get_originals(config, source))
@@ -161,7 +192,7 @@ class BootstrapTest(unittest.TestCase):
         image.write_bytes(b"this build")
         linker_map = bootstrap.CONFIG_DIR / "map.txt"
         linker_map.write_bytes(b"reconstruction\r\n")
-        config = {"title": "one build", "executable": "sample", "reconstructed_map": True,
+        config = {"executable": "sample", "reconstructed_map": True,
                   "sha256": {"xbe": bootstrap.sha256(image), "map": bootstrap.sha256(linker_map)}}
         self.assertEqual(bootstrap.original(config, "map"), linker_map)
         self.assertTrue(bootstrap.get_originals(config, source))
@@ -189,11 +220,11 @@ class BootstrapTest(unittest.TestCase):
         shared.mkdir()
         source = self.root / "sample.map"
         source.write_bytes(b"working map")
-        config = {"title": "test", "executable": "sample", "sha256": {"map": bootstrap.sha256(source)}}
-        for part in ("orig", "build"):
+        config = {"executable": "sample", "sha256": {"map": bootstrap.sha256(source)}}
+        for part in ("orig", "build", "program"):
             root = self.root / part / "orig"
-            folder = root / "build"
-            link = root if part == "orig" else folder
+            folder = root / "build" / "program"
+            link = {"orig": root, "build": folder.parent, "program": folder}[part]
             link.parent.mkdir(parents=True)
             try:
                 link.symlink_to(shared, target_is_directory=True)
@@ -227,16 +258,17 @@ class BootstrapTest(unittest.TestCase):
         self.assertEqual(source.read_bytes(), b"working copy")
 
     def test_folded_build_uses_only_the_configured_map(self):
-        folder = self.root / "config" / "other"
+        folder = self.root / "config" / "build" / "other"
         folder.mkdir(parents=True)
-        maps = self.root / "other"
-        maps.mkdir()
+        maps = self.root / "orig" / "build" / "other"
+        maps.mkdir(parents=True)
         path = maps / "correct.map"
         path.write_bytes(b"homes")
         (folder / "config.json").write_text(json.dumps({
             "executable": "correct", "sha256": {"map": bootstrap.sha256(path)}}))
-        config = {"homes": "other"}
-        with patch.object(bootstrap, "CONFIG_DIR", self.root / "config" / "folded"):
+        config = {"homes": "build/other"}
+        with patch.object(bootstrap, "CONFIG_DIR", self.root / "config" / "another" / "folded"), \
+                patch.object(bootstrap, "ORIG_DIR", self.root / "orig" / "another" / "folded"):
             self.assertEqual(bootstrap.homes_of({}), (None, None))
             self.assertEqual(bootstrap.homes_of(config), (path, folder / "symbols.txt"))
             path.rename(maps / "another.map")
@@ -334,7 +366,7 @@ class BootstrapTest(unittest.TestCase):
 
     def test_report_depends_on_the_verified_split(self):
         # A new symbol can change the target without changing objdiff.json or any compiled file.
-        config = self.root / "config" / "example"
+        config = self.root / "config" / "test" / "example"
         config.mkdir(parents=True)
         source = "versions/test/source/example.cpp"
         (config / "objects.json").write_text(json.dumps({
@@ -346,7 +378,7 @@ class BootstrapTest(unittest.TestCase):
         (self.root / other).parent.mkdir(parents=True)
         (self.root / other).touch()
         (config.parent / "unselected").mkdir()
-        (config.parent / "unselected/config.json").write_text('{"name":"unselected"}')
+        (config.parent / "unselected/config.json").write_text("{}")
         (config.parent / "unselected/objects.json").write_text(json.dumps({"other": {"objects": {other: "other.obj"}}}))
         bootstrap.TARGET_DIR.mkdir()
         (bootstrap.TARGET_DIR / "example.obj").touch()
@@ -358,9 +390,9 @@ class BootstrapTest(unittest.TestCase):
             pending = bootstrap.SPLIT_DIR / "pending"
             pending.write_text("new")
             (bootstrap.SPLIT_DIR / "units.json").write_text('{"example.obj":{}}')
-            chosen = {"example": {"name": "example", "progress_categories": {}, "source_cflags": {}, "extracted_data": {},
+            chosen = {"test/example": {"progress_categories": {}, "source_cflags": {}, "extracted_data": {},
                                   "reconstructed_map": True, "cflags": {"game": {"flags": []}}}}
-            (config / "config.json").write_text(json.dumps(chosen["example"]))
+            (config / "config.json").write_text(json.dumps(chosen["test/example"]))
             with patch.object(bootstrap, "write_objdiff", side_effect=OSError), self.assertRaises(OSError):
                 bootstrap.generate(chosen)
             self.assertTrue(pending.is_file())
@@ -373,8 +405,49 @@ class BootstrapTest(unittest.TestCase):
             lines = Path("build.ninja").read_text().splitlines()
             rule = next(line for line in lines if ": report |" in line)
             self.assertIn("build/split/stamp", rule.split())
+            self.assertIn("build test: phony test/example", lines)
+            self.assertIn("build test/example: phony build/obj/versions/test/source/example.obj", lines)
             rule = next(line for line in lines if ": cl " in line)
             self.assertIn("build/split/folded.json", rule.split("|")[1].split())
+
+    def test_build_names_with_spaces_are_escaped_for_ninja(self):
+        build = "untracked version"
+        version = f"{build}/halo2_pc_debug"
+        config = self.root / "config" / version
+        config.mkdir(parents=True)
+        source = f"versions/{build}/source/example.cpp"
+        (config / "objects.json").write_text(json.dumps({
+            "library": {"objects": {source: "example.obj"}, "cflags": "game", "progress_category": "example"}}))
+        (config / "symbol_mappings.json").write_text("{}")
+        (self.root / source).parent.mkdir(parents=True)
+        (self.root / source).touch()
+        build_dir = Path("build") / version
+        target_dir = self.root / build_dir / "target"
+        target_dir.mkdir(parents=True)
+        (target_dir / "example.obj").touch()
+        (self.root / build_dir / "split").mkdir(parents=True)
+        chosen = {version: {"progress_categories": {}, "source_cflags": {}, "extracted_data": {},
+                            "cflags": {"game": {"flags": []}}}}
+        (config / "config.json").write_text(json.dumps(chosen[version]))
+        with chdir(self.root), patch.object(bootstrap, "select"), patch.object(bootstrap, "link_libraries"), \
+                patch.object(bootstrap, "CONFIG_DIR", config), patch.object(bootstrap, "BUILD_DIR", build_dir), \
+                patch.object(bootstrap, "ROOT", self.root), patch.object(bootstrap, "OBJECT_DIR", build_dir / "obj"), \
+                patch.object(bootstrap, "TARGET_DIR", target_dir), patch.object(bootstrap, "SPLIT_DIR", build_dir / "split"), \
+                patch("sys.stdout", new_callable=io.StringIO):
+            bootstrap.generate(chosen)
+            lines = Path("build.ninja").read_text().splitlines()
+        escaped_build = bootstrap.escape(build)
+        escaped_version = bootstrap.escape(version)
+        escaped_report = bootstrap.escape((build_dir / "report.json").as_posix())
+        self.assertIn(f"build {escaped_build}: phony {escaped_version}", lines)
+        self.assertIn(f"build {escaped_version}: phony {bootstrap.escape((build_dir / 'obj' / f'versions/{build}/source/example.obj').as_posix())}", lines)
+        self.assertIn(f"  project = {bootstrap.quote([build_dir.as_posix()])}", lines)
+        self.assertIn(f"build all: phony {escaped_version}", lines)
+        self.assertIn(f"build progress: progress {escaped_report} | tools/progress.py", lines)
+        self.assertIn(f"build readme: progress {escaped_report} | tools/progress.py", lines)
+        if shutil.which("ninja"):
+            result = subprocess.run(["ninja", "-t", "query", build], cwd=self.root, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_reconstructed_map_inventory_has_one_row_per_split_object(self):
         split = {"game/main.obj": {}, "game/extra.obj": {}}

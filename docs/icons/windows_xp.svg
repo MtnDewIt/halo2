@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -30 518 518">
+  <title>Windows XP</title>
+  <!-- Drawn after the flag of Windows XP -->
+  <defs>
+    <linearGradient id="r" gradientUnits="userSpaceOnUse" x1="80" y1="90" x2="275" y2="140"><stop offset="0" stop-color="#e34a00"/><stop offset="0.38" stop-color="#ff9c55"/><stop offset="0.65" stop-color="#ff6500"/><stop offset="1" stop-color="#962800"/></linearGradient>
+    <linearGradient id="g" gradientUnits="userSpaceOnUse" x1="290" y1="130" x2="490" y2="180"><stop offset="0" stop-color="#3f7c00"/><stop offset="0.4" stop-color="#70bb00"/><stop offset="0.68" stop-color="#a6ff12"/><stop offset="1" stop-color="#417800"/></linearGradient>
+    <linearGradient id="b" gradientUnits="userSpaceOnUse" x1="25" y1="290" x2="220" y2="340"><stop offset="0" stop-color="#3a5cff"/><stop offset="0.38" stop-color="#a5b8ff"/><stop offset="0.65" stop-color="#4b68f7"/><stop offset="1" stop-color="#0f1fc0"/></linearGradient>
+    <linearGradient id="y" gradientUnits="userSpaceOnUse" x1="235" y1="325" x2="440" y2="375"><stop offset="0" stop-color="#927a00"/><stop offset="0.4" stop-color="#dcb30e"/><stop offset="0.72" stop-color="#ffd200"/><stop offset="1" stop-color="#b48c00"/></linearGradient>
+  </defs>
+  <g stroke-width="7" stroke-linejoin="round">
+    <path d="M108 24C165 -5 235 -5 296 38L247 207C190 168 125 165 60 196z" fill="url(#r)" stroke="#b83a00"/>
+    <path d="M317 55C375 97 445 97 512 67L465 239C400 268 330 266 267 226z" fill="url(#g)" stroke="#3d7a00"/>
+    <path d="M53 226C110 196 180 196 239 237L190 406C135 367 65 366 5 396z" fill="url(#b)" stroke="#2438c8"/>
+    <path d="M263 250C320 291 392 291 460 261L410 432C345 462 275 459 213 420z" fill="url(#y)" stroke="#8a7200"/>
+  </g>
+</svg>

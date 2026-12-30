@@ -7,7 +7,7 @@ from mcc_inventory import references, vista_symbols
 from mcc_vtables import method_bounds
 from pe64_survey import functions_of
 
-VISTA_SOURCE = Path("versions/07.08.24.1808/source")
+VISTA_SOURCE = Path("versions/11122.07.08.24.1808.main/source")
 
 
 def game_names(symbols, source):

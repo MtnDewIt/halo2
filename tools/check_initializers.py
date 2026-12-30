@@ -1,5 +1,5 @@
 """check_initializers.py: compare the initializers of global objects in May 2003 (_$E1: .text$yc, called through .CRT$XCU) with the
-original's. The map does not list them, so they are not part of the progress. Run it after bootstrap.py and `ninja may03`:
+original's. The map does not list them, so they are not part of the progress. Run it after bootstrap.py and `ninja 02.05.03.1968/halo2_xbox_symbols`:
 
   python tools/check_initializers.py              a line for every object that differs, and the totals
   python tools/check_initializers.py -v NAME      every initializer of the objects whose name contains NAME, original and ours
@@ -13,7 +13,7 @@ from pathlib import Path
 sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).resolve().parent)]
 import capstone
 import bootstrap as b
-b.select('may03')
+b.select('02.05.03.1968/halo2_xbox_symbols')
 from linker_map import LinkerMap
 from name_statics import Compiled
 from xbe import load as load_executable

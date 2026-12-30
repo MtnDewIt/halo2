@@ -1,4 +1,4 @@
-"""Extract TU 1.5 UI strings that VC7.1 placed in the instruction stream.
+"""Extract Auto Update 5 UI strings that VC7.1 placed in the instruction stream.
 
 The English cases push two literal pointers. Other languages build two
 arrays of UTF-16 code units on the stack. Read just those initializers;

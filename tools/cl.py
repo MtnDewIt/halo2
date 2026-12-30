@@ -212,8 +212,8 @@ def link_names(path, checks=False):
 
 
 def folded_names(path):
-    """The list split.py wrote for the version this object belongs to: build/<version>/obj/... or $HALO2_FOLDED."""
-    return os.environ.get("HALO2_FOLDED") or os.path.join(*path.replace("\\", "/").split("/")[:2], "split", "folded.json")
+    """The list split.py wrote for the version this object belongs to: build/<build>/<program>/obj/... or $HALO2_FOLDED."""
+    return os.environ.get("HALO2_FOLDED") or os.path.join(*path.replace("\\", "/").split("/")[:3], "split", "folded.json")
 
 
 def write_depfile(depfile, obj, source, headers):

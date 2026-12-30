@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Compare VC7.1 C++ unwind tables and cleanup code with the Xbox executable.
 
-  python tools/check_unwind.py -v tu15_debug
+  python tools/check_unwind.py
 
 The ordinary report checks each ten-byte handler. The compiler puts the code
 for destroying locals before that handler, under labels rather than function
@@ -24,7 +24,7 @@ sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
 import bootstrap  # noqa: E402
 from name_statics import Compiled  # noqa: E402
 from split import DIR32, REL32  # noqa: E402
-from verify_matches import TU_VERSION, check_function, load_addresses, original_xbe, unique_definitions  # noqa: E402
+from verify_matches import AUTO_UPDATE_5, check_function, load_addresses, original_xbe, unique_definitions  # noqa: E402
 
 HANDLER = "__ehhandler$"
 FUNC_INFO = struct.Struct("<IiIIIII")
@@ -204,7 +204,7 @@ def check_handler(xbe, obj, functions, name, local, addresses, mappings, folded,
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("-v", "--version", default=TU_VERSION, help="only the TU1.5 Debug XBE is supported")
+    parser.add_argument("-v", "--version", default=AUTO_UPDATE_5, help="only the Auto Update 5 Debug XBE is supported")
     args = parser.parse_args()
     bootstrap.select(args.version)
     xbe = original_xbe()

@@ -7,7 +7,7 @@ from pathlib import Path
 import re
 
 
-VISTA = Path("versions/07.08.24.1808/source")
+VISTA = Path("versions/11122.07.08.24.1808.main/source")
 MARKER = '#include "mcc/vista.h"'
 ASSERT_ROOT = r'c:\\mcc\\main\\h2\\prjh2a2\\original\\source'
 INCLUDES = re.compile(r'^\s*#\s*include\s+"([\w./-]+)"', re.MULTILINE)
@@ -233,7 +233,7 @@ def adapt_header(name, text):
         text = text.replace("char const *name, void *before_value", "char const *name, long channel, void *before_value")
     if name == "math/integer_math.h":
         # The count_bits template is shared with the MCC integer math unit.
-        source = Path("versions/1.3248.0.0/source/math/integer_math.cpp").read_text()
+        source = Path("versions/untracked version Jul 12 2023 20.06.28/source/math/integer_math.cpp").read_text()
         begin = "inline unsigned long count_bits(t_type value)"
         code = source[source.index(begin):].split("\n}", 1)[0]
         text = re.sub(r"inline unsigned long count_bits\(t_type value\).*?\n}", code + "\n}", text, flags=re.S)
@@ -1189,7 +1189,7 @@ inline int least_significant_bit(int value)
         # MCC stores a 32-bit offset in tag blocks and tag data.
         text = text.replace("void *address; // of 2004, for code that is not converted yet", "void *__ptr32 address;")
     elif name == "tag_files/tag_group_access.h":
-        access = Path("versions/1.3248.0.0/source/tag_files/tag_group_access.h")
+        access = Path("versions/untracked version Jul 12 2023 20.06.28/source/tag_files/tag_group_access.h")
         text = access.read_text().replace('#include "tag_files/tag_groups.h"\n', '')
     elif name == "render/render_visibility_collection.h":
         text = text.replace("long forced_object_index);", "long forced_object_index, long user_index);")

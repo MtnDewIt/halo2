@@ -2,51 +2,61 @@
 
 ## The versions
 
-| Version | Source | Executable | Main flags | |
-|---|---|---|---|---|
-| **symbols** | [`02.09.15.09656`](../versions/02.09.15.09656/source) | `halo2symbols.xbe` | `/Od /GS /Gs100` | unoptimized and with asserts: the closest to the original source |
-| **profile** | [`02.09.15.09656`](../versions/02.09.15.09656/source) | `halo2profile.xbe` | `/O2 /Gz /Gs100` | optimized, without asserts and debug checks, from the same source |
-| **sep27** | [`02.09.27.09809`](../versions/02.09.27.09809/source) | `halo2profile.xbe` of Sep 27 | `/O2 /Gz`, no stack probes | twelve days later |
-| **tu15_debug** | [`02.09.27.09809_TU1.5`](../versions/02.09.27.09809_TU1.5/source) | `halo2debug.xbe` of Mar 20 2007 | `/O2 /Oy- /Z7`, `DEBUG` | Xbox Title Update 1.5, with asserts and a reconstructed map |
-| **may03** | [`02.05.03.1968`](../versions/02.05.03.1968/source) | `halo2symbols.xbe` of May 3 2003 | `/Od /GS` | sixteen months earlier, unoptimized and with asserts |
-| **tool** | [`02.05.03.1968`](../versions/02.05.03.1968/source) | `tool.exe` of May 3 2003 | `/O2 /Oy-`, for Windows | optimized, with asserts, from the same source as may03 |
-| **guerilla** | [`02.05.03.1968`](../versions/02.05.03.1968/source) | `guerilla.exe` of May 3 2003 | as tool, with MFC | the tag editor |
-| **blam** | [`02.05.03.1968`](../versions/02.05.03.1968/source) | `blam.exe` of May 3 2003 | as tool | the game for Windows |
-| **sapien** | [`02.05.03.1968`](../versions/02.05.03.1968/source) | `sapien.exe` of May 3 2003 | as tool, with WTL | the level editor |
-| **blam04** | [`02.09.27.09809`](../versions/02.09.27.09809/source) | `blam.exe` of Sep 27 2004 | `/O2 /Oy-`, for Windows | the game for Windows, from the same source as sep27 |
-| **tool04** | [`02.09.27.09809`](../versions/02.09.27.09809/source) | `tool.exe` of Sep 27 2004 | as blam04 | imports assets and builds maps |
-| **sapien04** | [`02.09.27.09809`](../versions/02.09.27.09809/source) | `sapien.exe` of Sep 27 2004 | as blam04, with WTL | the level editor |
-| **guerilla04** | [`02.09.27.09809`](../versions/02.09.27.09809/source) | `guerilla.exe` of Sep 27 2004 | as blam04, with MFC | the tag editor |
-| **halo07** | [`07.08.24.1808`](../versions/07.08.24.1808/source) | `halo2.exe` of Aug 24 2007 | `/O2 /Z7`, cl 14.00 | the game for Windows Vista, optimized with asserts |
-| **tool07** | [`07.08.24.1808`](../versions/07.08.24.1808/source) | `H2ToolSymbols.exe` of Aug 24 2007 | `/Od /RTC1`, cl 14.00 | [Halo 2 Vista](vista_2007.md), unoptimized |
-| **sapien07** | [`07.08.24.1808`](../versions/07.08.24.1808/source) | `H2SapienSymbols.exe` of Aug 24 2007 | as tool07, with WTL | the level editor of Halo 2 Vista |
-| **guerilla07** | [`07.08.24.1808`](../versions/07.08.24.1808/source) | `H2GuerillaSymbols.exe` of Aug 24 2007 | as tool07, with MFC | the tag editor of Halo 2 Vista |
-| **mcc_release** | [`1.3248.0.0`](../versions/1.3248.0.0/source) | `halo2_release.dll` of Jul 13 2023 | `/O2 /fp:precise`, cl 14.16, x64 | the original game in the [Master Chief Collection](mcc_2023.md), optimized, with asserts; without the Anniversary engine |
+A build is named after its build string, which the programs print: `02.09.27.09809`, or `11122.07.08.24.1808.main` with the number and the branch.
+A build that was not tracked calls itself `untracked version`, so its date and time are part of the name: `untracked version Jul 12 2023 20:06:28`.
+Its folder is `untracked version Jul 12 2023 20.06.28`, because Windows allows no colon there.
 
-The compiler is `cl` 13.10.3077 (Visual C++ 7.1) for 2004 and TU 1.5, 13.00.9466 (Visual C++ 7.0) for May 2003 and 14.00.50727.762 (Visual C++ 2005 SP1) for
+Each build has programs, and each program has a platform and a profile. All three are what the program says about itself, such as
+`tool  debug pc 02.09.27.09809`. Together they are the name of a version: `BUILD/PROGRAM_PLATFORM_PROFILE`. The folders in `config/`, `orig/` and
+`build/` and the targets of ninja have that name. `ninja BUILD` makes all programs of a build. The option `-v` of the tools also takes a part that
+no other version has, such as `-v 1808/tool`.
+
+| Version | Executable | Main flags | |
+|---|---|---|---|
+| `02.05.03.1968/halo2_xbox_symbols` | `halo2symbols.xbe` | `/Od /GS` | May 3 2003, a build from before E3, unoptimized and with asserts |
+| `02.05.03.1968/tool_pc_debug` | `tool.exe` | `/O2 /Oy-` | imports assets and builds maps; optimized, with asserts, from the same source as the game |
+| `02.05.03.1968/guerilla_pc_debug` | `guerilla.exe` | as tool, with MFC | the tag editor |
+| `02.05.03.1968/blam_pc_debug` | `blam.exe` | as tool | the game for Windows |
+| `02.05.03.1968/sapien_pc_debug` | `sapien.exe` | as tool, with WTL | the level editor |
+| `02.05.11.2132/halo2_xbox_profile` | `halo2profile.xbe` | optimized | the E3 2003 demo of May 11 2003, with a rebuilt map |
+| `02.09.15.09656/halo2_xbox_symbols` | `halo2symbols.xbe` | `/Od /GS /Gs100` | Sep 15 2004, unoptimized and with asserts: the closest to the original source |
+| `02.09.15.09656/halo2_xbox_profile` | `halo2profile.xbe` | `/O2 /Gz /Gs100` | optimized, without asserts and debug checks, from the same source |
+| `02.09.27.09809/halo2_xbox_profile` | `halo2profile.xbe` | `/O2 /Gz`, no stack probes | Sep 27 2004, twelve days later: the build of the original release |
+| `02.09.27.09809/blam_pc_debug` | `blam.exe` | `/O2 /Oy-` | the game for Windows, from the same source |
+| `02.09.27.09809/tool_pc_debug` | `tool.exe` | as blam | imports assets and builds maps |
+| `02.09.27.09809/sapien_pc_debug` | `sapien.exe` | as blam, with WTL | the level editor |
+| `02.09.27.09809/guerilla_pc_debug` | `guerilla.exe` | as blam, with MFC | the tag editor |
+| `02.09.27.09809/halo2_xbox_debug` | `halo2debug.xbe` | `/O2 /Oy- /Z7`, `DEBUG` | Auto Update 5 (version 1.5), built on Mar 20 2007 at 20:14:28, with asserts and a reconstructed map, from [its own source](../versions/02.09.27.09809%20Auto%20Update%205/source) |
+| `11122.07.08.24.1808.main/halo2_pc_debug` | `halo2.exe` | `/O2 /Z7`, cl 14.00 | Aug 24 2007, the game for Windows Vista, second update (1.0.0.11122), optimized with asserts |
+| `11122.07.08.24.1808.main/tool_pc_symbols` | `H2ToolSymbols.exe` | `/Od /RTC1`, cl 14.00 | [Halo 2 Vista](vista_2007.md), unoptimized |
+| `11122.07.08.24.1808.main/sapien_pc_symbols` | `H2SapienSymbols.exe` | as tool, with WTL | the level editor of Halo 2 Vista |
+| `11122.07.08.24.1808.main/guerilla_pc_symbols` | `H2GuerillaSymbols.exe` | as tool, with MFC | the tag editor of Halo 2 Vista |
+| `untracked version Jul 12 2023 20.06.28/halo2_pc_debug` | `halo2_release.dll` | `/O2 /fp:precise`, cl 14.16, x64 | the original game in the [Master Chief Collection](mcc_2023.md), optimized, with asserts; without the Anniversary engine |
+
+The compiler is `cl` 13.10.3077 (Visual C++ 7.1) for 2004 and Auto Update 5, 13.00.9466 (Visual C++ 7.0) for May 2003 and 14.00.50727.762 (Visual C++ 2005 SP1) for
 Halo 2 Vista and 14.16.27051 (Visual C++ 2017) for the MCC. `ninja progress` prints the numbers of each version by source folder.
 
 The March 2007 Xbox executable still calls itself `02.09.27.09809`. It has a separate source folder so that changes for
-the title update leave `sep27` and the four Windows programs of September 2004 alone. Its
-[map.txt](../config/halo2_xbox_02.09.27.09809_Mar_20_2007_debug/map.txt) is the exact `halo2debug.map` generated
-with Claude Opus 5.6. No original linker map or matching PDB is available. The [TU comparison](matching.md#tu-15-debug)
-checks the compiled objects against the XBE. The [object list](../config/halo2_xbox_02.09.27.09809_Mar_20_2007_debug/objects.json),
+the auto update leave the five programs of September 2004 alone. Its
+[map.txt](../config/02.09.27.09809/halo2_xbox_debug/map.txt) is the exact `halo2debug.map` generated
+with Claude Opus 5.6. No original linker map or matching PDB is available. The [Auto Update 5 comparison](matching.md#auto-update-5-debug)
+checks the compiled objects against the XBE. The [object list](../config/02.09.27.09809/halo2_xbox_debug/objects.json),
 function names and boundaries remain provisional. Functions missing from the reconstruction can be absent from the totals.
 
 ## Layout
 
 | Path | Contents |
 |---|---|
-| `config/<build>/config.json` | the executable, libraries to split and compiler flags, with the evidence for them |
-| `config/<build>/objects.json` | source path of every original object |
-| `config/<build>/symbols.txt` | hand-made names for static variables, and corrections to the split, including [TU function starts](matching.md#tu-15-debug) |
-| `config/<build>/map.txt` | a rebuilt map. Windows maps record evidence for each name; [TU 1.5](matching.md#corrections-to-the-reconstructed-map) retains the linker map format |
-| `config/<build>/symbol_mappings.json` | `{unit: {target symbol: our symbol}}`, for names that cannot match |
+| `config/<version>/config.json` | the executable, libraries to split and compiler flags, with the evidence for them |
+| `config/<version>/objects.json` | source path of every original object |
+| `config/<version>/symbols.txt` | hand-made names for static variables, and corrections to the split, including [Auto Update 5 function starts](matching.md#auto-update-5-debug) |
+| `config/<version>/map.txt` | a rebuilt map. Windows maps record evidence for each name; [Auto Update 5](matching.md#corrections-to-the-reconstructed-map) retains the linker map format |
+| `config/<version>/symbol_mappings.json` | `{unit: {target symbol: our symbol}}`, for names that cannot match |
+| `versions/02.05.03.1968/source` | decompiled source of May 3 2003, for the game and the Windows programs: see [below](#the-prototype-of-may-2003) |
 | `versions/02.09.15.09656/source` | decompiled source of Sep 15, the same for the symbols and the profile version |
 | `versions/02.09.27.09809/source` | decompiled source of Sep 27, for the game and the Windows programs of that day: see [windows_programs_2004.md](windows_programs_2004.md) |
-| `versions/02.09.27.09809_TU1.5/source` | [Xbox TU 1.5 Debug](../versions/02.09.27.09809_TU1.5/source), with the evidence for differences from the 2004 builds |
-| `versions/02.05.03.1968/source` | decompiled source of May 3 2003, for the game and the Windows programs: see [below](#the-prototype-of-may-2003) |
-| `versions/07.08.24.1808/source` | Halo 2 Vista and the [Windows tools of August 2007](vista_2007.md) |
+| `versions/02.09.27.09809 Auto Update 5/source` | [Xbox Auto Update 5 Debug](../versions/02.09.27.09809%20Auto%20Update%205/source), with the evidence for differences from the 2004 builds |
+| `versions/11122.07.08.24.1808.main/source` | Halo 2 Vista and the [Windows tools of August 2007](vista_2007.md) |
 | `versions/<build>/external_libraries` | link to `external_libraries`, made by `bootstrap.py`, so that `__FILE__` in the Havok headers is the same as in the original |
 | `external_libraries/havok2` | your copy of the Havok 2.3.0 SDK (ignored by git) |
 | `external_libraries/rockall` | your copy of the Rockall heap (ignored by git) |
@@ -55,19 +65,19 @@ function names and boundaries remain provisional. Functions missing from the rec
 | `tools/statics.py` | finds the static functions of a build whose map does not list them |
 | `tools/folded.py` | gives functions that the linker merged the same name on both sides |
 | `tools/check_data.py` | compares the values of variables |
-| `tools/codeview.py` | reads declared data sizes from the rebuilt TU objects |
-| `tools/dialog_text.py` | extracts localized dialog text from the local TU XBE for the generated includes |
-| `tools/verify_matches.py` | checks TU functions reported as matching, using the compiler's relocations |
-| `tools/check_unwind.py` | compares the TU exception tables and cleanup code |
+| `tools/codeview.py` | reads declared data sizes from the rebuilt Auto Update 5 objects |
+| `tools/dialog_text.py` | extracts localized dialog text from the local Auto Update 5 XBE for the generated includes |
+| `tools/verify_matches.py` | checks Auto Update 5 functions reported as matching, using the compiler's relocations |
+| `tools/check_unwind.py` | compares the Auto Update 5 exception tables and cleanup code |
 | `tools/check_tag_definitions.py` | compares the tag definitions of the Windows programs, whose maps name no data |
 | `tools/check_initializers.py` | compares the initializers of global objects in May 2003 |
 | `tools/verify_split.py` | checks the split objects against the original bytes |
 | `tools/read_pdb.py` | structures, functions and locals from an old `.pdb`, such as that of Halo PC |
 | `tools/rebuild_map.py` | makes `map.txt` from the source that matches |
 | `tools/ida_import.py` | names an IDA database |
-| `build/<build>/target`, `obj` | original and compiled objects |
+| `build/<version>/target`, `obj` | original and compiled objects |
 
-For `symbols`, source paths come from assert strings for 665 of the 800 objects. Another 76 were placed by matching file names in
+For the symbols profile of `02.09.15.09656`, source paths come from assert strings for 665 of the 800 objects. Another 76 were placed by matching file names in
 later and earlier Halo source trees, so their folders are guesses. 36 are libtiff and zlib. The last 23 were placed by
 their neighbours: the linker kept the objects in the order of the projects, which is mostly by folder. The least certain
 of those are `main/level_definitions.cpp`, `test/web_functions.cpp` and `tag_files/windows_file_wrappers.cpp`.
@@ -144,7 +154,7 @@ the order of the locals in the unoptimized Xbox builds, which depends on a hash 
 - Functions the linker merged share one address. References to them use one of the names, which may not be the one
   the source uses. `symbol_mappings.json` can fix that per unit. In the profile version the linker merged all
   functions with the same code (`/OPT:ICF`), so a call there cannot tell them apart: both sides are given the same name.
-- Exception-handler funclets (`$L...` in `.text$x`) are outside the function totals. TU 1.5 has a [separate comparison](matching.md#c-exception-cleanup) for them.
+- Exception-handler funclets (`$L...` in `.text$x`) are outside the function totals. Auto Update 5 has a [separate comparison](matching.md#c-exception-cleanup) for them.
 - Sizes of global variables run up to the next named symbol, so they can include unnamed statics after them.
 - Havok, RockAll, Bink, the Xbox SDK libraries and `testlib_sym`, which is Microsoft's controller recorder XCR, are not split.
   Havok is not decompiled at all.

@@ -10,7 +10,7 @@ config/<version>/map.txt, which says what its columns mean. How a name is found:
   code    A compiled function is in the program byte for byte, but for addresses. Those must agree with what is known: a name has
           one address, and a string or a constant must have the right contents.
   ref     The addresses in such a function tell where the functions and variables are that it uses.
-  text    Its assertions name the same files and lines as ours (halo07 only).
+  text    Its assertions name the same files and lines as ours (the game of Halo 2 Vista only).
   place   Between two proven functions of an object lie as many unknown ones as the source has there, and the code is alike.
           `# maybe` marks a likeness without that. It is right in nine of ten cases, so it is not used as a name.
   none    The functions of one program are looked for in the others, too: unknown ones have the same name in all of them.
@@ -46,6 +46,7 @@ from coff import Coff  # noqa: E402
 from linker_map import REBUILT  # noqa: E402
 from xbe import load as load_executable  # noqa: E402
 
+VISTA_GAME = "11122.07.08.24.1808.main/halo2_pc_debug"
 HEADER = REBUILT + """: {title} came without a map.
 # ADDRESS KIND EVIDENCE LIBRARY:OBJECT NAME. Kinds: f function, d data, with s static.
 # Evidence: code   the code is that of our source, down to everything it calls and reads
@@ -112,7 +113,7 @@ class Program:
         self.unwinding = self.unwinding_code()
         # The tables of switches, jmp [reg*4+table] and movzx reg, byte [reg+table]: often aligned like a function
         self.tables = {u32(m[1] or m[2], 0) - self.base for m in re.finditer(rb"(?=\xFF\x24[\x85\x8D\x95\x9D\xAD\xB5\xBD](....)|"
-                                                                               rb"\x0F\xB6[\x80-\x83\x85-\x8B\x8D-\x93\x95-\x9B\x9D-\x9F\xA0-\xBF](....))", code, re.DOTALL)} if name == "halo07" else set()
+                                                                               rb"\x0F\xB6[\x80-\x83\x85-\x8B\x8D-\x93\x95-\x9B\x9D-\x9F\xA0-\xBF](....))", code, re.DOTALL)} if name == VISTA_GAME else set()
         pointers = set(self.pointers())
         self.called = {i.start() + 5 + i32(code, i.start() + 1) for i in re.finditer(rb"\xE8", code[:-5])} | pointers
         aligned = {at for at in self.called if 0 <= at < len(code) and not at & 15}
@@ -627,10 +628,10 @@ def assemble(arguments):
                 names[address][key] = evidence
     for address, keys in names.items():  # a name that none of our objects defines any more, such as one with an older number of its scope
         defined = {k: e for k, e in keys.items() if k in homes or e == "hand" or k[1][0] != "?"}
-        if program.name == "halo07" and any(k in homes for k in defined) and address not in foreign:
+        if program.name == VISTA_GAME and any(k in homes for k in defined) and address not in foreign:
             names[address] = defined
     asserted = asserted_files(program)
-    if program.name == "halo07":  # a file that nobody has written yet stays with its neighbour: otherwise nobody would count it
+    if program.name == VISTA_GAME:  # a file that nobody has written yet stays with its neighbour: otherwise nobody would count it
         asserted = {a: o for a, o in asserted.items() if o in libraries}
     after = program.base + program.unwinding.stop if program.unwinding else program.high
 
@@ -709,14 +710,14 @@ def first_round(arguments):
     """The program, which can have more starts now, and what is known of it."""
     program, templates, known = arguments
     program.add_starts(solve(program, templates, known))
-    if program.name == "halo07":
+    if program.name == VISTA_GAME:
         hidden = program.hidden_starts()
         hidden |= {address - program.base for address, _ in known.values() if 0 < address - program.base < len(program.code) and
                    program.closed(address - program.base)}  # what has a name already
         program.called |= hidden  # no false starts
         program.set_starts({*program.starts, *hidden})
-    # The source of halo07 is that of the finished tools: file and line of an assertion are the same.
-    asserting = by_assertions(program, templates) if program.name == "halo07" else {}
+    # The source of the game is that of the finished tools: file and line of an assertion are the same.
+    asserting = by_assertions(program, templates) if program.name == VISTA_GAME else {}
     known.update({key: (address, 2) for key, address in asserting.items() if key not in known})
     return program, solve(program, templates, known), asserting
 
@@ -737,10 +738,10 @@ def main():
         config = bootstrap.load_json(bootstrap.CONFIG_DIR / "config.json")
         if "map" in config["sha256"] or not bootstrap.executable(config).exists():
             continue
-        if config.get("compiler") == "14.00.50727.762" and version != "halo07":
+        if config.get("compiler") == "14.00.50727.762" and version != VISTA_GAME:
             continue  # the maps of the unoptimized tools of Halo 2 Vista were made in another way, see docs/vista_2007.md
         programs.append(Program(version, bootstrap.executable(config)))
-        titles.append(config["title"])
+        titles.append(f"{version} ({bootstrap.executable(config).name})")
         paths.append(bootstrap.original(config, "map"))
         listed = Path(paths[-1]).with_name("not_functions.txt")  # addresses that are no functions, found by a person
         programs[-1].no_functions = {int(line, 16) for line in listed.read_text().splitlines() if line and line[0] != "#"} if listed.exists() else set()
@@ -748,7 +749,7 @@ def main():
         units = bootstrap.load_json(bootstrap.CONFIG_DIR / "objects.json")
         libraries.append({Path(target).stem.lower(): target.split("/")[0] for entry in units.values() for target in entry["objects"].values()})
         new = ROOT / "../h2v/libs.json"  # sources that objects.json lacks because no function of theirs is in the map yet
-        if version == "halo07" and new.exists():
+        if version == VISTA_GAME and new.exists():
             libraries[-1] = {o: target.split("/")[0] for o, target in bootstrap.load_json(new).items()} | libraries[-1]
         files = [p for folder in (bootstrap.OBJECT_DIR, *args.objects) for p in sorted(folder.glob("**/*.obj"))]
         if not files:

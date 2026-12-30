@@ -22,7 +22,7 @@ from coff import Section, Symbol
 from name_statics import Compiled, find
 from split import DIR32, REL32
 from test_split import DATA, RDATA, TEXT, write_xbe
-from verify_matches import TU_VERSION, Addresses, check_function, load_addresses, original_xbe, reported_matches, unique_definitions
+from verify_matches import AUTO_UPDATE_5, Addresses, check_function, load_addresses, original_xbe, reported_matches, unique_definitions
 from xbe import Xbe, load as load_executable
 
 
@@ -65,15 +65,15 @@ class CompiledBytesTest(unittest.TestCase):
         config = {"executable": "example", "sha256": {"xbe": bootstrap.sha256(self.path)}}
         (self.path.parent / "config.json").write_text(json.dumps(config))
         with patch.object(bootstrap, "ORIG_DIR", self.path.parent), patch.object(bootstrap, "CONFIG_DIR", self.path.parent), \
-                patch.object(bootstrap, "VERSION", TU_VERSION):
+                patch.object(bootstrap, "VERSION", AUTO_UPDATE_5):
             self.assertEqual(original_xbe().read(TEXT, 1), b"\xc3")
             write_xbe(self.path, text=b"\x90")
             with self.assertRaisesRegex(SystemExit, "Wrong input XBE"):
                 original_xbe()
 
-    def test_strict_verification_rejects_windows_and_non_tu_xbox_configurations(self):
-        for version, kind, reason in (("halo07", "exe", "Windows PE is unsupported"),
-                                      ("profile", "xbe", "only supported for tu15_debug")):
+    def test_strict_verification_rejects_windows_and_other_xbox_configurations(self):
+        for version, kind, reason in (("11122.07.08.24.1808.main/halo2_pc_debug", "exe", "Windows PE is unsupported"),
+                                      ("02.09.27.09809/halo2_xbox_profile", "xbe", f"only supported for {AUTO_UPDATE_5}")):
             config = {"executable": "example", "sha256": {kind: "not needed"}}
             with self.subTest(version=version), patch.object(bootstrap, "VERSION", version), \
                     patch.object(bootstrap, "load_json", return_value=config), self.assertRaisesRegex(SystemExit, reason):
@@ -122,7 +122,7 @@ class CompiledBytesTest(unittest.TestCase):
         self.assertEqual(set(check_data.selected_data(entries, all_symbols=True)), {"original", "__real@3f800000"})
         symbol = Symbol("compiled", 0, 1, 0, 3)
         obj = compiled([symbol], [Section(".data", word(7), [], 4, 0)])
-        with patch.object(bootstrap, "VERSION", TU_VERSION), patch("name_statics.Compiled", return_value=obj), \
+        with patch.object(bootstrap, "VERSION", AUTO_UPDATE_5), patch("name_statics.Compiled", return_value=obj), \
                 patch.object(check_data, "load_strict_addresses", return_value=({target: entries}, Addresses([], {}))), \
                 patch.object(check_data, "original_xbe", return_value=Xbe(self.path)):
             self.assertEqual(match.data_differences("example.obj", target), ["original is missing in ours"])

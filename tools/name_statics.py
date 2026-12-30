@@ -9,7 +9,7 @@ config/<build>/symbols.txt.
   tools/name_statics.py math/color_math.cpp          only this one
   tools/name_statics.py -u math/real_math.cpp build/scratch/part1.cpp
   tools/name_statics.py --inlines math/real_math.h
-  tools/name_statics.py -v profile --built
+  tools/name_statics.py -v 09656/halo2_xbox_profile --built
 
 Run bootstrap.py afterwards to split again with the new names.
 """
@@ -212,7 +212,7 @@ def main():
     parser.add_argument("sources", nargs="*")
     parser.add_argument("--inlines", metavar="HEADER", help="learn from the inline functions of a header")
     parser.add_argument("-u", "--unit", help="source path of the unit the given files are parts of")
-    parser.add_argument("-v", "--version", help="version of the game: " + ", ".join(bootstrap.versions()))
+    parser.add_argument("-v", "--version", help="version, or a part of its name that no other has: " + ", ".join(bootstrap.versions()))
     parser.add_argument("-b", "--built", action="store_true", help="use the objects ninja built, which is faster")
     parser.add_argument("-n", "--dry-run", action="store_true")
     args = parser.parse_args()

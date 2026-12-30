@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Survey a 64-bit Windows program that came without a map or PDB: halo2_release.dll of the Master Chief Collection.
 
-    python tools/pe64_survey.py orig/BUILD/halo2_release.dll build/mcc_release
+    python tools/pe64_survey.py orig/BUILD/halo2_release.dll build/BUILD
     python tools/pe64_survey.py ... --known orig/BUILD07/halo2.exe config/BUILD07/map.txt
 
 It only reads, and writes tables (tab separated, addresses are virtual addresses) into the output folder:

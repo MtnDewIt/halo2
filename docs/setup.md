@@ -60,26 +60,26 @@ when only part of the SDK is installed. The downloaded compiler is the same vers
 `memory/rockall_heap.cpp` needs the `heap`, `interface` and `library` folders of Microsoft's Rockall heap in
 `external_libraries/rockall`. The `interface` folder must contain both `rockallbackend.hpp` and `rockallfrontend.hpp`.
 
-## Xbox TU 1.5 Debug
+## Xbox Auto Update 5 Debug
 
 Point `--orig` at the folder containing the March 20 2007 `halo2debug.xbe`. Other Debug builds use the same filename.
-Bootstrap reads the [reconstructed map](../config/halo2_xbox_02.09.27.09809_Mar_20_2007_debug/map.txt) from the repository
-and ignores any local `halo2debug.map`. The [configuration](../config/halo2_xbox_02.09.27.09809_Mar_20_2007_debug/config.json)
+Bootstrap reads the [reconstructed map](../config/02.09.27.09809/halo2_xbox_debug/map.txt) from the repository
+and ignores any local `halo2debug.map`. The [configuration](../config/02.09.27.09809/halo2_xbox_debug/config.json)
 pins the SHA-256 of both files. No original linker map or IDA database is needed.
 
 With the [Xbox SDK](#xbox-sdk), [Havok](#havok) and [Rockall](#rockall) installed, run:
 
 ```shell
 python bootstrap.py --orig "path/to/Halo 2 (Debug 02.09.27.09809)"
-ninja tu15_debug
-python tools/progress.py --built tu15_debug --verify
+ninja 02.09.27.09809/halo2_xbox_debug
+python tools/progress.py --built 09809/halo2_xbox_debug --verify
 ```
 
-Bootstrap copies the XBE into `orig/halo2_xbox_02.09.27.09809_Mar_20_2007_debug/`. Move a mismatched XBE aside before
+Bootstrap copies the XBE into `orig/02.09.27.09809/halo2_xbox_debug/`. Move a mismatched XBE aside before
 importing a new one. If the map fails the check, restore `map.txt` from Git with its original CRLF line endings.
 Keep the executable and the includes generated under `build/`, including the embedded font and dialog text, local.
 
-See [matching TU 1.5](matching.md#tu-15-debug) for partial builds, data and exception checks. `ninja progress` covers
+See [matching Auto Update 5](matching.md#auto-update-5-debug) for partial builds, data and exception checks. `ninja progress` covers
 all configured programs. `ninja readme` replaces the progress tables with those results, so run it only with every
 program available when updating the repository's tables.
 
@@ -119,17 +119,17 @@ external_libraries/wtl/include/atlframe.h
 `tools/ida_import.py` names an IDA 9 database of any of the executables from its map:
 
 ```shell
-idat -A -S"tools/ida_import.py" orig/<build>/halo2symbols.xbe
+idat -A -S"tools/ida_import.py" orig/<version>/halo2symbols.xbe
 ```
 
 This takes several minutes. IDA is only for reading code; the build does not need it.
-For TU 1.5, import into a fresh database. The script applies the supplemental function starts and object assignments
+For Auto Update 5, import into a fresh database. The script applies the supplemental function starts and object assignments
 to the reconstructed map and can replace existing names. Keep any annotated database separate.
 
 ## The prototype of May 2003
 
 Copy `halo2symbols.xbe` and `halo2symbols.map` of build `02.05.03.1968` with
-`python bootstrap.py --orig "path/to/the/prototype"`, or put them in `orig/halo2_xbox_02.05.03.1968_May_3_2003_symbols`. `bootstrap.py`
+`python bootstrap.py --orig "path/to/the/prototype"`, or put them in `orig/02.05.03.1968/halo2_xbox_symbols`. `bootstrap.py`
 downloads the compiler, Visual C++ 7.0.
 
 The Windows programs of that day are versions of their own: `tool.exe`, `guerilla.exe`, `blam.exe` and `sapien.exe`, each with its map

@@ -135,7 +135,7 @@ if __name__ == "__main__":
     parser.add_argument("build", choices=DIGESTS, nargs="?", default="27051")
     version = parser.parse_args().build
     source = Path(f"build/compilers/vc141-14.16.{version}/bin")
-    output = Path(f"build/mcc_release/wibo-{version}")
+    output = Path(f"build/untracked version Jul 12 2023 20.06.28/halo2_pc_debug/wibo-{version}")
     if not all((source / name).is_file() for name in INPUTS):
         parser.error(f"Missing compiler files under {source}. See docs/mcc_2023.md")
     if hashlib.sha256(b"".join((source / name).read_bytes() for name in INPUTS)).hexdigest() != DIGESTS[version]:

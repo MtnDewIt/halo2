@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Compare the tag definitions of the Windows programs with the original executable.
 
-  tools/check_tag_definitions.py -v tool04                          every compiled object
-  tools/check_tag_definitions.py -v tool04 scenario/scenario.cpp    only the groups of this file
+  tools/check_tag_definitions.py -v 09809/tool                          every compiled object
+  tools/check_tag_definitions.py -v 09809/tool scenario/scenario.cpp    only the groups of this file
 
 The maps of these programs name no data, so tools/check_data.py has nothing to compare there. This one finds the tag groups in the original
 by their name and signature and follows every pointer from there: blocks, versions of their fields, enumerations, strings and functions.
@@ -116,7 +116,7 @@ class Comparison:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("-v", "--version", default="tool04")
+    parser.add_argument("-v", "--version", default="02.09.27.09809/tool_pc_debug")
     parser.add_argument("sources", nargs="*", help="only the groups of these files")
     parser.add_argument("-f", "--functions", action="store_true", help="also list pointers to functions of another name")
     args = parser.parse_args()

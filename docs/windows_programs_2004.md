@@ -1,15 +1,15 @@
 # The Windows programs of September 27 2004
 
 `blam.exe`, `tool.exe`, `sapien.exe` and `guerilla.exe` of build `02.09.27.09809` were linked within two minutes of each other, on the same
-day as the Xbox game that is version `sep27` here. They share its source, `versions/02.09.27.09809/source`. The [README](../README.md#progress)
+day as the Xbox game `02.09.27.09809/halo2_xbox_profile`. They share its source, `versions/02.09.27.09809/source`. The [README](../README.md#progress)
 has the present numbers.
 
-| Version | Program | Own files | Built with |
+| Program | | Own files | Built with |
 |---|---|---|---|
-| `blam04` | the game | | |
-| `tool04` | imports assets, builds maps | `tool/`, `toolbox/` | |
-| `sapien04` | the level editor | `sapien/`, some of `guerilla/` | WTL, ATL 7.1 |
-| `guerilla04` | the tag editor | `guerilla/` | MFC 7.1, ATL 7.1 |
+| `blam` | the game | | |
+| `tool` | imports assets, builds maps | `tool/`, `toolbox/` | |
+| `sapien` | the level editor | `sapien/`, some of `guerilla/` | WTL, ATL 7.1 |
+| `guerilla` | the tag editor | `guerilla/` | MFC 7.1, ATL 7.1 |
 
 Read [windows_programs.md](windows_programs.md) first: those of May 2003 are complete, and most of what it says applies here.
 
@@ -59,7 +59,7 @@ maximums and sizes, whose numbers are right.
 ```shell
 python -m pip install -r requirements.txt
 python bootstrap.py --orig "path/to/the/programs"    # the folder with blam.exe, tool.exe, sapien.exe and guerilla.exe
-ninja blam04                                         # or tool04, sapien04, guerilla04
+ninja 02.09.27.09809/blam_pc_debug                   # or tool, sapien, guerilla
 ```
 
 The compiler is the one of the game, and MFC and ATL 7.1 come with it. The Windows and DirectX 8 headers are those of the package of Visual C++
@@ -95,7 +95,7 @@ what is known, and prints what contradicts it.
 1. Take a file from `config/<version>/objects.json`. Files that all four programs have are worth most.
 2. If it is in the list `unported` of `config.json`, it does not compile for Windows, mostly because it is only for the Xbox.
 3. If it does not exist, look for it in `versions/02.05.03.1968/source`, and take that as the start. Structures changed in between.
-4. `python tools/match.py -v blam04 <file>` compares it. **After a change of a header that the game includes too, check the game: `-v sep27`.** The compiler's
+4. `python tools/match.py -v 09809/blam <file>` compares it. **After a change of a header that the game includes too, check the game: `-v 09809/halo2_xbox_profile`.** The compiler's
    choice of registers depends on how many names it has seen, so a new constant or prototype can change a function of the game that has nothing to do
    with it. What only the Windows programs need belongs into `#ifdef TAG_BUILD`.
 

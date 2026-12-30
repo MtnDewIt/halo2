@@ -1,11 +1,11 @@
 # The tools of Halo 2 Vista, August 24 2007
 
-`H2ToolSymbols.exe`, `H2SapienSymbols.exe` and `H2GuerillaSymbols.exe` of build `07.08.24.1808` are the versions `tool07`, `sapien07` and
-`guerilla07`. They are not optimized, have assertions and came without maps. The [README](../README.md#progress) has the numbers.
+`H2ToolSymbols.exe`, `H2SapienSymbols.exe` and `H2GuerillaSymbols.exe` of build `11122.07.08.24.1808.main` are its versions `tool_pc_symbols`,
+`sapien_pc_symbols` and `guerilla_pc_symbols`. They are not optimized, have assertions and came without maps. The [README](../README.md#progress) has the numbers.
 
 - **Setting up**: `python bootstrap.py --orig "path/to/the/programs"`. It downloads the compiler, Visual C++ 2005 with Service Pack 1 (cl 14.00.50727.762),
-  and the C++, MFC and ATL headers and Platform SDK of the version without it, whose lines the assertions of the libraries have. sapien07 needs WTL as sapien04 does.
-- **Source**: `versions/07.08.24.1808/source` began as a copy of `02.09.27.09809`, which is three years older. One file is shared by up to three programs.
+  and the C++, MFC and ATL headers and Platform SDK of the version without it, whose lines the assertions of the libraries have. sapien needs WTL as that of 2004 does.
+- **Source**: `versions/11122.07.08.24.1808.main/source` began as a copy of `02.09.27.09809`, which is three years older. One file is shared by up to three programs.
 - **Not in these programs**: the AI's behavior, networking, menus and simulation. `ai/X.cpp` of 2004 lives on as `tags/ailib/architect_X.cpp`, without the behavior.
 - **New in 2007**: Direct3D 9 (`rasterizer/dx9`), wide paths and texts, the loading screen, the texts of `h2alang`.
 - **Names**: assertions, script and tag tables, the type information of classes and the checks of `/RTC1`, which hold the names of locals, give most names.
@@ -17,7 +17,7 @@
 |---|---|
 | `/Od /RTC1 /GF /D_DEBUG` | everything; the checks of iterators in the C++ library are on |
 | `/DUNICODE` | everything |
-| `/ZI` | sapien07: `sapien/`, `guerilla/`, `shell/`, and the files listed in `source_cflags`. `__LINE__` is a variable there |
+| `/ZI` | sapien: `sapien/`, `guerilla/`, `shell/`, and the files listed in `source_cflags`. `__LINE__` is a variable there |
 | `/Yu"stdafx.h"` | `sapien/`, `guerilla/` and two files of `tool/`, except for the files that have the initializers of its headers themselves |
 
 Three things in `tools/cl.py` and `bootstrap.py` make objects from Linux equal to those from Windows: the DLLs that `/ZI` needs, the spaces in
@@ -38,13 +38,13 @@ The code follows the source nearly line by line, so small things show:
 - **`fmul dword ptr`** with a number: a `real const` variable. `fmul qword ptr`: a literal.
 - **Places of unnamed temporaries** under `/ZI`: the compiler numbers everything it reads, and a temporary lies by its number modulo 1024. So a declaration
   more or less in the headers in front rotates them. When only those places differ, the function itself is right.
-  **After a change to a header that sapien07's `/ZI` files read, a few functions can lose their match that way**: the listing of the compiler (`/FAs`) shows the
+  **After a change to a header that sapien's `/ZI` files read, a few functions can lose their match that way**: the listing of the compiler (`/FAs`) shows the
   numbers as `$T<number>`, so one compilation tells how many are missing. A prototype counts 2, a forward declaration or an `extern` variable 1, a macro nothing.
   Some includes in `sapien/stdafx.h` and at the top of six files are there only because their number fits; their comments say so.
 - **`std::string` with the constant -1** in place of `npos`, and the order of the inline functions in an object, show the precompiled header and what stood in it.
 - **MFC files** have `static char THIS_FILE[] = __FILE__;`: `new` passes that variable, the assertions of the project the literal.
 
-## The game, halo07
+## The game
 
 `halo2.exe` is optimized (`/O2`, the folder `interface/` with `/Os`), has the assertions, and lacks `TAG_BUILD`, which the three tools define. What only one side has stands in `#ifdef TAG_BUILD`.
 
@@ -58,7 +58,7 @@ The code follows the source nearly line by line, so small things show:
 - `/FIxmmintrin.h` in front of a file makes its static functions take one parameter less in registers. It is set per file, by measurement.
 - `new[]` calls `operator new` unless the file sees a declaration of `operator new[]`, which `<new>` has.
 
-**What to know about halo07 in particular.** It came without a map, so `map.txt` is a reconstruction, and a match proves the code, not the names.
+**What to know about the game in particular.** It came without a map, so `map.txt` is a reconstruction, and a match proves the code, not the names.
 
 - Some tiny functions have the same code as several others. Their names come from the neighbours or from the exception records and can be mixed up among each other.
 - About forty functions that nothing in the game calls have names of ours. The source says so there.

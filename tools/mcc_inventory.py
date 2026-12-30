@@ -30,7 +30,7 @@ import capstone
 import mcc
 from pe64_survey import Image, assertions_32, assertions_64, functions_of, short
 
-VISTA = Path("config/halo2_win32_07.08.24.1808_Aug_24_2007_halo")
+VISTA = Path("config/11122.07.08.24.1808.main/halo2_pc_debug")
 ORIGINAL = "/prjh2a2/original/source/"
 RIP = re.compile(r"\[rip ([+-]) (0x[0-9a-f]+|\d+)\]")
 

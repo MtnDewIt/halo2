@@ -3,7 +3,7 @@
 Without them the code of a static function counts as the end of the public one before it. In unoptimized code every function
 begins with `push ebp; mov ebp, esp` at a multiple of 16, after the end of another function.
 
-Try it on a build whose map has them: tools/statics.py --check -v symbols"""
+Try it on a build whose map has them: tools/statics.py --check"""
 
 import argparse
 import bisect
@@ -99,7 +99,7 @@ def main():
     from linker_map import LinkerMap
     from xbe import load as load_executable
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("-v", "--version", default="symbols")
+    parser.add_argument("-v", "--version", default=bootstrap.DEFAULT)
     parser.add_argument("--check", action="store_true", required=True)
     args = parser.parse_args()
     bootstrap.select(args.version)

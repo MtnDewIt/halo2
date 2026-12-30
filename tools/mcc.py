@@ -7,20 +7,24 @@ import json
 import os
 import struct
 import subprocess
+import sys
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import capstone
-import mcc_vista
 
-from pe64_survey import Image, assertions_64, functions_of
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import bootstrap  # noqa: E402
+import mcc_vista  # noqa: E402
 
-VERSION = Path("versions/1.3248.0.0")
+from pe64_survey import Image, assertions_64, functions_of  # noqa: E402
+
+VERSION = Path("versions") / bootstrap.MCC.split("/")[0]
 SOURCE = VERSION / "source"
-DLL = Path("orig/halo2_win64_1.3248.0.0_Jul_13_2023_release/halo2_release.dll")
+DLL = Path("orig") / bootstrap.MCC / "halo2_release.dll"
 DIGEST = "65d823d4a05b4f84771ea79afff7ede852afe39dfeb5e73cce1422b6bd5e2abe"
-BUILD = Path("build/mcc_release")
+BUILD = Path("build") / bootstrap.MCC
 
 
 def read_map(path):

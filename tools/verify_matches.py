@@ -14,16 +14,16 @@ from name_statics import Compiled
 from split import DIR32, EXCEPT_LIST, REL32, literal_size
 from xbe import load as load_executable
 
-TU_VERSION = "tu15_debug"
+AUTO_UPDATE_5 = "02.09.27.09809/halo2_xbox_debug"
 
 
 def original_xbe():
     config = bootstrap.load_json(bootstrap.CONFIG_DIR / "config.json")
     path = bootstrap.executable(config)
     if path.suffix.lower() != ".xbe":
-        raise SystemExit(f"{bootstrap.VERSION}: strict TU1.5 verification requires an XBE; Windows PE is unsupported")
-    if bootstrap.VERSION != TU_VERSION:
-        raise SystemExit(f"{bootstrap.VERSION}: strict verification is only supported for {TU_VERSION}")
+        raise SystemExit(f"{bootstrap.VERSION}: strict Auto Update 5 verification requires an XBE; Windows PE is unsupported")
+    if bootstrap.VERSION != AUTO_UPDATE_5:
+        raise SystemExit(f"{bootstrap.VERSION}: strict verification is only supported for {AUTO_UPDATE_5}")
     if not path.is_file():
         raise SystemExit(f"Missing original XBE for {bootstrap.VERSION}: {path}")
     if bootstrap.sha256(path) != config["sha256"]["xbe"]:

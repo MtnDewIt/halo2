@@ -35,24 +35,24 @@ from xbe import load  # noqa: E402
 
 
 def version():
-    """(folder in config/, its settings) of the executable in this database, by its hash."""
+    """(name, config.json) of the version of the executable in this database, by its hash."""
     digest = ida_nalt.retrieve_input_file_sha256().hex()
-    for folder in bootstrap.versions().values():
-        config = bootstrap.load_json(ROOT / "config" / folder / "config.json")
+    for name in bootstrap.versions():
+        config = bootstrap.load_json(ROOT / "config" / name / "config.json")
         if digest in config["sha256"].values():
-            return folder, config
+            return name, config
     raise RuntimeError("This database is not of an executable in config/")
 
 
 def main():
-    folder, config = version()
-    bootstrap.select(config["name"])
+    name, config = version()
+    bootstrap.select(name)
     image, path = ROOT / bootstrap.executable(config), ROOT / bootstrap.original(config, "map")
-    symbols_path = ROOT / "config" / folder / "symbols.txt"
+    symbols_path = ROOT / "config" / name / "symbols.txt"
     if config.get("reconstructed_map"):
         for kind, original in (("xbe", image), ("map", path)):
             if bootstrap.sha256(original) != config["sha256"][kind]:
-                raise RuntimeError(f"Unexpected input for {config['name']}: {original}")
+                raise RuntimeError(f"Unexpected input for {name}: {original}")
     xbe = load(image)
     linker_map = LinkerMap(path)
     if config.get("reconstructed_map"):

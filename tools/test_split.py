@@ -670,7 +670,7 @@ class SupplementalFunctionsTest(unittest.TestCase):
                 )
 
     def test_original_config_symbols_files_add_no_function_boundaries(self):
-        for folder in bootstrap.versions().values():
+        for folder in bootstrap.versions():
             config = bootstrap.ROOT / "config" / folder
             if bootstrap.load_json(config / "config.json").get("reconstructed_map"):
                 continue

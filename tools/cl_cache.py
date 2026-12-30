@@ -49,7 +49,12 @@ def store(path, write):
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_name(f"{path.name}.{os.getpid()}")
     write(temporary)
-    os.replace(temporary, path)
+    try:
+        os.replace(temporary, path)
+    except PermissionError:
+        # On Windows, a file that another job has open cannot be replaced. The kept one is as good: its name is a hash of what is in it,
+        # or, for a list of headers, an older list can only make the next job compile again.
+        temporary.unlink(missing_ok=True)
 
 
 class Cache:

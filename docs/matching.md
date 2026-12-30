@@ -20,30 +20,30 @@ The tools take a path inside the source folder, such as `math/real_math.cpp`, an
 `build/scratch/` is a good place for experiments: git ignores it. When a function will not budge, compile small
 variants there and look at what the compiler makes of each.
 
-## TU 1.5 Debug
+## Auto Update 5 Debug
 
-The [March 2007 Xbox build](../versions/02.09.27.09809_TU1.5/source) keeps assertions and frame pointers with
+The [March 2007 Xbox build](../versions/02.09.27.09809%20Auto%20Update%205/source) keeps assertions and frame pointers with
 `/O2 /Oy-`. The compiler can change its choice of registers when the declarations before a function change.
-Keep the TU line numbers and assertion strings even where the September 27 version uses different ones.
+Keep the Auto Update 5 line numbers and assertion strings even where the September 27 version uses different ones.
 
-After [setup](setup.md#xbox-tu-15-debug), use these checks:
+After [setup](setup.md#xbox-auto-update-5-debug), use these checks:
 
 ```shell
-ninja tu15_debug
-python tools/match.py -v tu15_debug math/integer_math.cpp
-python tools/progress.py --built tu15_debug --verify
-python tools/check_data.py -v tu15_debug --all-symbols
-python tools/check_unwind.py -v tu15_debug
+ninja 02.09.27.09809/halo2_xbox_debug
+python tools/match.py -v 09809/halo2_xbox_debug math/integer_math.cpp
+python tools/progress.py --built 09809/halo2_xbox_debug --verify
+python tools/check_data.py -v 09809/halo2_xbox_debug --all-symbols
+python tools/check_unwind.py -v 09809/halo2_xbox_debug
 ```
 
-With some SDKs missing, `ninja -k 0 tu15_debug` tries every object and reports the compilation failures. `--built`
+With some SDKs missing, `ninja -k 0 02.09.27.09809/halo2_xbox_debug` tries every object and reports the compilation failures. `--built`
 asks Ninja which objects need rebuilding and compares only current ones in a temporary project. Missing and stale
 objects stay in the totals as unmatched. The regular report and README stay untouched.
 
-`--verify` is for `tu15_debug`. It checks every reported function name and size against the split, then replays the
+`--verify` is for `02.09.27.09809/halo2_xbox_debug`. It checks every reported function name and size against the split, then replays the
 compiler's relocations for each match and compares the bytes, jump tables and pooled literals with `halo2debug.xbe`.
 An unresolved reference fails the check. `tools/match.py` uses the project's name mappings when scoring callers and
-also shows the raw score where it differs. Try `python tools/match.py -v tu15_debug ai/behavior.cpp test_child_entry`.
+also shows the raw score where it differs. Try `python tools/match.py -v 09809/halo2_xbox_debug ai/behavior.cpp test_child_entry`.
 
 The data and cleanup checks read compiled objects on disk. Rebuild first. `check_data.py` compares initial values
 and reports unresolved pointers and short declarations separately. `--all-symbols` includes compiler-generated data
@@ -53,11 +53,11 @@ from the alignment bytes before the next symbol. The same storage can occur in m
 
 ### Corrections to the reconstructed map
 
-The [TU map](../config/halo2_xbox_02.09.27.09809_Mar_20_2007_debug/map.txt) was generated with Claude Opus 5.6.
+The [Auto Update 5 map](../config/02.09.27.09809/halo2_xbox_debug/map.txt) was generated with Claude Opus 5.6.
 It retains the section ranges and inline flags that the Xbox splitter uses to check the corrections below.
 It has no per-name evidence column and can omit functions or assign them to the wrong objects.
 Check calls, independent table entries, instruction boundaries and adjacent functions against the XBE. Keep the
-input map unchanged. Record confirmed corrections in [symbols.txt](../config/halo2_xbox_02.09.27.09809_Mar_20_2007_debug/symbols.txt):
+input map unchanged. Record confirmed corrections in [symbols.txt](../config/02.09.27.09809/halo2_xbox_debug/symbols.txt):
 
 - `function 0xADDRESS library/file.obj global|static name` adds a function at an Xbox virtual address. Use
   `executable/` for a directly linked object. Add any newly identified object to `objects.json` exactly once.
@@ -69,7 +69,7 @@ input map unchanged. Record confirmed corrections in [symbols.txt](../config/hal
   at that address. For a reference to a boundary between arrays, `outside 0xADDRESS file.obj variable +0xN`
   accepts `in function at 0xOFFSET` for a relative operand location, or `at 0xADDRESS` for an absolute one.
 
-Run `python bootstrap.py` after changing a split. For TU it passes `--reconstructed-map` to the splitter and
+Run `python bootstrap.py` after changing a split. For Auto Update 5 it passes `--reconstructed-map` to the splitter and
 `--strict` to the split verifier. It checks the object list and publishes the split stamp after generating
 the includes and project. Finish bootstrap before comparing objects. The tests use synthetic inputs:
 `python -m unittest discover -s tools -p "test_*.py"`.
@@ -198,7 +198,7 @@ in `source_cflags` in `config.json`. If a function there or elsewhere differs on
 - The mangled name says how a method is declared: access, `static`, `virtual` and `const`. `tools/match.py` shows it, and
   `llvm-undname` or `undname` spells it out.
 - `__ehhandler$name` exists when a function has objects to destroy, such as a `c_profile_section_scoped`, or uses `new`. It
-  matches by itself once the function does. The ordinary report compares its exception table by name. TU 1.5 also
+  matches by itself once the function does. The ordinary report compares its exception table by name. Auto Update 5 also
   [checks the contents](#c-exception-cleanup).
 - Implicit destructors do not store the virtual table pointer again. If the original does, the destructor was written out.
 - With `/GS`, the cookie is placed just before the first array of its scope, so other variables can be nearer to `ebp`.
@@ -419,14 +419,14 @@ Found while matching the last functions of the profile builds. None of this is v
 
 ## Working on May 2003
 
-`may03` is unoptimized like `symbols`, so nearly everything in this guide applies. What is different:
+`02.05.03.1968/halo2_xbox_symbols` is unoptimized like that of `02.09.15.09656`, so nearly everything in this guide applies. What is different:
 
 - The compiler is cl 13.00.9466. It rejects `= {}`, `long long` and `ULL`.
 - `wchar_t` is `unsigned short`, `interface` is not compiled for size. `config.json` has the evidence.
 - Assertions name their file as `\\prophets\\source\\...` instead of `\\halo2\\source\\...`: see `THIS_FILE`.
 - The few objects of the executable itself (`executable` in `config.json`) have `/RTC1`: their locals lie in order of declaration, not by hash.
 - The map has no static functions. One that `symbols.txt` does not name is called `sub_XXXXXXXX`: add `name = 0xADDRESS object.obj`, with
-  the mangled name, and run `python bootstrap.py`. `python tools/name_statics.py -v may03` names variables from functions that match.
+  the mangled name, and run `python bootstrap.py`. `python tools/name_statics.py -v 1968/halo2` names variables from functions that match.
 
 What helped most:
 

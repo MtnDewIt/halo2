@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """List original-engine Halo Script callbacks and compare signatures with Vista.
 
-    python tools/mcc_hs.py [--vista path/to/halo2.exe] > build/mcc_release/hs.tsv
+    python tools/mcc_hs.py [--vista path/to/halo2.exe] > "build/untracked version Jul 12 2023 20.06.28/halo2_pc_debug/hs.tsv"
 
 Columns are MCC VA, size, script index, script name, role, Vista VA, Vista unit,
 Vista symbol. A shared callback can have many rows. Names are cross-build hints.

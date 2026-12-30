@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Asset-free checks for the TU 1.5 localized dialog initializers."""
+"""Asset-free checks for the Auto Update 5 localized dialog initializers."""
 
 import struct
 import tempfile

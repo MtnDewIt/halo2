@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 """Compare the start values of variables with the original executable.
 
-  tools/check_data.py -v profile                       every compiled object of that version
-  tools/check_data.py -v profile main/main.cpp         only this file
-  tools/check_data.py -v tu15_debug --all-symbols      include literals, template data and guards
+  tools/check_data.py -v 09656/halo2_xbox_profile                every compiled object of that version
+  tools/check_data.py -v 09656/halo2_xbox_profile main/main.cpp  only this file
+  tools/check_data.py -v 09809/halo2_xbox_debug --all-symbols      include literals, template data and guards
 
 The comparison of functions does not show a wrong number in a table or a wrong default setting. Build the version first.
 Bytes that only fill up to the next variable don't count. With -u it also lists what cannot be compared: variables of our
 objects without an address in the original (see tools/name_statics.py), variables of the original that ours lack, and parts of
 the original's data that belong to none of our variables.
 
-For the TU1.5 Debug XBE, CodeView sizes separate data from padding, and the summary reports incomplete comparisons and
+For the Auto Update 5 Debug XBE, CodeView sizes separate data from padding, and the summary reports incomplete comparisons and
 unresolved pointers. Use --all-symbols to include compiler-generated data and compare section and linkage."""
 import argparse
 import bisect
@@ -25,7 +25,7 @@ import bootstrap  # noqa: E402
 from codeview import data_sizes  # noqa: E402
 from name_statics import COMDAT, COMPILER_NAMES, Compiled  # noqa: E402
 from split import DIR32, literal_size  # noqa: E402
-from verify_matches import TU_VERSION, load_addresses as load_strict_addresses  # noqa: E402
+from verify_matches import AUTO_UPDATE_5, load_addresses as load_strict_addresses  # noqa: E402
 from verify_matches import original_xbe, pooled_value, unique_definitions  # noqa: E402
 from xbe import load as load_executable  # noqa: E402
 
@@ -177,7 +177,7 @@ def check_data(args):
 
 
 def selected_data(symbols, all_symbols=False):
-    """Named data definitions counted in a TU unit, optionally including compiler-generated ones."""
+    """Named data definitions counted in an Auto Update 5 unit, optionally including compiler-generated ones."""
     return {name: entry for name, entry in symbols.items()
             if "section" in entry and (all_symbols or not COMPILER_NAMES.search(name))}
 
@@ -265,7 +265,7 @@ def strict_differences(compiled, symbols, addresses, xbe, mappings=None, *, all_
     return found, count, unresolved, partial
 
 
-def check_tu_data(args):
+def check_auto_update_data(args):
     xbe = original_xbe()
     generation = bootstrap.split_generation()
     units, addresses = load_strict_addresses()
@@ -322,20 +322,20 @@ def check_tu_data(args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("-v", "--version", default="symbols")
+    parser.add_argument("-v", "--version", default=bootstrap.DEFAULT)
     parser.add_argument("sources", nargs="*", help="only these files")
     parser.add_argument("-u", "--unknown", action="store_true", help="also list what cannot be compared (legacy comparison)")
     parser.add_argument("--all-symbols", action="store_true",
-                        help="include compiler-generated data and check section and linkage (TU1.5 Debug only)")
+                        help="include compiler-generated data and check section and linkage (Auto Update 5 Debug only)")
     args = parser.parse_args()
     bootstrap.select(args.version)
     args.sources = [bootstrap.source_path(s) for s in args.sources]
-    if args.version == TU_VERSION:
+    if bootstrap.VERSION == AUTO_UPDATE_5:
         if args.unknown:
             parser.error("--unknown is only supported by the legacy data comparison")
-        return check_tu_data(args)
+        return check_auto_update_data(args)
     if args.all_symbols:
-        parser.error("--all-symbols requires the TU1.5 Debug XBE (-v tu15_debug); other Xbox and Windows targets use the legacy comparison")
+        parser.error(f"--all-symbols requires the Auto Update 5 Debug XBE (-v {AUTO_UPDATE_5}); other Xbox and Windows targets use the legacy comparison")
     return check_data(args)
 
 
